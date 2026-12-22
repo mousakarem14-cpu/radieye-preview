@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>RadiEye v105 — Anatomy &amp; Medical Imaging</title>
+<title>RadiEye v106 — Anatomy &amp; Medical Imaging</title>
 <meta name="description" content="Interactive anatomy and medical imaging reference: a 3D body, X-ray, CT, MRI and ultrasound views, and patient positioning. For teaching, not for diagnosis.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -411,6 +411,23 @@
     .art-body { font-size: 15px; }
     .art-fig img { max-height: 280px; }
     .topbar .title b#s-title { font-size: 15px; }
+  }
+  /* v106: at phone width the tab rows are horizontal scrollers, and a chip cut off flush at the
+     right edge reads as a broken layout rather than as "there is more". The fade says so, and the
+     end padding stops the last chip from touching the edge. */
+  @media (max-width: 759px) {
+    .vtabs, .vtools {
+      -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
+      mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
+      padding-inline-end: 34px;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+    }
+    .vtabs > *, .vtools > * { scroll-snap-align: start; flex: 0 0 auto; }
+    /* v106: nothing may hang off the left edge of a phone. Both floating panels are pinned inside
+       the viewport instead of to a wide parent. */
+    #proj-lab { left: 8px !important; right: 8px !important; width: auto !important; max-width: none !important; max-height: calc(100% - 24px); }
+    #sel-card { left: 8px !important; right: 8px !important; max-width: calc(100vw - 16px) !important; }
   }
   /* v99x: the 3D to X-ray blend in the Imaging panel. One slider, two render paths. */
   #blend-block { margin: 2px 0 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, .1); }
@@ -1288,7 +1305,7 @@
   document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => go(b.dataset.open)));
 
   /* ---------- v80: sharing, contact, and the visible error state ---------- */
-  const APP_VERSION = "v105";
+  const APP_VERSION = "v106";
   const SITE_URL = "https://mousakarem14-cpu.github.io/radieye/";
   const BASE_TITLE = document.title;
   const ORGAN_HASH = /^#\/organ\/([A-Za-z0-9_-]+)$/;
@@ -4124,7 +4141,12 @@
           /* keep re-aiming while the pose settles: the column's axis is measured from the posed
              meshes, so a beam computed before the neck has finished extending points down the old
              axis and every vertebra comes out edge-on */
-          if (++tries < 25) setTimeout(aim, 400);
+          /* v106: this used to re-aim 25 times over ten seconds, forcing a full thickness
+             accumulation on every pass, which is what a phone felt as a freeze. It now stops as
+             soon as the camera has settled. */
+          let settled = false;
+          try { settled = !!(viewer.isSettled && viewer.isSettled()); } catch (e) {}
+          if (!settled && ++tries < 8) setTimeout(aim, 400);
         };
         setTimeout(aim, 400);
       }
@@ -4480,6 +4502,31 @@
     const cfg = EX_POSE[b.dataset.pose];
     closeProjLab();
     go("viewer");
+    /* v106: a position is not just a pose. When the projection exists, apply it through the same
+       path the Imaging tab uses, so the model is posed, the beam is aimed, the plate is set and
+       the structures that view shows are isolated - the student sees the position, not a pose. */
+    if (PROJECTIONS[b.dataset.pose] && DATA.EX && DATA.EX[b.dataset.pose]) {
+      /* the viewer is created asynchronously when the 3D screen opens, so the projection is applied
+         as soon as it exists rather than against a null viewer */
+      const key = b.dataset.pose;
+      let waited = 0;
+      const apply = () => {
+        if (window.viewer) {
+          pickProjection(key);
+          /* the viewer finishes its own initialisation after it is created, and that resets the
+             plate and the mode; applying again once it has settled is what makes it stick */
+          setTimeout(() => { if (window.viewer) pickProjection(key); }, 1800);
+          return;
+        }
+        if ((waited += 150) < 8000) setTimeout(apply, 150);
+        else {
+          const st = $("viewer-status");
+          if (st) st.textContent = "The 3D model did not finish loading, so the position could not be applied.";
+        }
+      };
+      apply();
+      return;
+    }
     setPose(cfg.pose);
     applyOrient(cfg.orient);
     const st = $("viewer-status");
