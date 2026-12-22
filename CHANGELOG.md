@@ -1,5 +1,27 @@
 # RadiEye Changelog
 
+## v113 (The view row wraps instead of being cut)
+
+Base: v112. No new features.
+
+- **The view row no longer cuts its last chip.** At 380 px the row (Auto-rotate, Zoom in, Zoom out,
+  Front, Side, Back, the seven orientation chips, Quality, Reset view) scrolled sideways and "Side" was
+  half visible at the right edge, which reads as a broken control rather than a scrollable row. Below
+  560 px both control rows now wrap onto as many lines as they need, and the fade that signalled the
+  scroll is removed because nothing is hidden any more. Measured at 380x844, with the sheet closed:
+  Explore .vtools scrollWidth 1364 -> 380 with clientWidth 380, height 141 px over four lines; Imaging
+  .vtabs 380/380; Practice .vtabs 604 -> 380, height 75 px. Chips whose box sits outside the viewport:
+  none in any of the three modes (before: "Side" in Explore, "Spotter" and "Hide tools" in Practice).
+- **Penetration measurement: attempted twice, not shipped.** A nearest-skin-vertex projection and then a
+  nearest-skin-triangle signed distance both reported about 80% of sampled muscle vertices outside the
+  skin at rest, which cannot be true because the rest pose renders clean. A parity raycast (odd number
+  of skin crossings = inside) failed its own rest gate as well: 7,298 of 10,743 sampled vertices read
+  outside at rest, with the eye at zero crossings - the skin mesh does not enclose the head, so a ray
+  through it never meets the surface and parity has nothing to count. No penetration numbers are quoted
+  anywhere because none of the three metrics passed the gate, and the muscle and vessel penetration fix
+  is not started.
+- Cache name is `radieye-v113`.
+
 ## v112 (The pose rig built in chunks, with progress)
 
 Base: v111. No new features. The defect: the first opening of the Poses panel built the whole pose rig

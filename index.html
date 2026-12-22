@@ -20,7 +20,7 @@
   document.documentElement.setAttribute("data-theme-choice", stored);
 })();
 </script>
-<title>RadiEye v112 — Anatomy &amp; Medical Imaging</title>
+<title>RadiEye v113 — Anatomy &amp; Medical Imaging</title>
 <meta name="description" content="Interactive anatomy and medical imaging reference: a 3D body, X-ray, CT, MRI and ultrasound views, and patient positioning. For teaching, not for diagnosis.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -522,6 +522,11 @@
   body.proj-plate #sel-bar > div { justify-content: flex-end !important; }
   body.proj-plate.blend-film #sel-bar { display: none !important; }
   @media (max-width: 760px) { body.proj-plate #sel-bar { display: none !important; } }
+
+  /* v113: at phone widths the view row scrolled sideways and the last chip ("Side") was cut at the
+     edge, which reads as a broken control rather than as a scrollable row. Below 560 px both rows
+     wrap onto as many lines as they need. This sits at the end of the stylesheet on purpose: an
+     earlier media block sets .vtabs to nowrap, and order decides between equal selectors. */
 </style>
 <style id="radieye-theme-v107">
 /* v107: three palettes plus follow-the-device. Every surface the app draws reads these tokens;
@@ -765,7 +770,12 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
   #s-list .progress i { animation: jxFill .8s var(--ease) both; }
   @keyframes jxFill { from { width: 0; } }
   .jx-badge { background: rgba(79, 209, 197, .1); box-shadow: 0 0 12px rgba(79, 209, 197, .25); }
-  </style>
+    @media (max-width: 560px) {
+    .vtools, .vtabs { flex-wrap: wrap; overflow-x: visible; row-gap: 5px; }
+    .vtools.more, .vtabs.more, #lib-tabs.more { -webkit-mask-image: none; mask-image: none; }
+    .vtools .chip, .vtabs .chip { font-size: 11px; padding: 5px 8px; height: auto; }
+  }
+</style>
 <!-- v107: opt-in performance overlay, only when the page is opened with ?perf=1 -->
 <script>if(/[?&]perf=1\b/.test(location.search)){var _ps=document.createElement("script");_ps.src="./perf.js";_ps.defer=true;document.head.appendChild(_ps);}</script>
 <script src="./v107-modes.js" defer></script>
@@ -1667,7 +1677,7 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
   document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => go(b.dataset.open)));
 
   /* ---------- v80: sharing, contact, and the visible error state ---------- */
-  const APP_VERSION = "v112";
+  const APP_VERSION = "v113";
   /* v107: share links follow the page they are made on, so a preview build shares preview links
      and the live site shares live links. Falls back to the published URL if the origin is odd. */
   const SITE_URL = (function () {
