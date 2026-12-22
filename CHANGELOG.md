@@ -1,5 +1,54 @@
 # RadiEye Changelog
 
+## v116 (The camera refits when the body turns)
+
+Base: v115. No new features.
+
+- **A position change refits the camera.** Choosing Standing, Supine, Prone, Right side, Left side, Fowler's
+  or Trendelenburg rotates the model but used to leave the camera framed on where the body was standing.
+  An isolated Hamstrings (left) in Prone came out as a 132x22 px sliver at the bottom edge of the
+  667x566 plate, 130 px right and 240 px below the plate centre, with the credit line drawn across it.
+  A position change now measures the visible set again from the top of the scene graph and puts the
+  camera on it: the same structure in Prone fills 344x288 px, 51.6% of the plate width and 50.9% of its
+  height, and is wholly inside the plate.
+- **The isolation reframe fits the plate instead of the largest world dimension.** frameVisible() took
+  the largest of the structure's three world dimensions times 2.6, which over-zooms anything whose long
+  axis runs into the screen. It now fits the projected width and height to the plate's own aspect and
+  sets the depth centre as well as the lateral one. Isolated Hamstrings (left), standing: 72x318 px
+  (10.8% x 56.2% of the plate) before, 90x434 px (13.5% x 76.7%) after.
+- **Cause, in one line:** the frame was computed from world bounds measured once, and neither the
+  isolation nor the position chips recomputed it, so the camera kept pointing at the standing pose.
+  frameVisible() also refreshed only cur.scene's matrices, not the pivot and orientation groups above
+  it, so after a rotation it measured a stale world box.
+- The residual offset that is left is the shape of the structure, not the framing: a diagonal muscle
+  sheet's pixel bounding box does not sit on the projection of its 3D box centre. Its extent, not its
+  symmetry, is what the camera now fits.
+- Cache name is `radieye-v116`.
+
+## v115 (Documentation only: the axilla work is parked, with its numbers)
+
+Base: v114. No code change.
+
+- **Parked: the shoulder/axilla "wing".** With the arm abducted the skin between the armpit and the
+  elbow stretches into a sheet. Two attempts were built, measured and reverted; neither is in this
+  tree. (1) Two extra segments in the body-skin weight field, clavicle-medial to shoulder and
+  axilla-chest to the mid upper-arm, weighted by the same function as every other segment. At 40
+  degrees abduction the sheet is unchanged from v114. (2) The same, plus one level of triangle
+  subdivision over the shoulder and hip regions before weighting (skin mesh 10,566 vertices, 4,480
+  triangles subdivided in that band, midpoints shared so the surface stays welded). At 40 degrees the
+  result differs from v114 by 2.7% of sampled pixels (2,884 of 106,908, every second pixel, threshold
+  sum > 18) with a difference bounding box over the whole figure, which is shading from the new vertex
+  normals, not shape: the sheet outline is the same.
+- **Why it is parked rather than tuned further.** The wing is not a weight resolution problem and not a
+  missing-bone problem: it is the rest pose not containing the surface the arm needs when it lifts.
+  The next step is a corrective shape driven by the abduction angle (a sculpted shoulder/axilla target
+  blended in by joint angle, and the same for hip flexion). That is a new mechanism in the rig, not a
+  tuning change, and it is hand-modelling against a reference. Estimate: 3 to 5 days, with a real
+  chance it lands approximate.
+- The defect itself is unchanged from v113 and stays recorded there: rest gate zero in all three
+  views, and the 90 degree pixel table for the muscle-through-skin count is in the v113 entry.
+- Cache name is `radieye-v115`.
+
 ## v114 (The organ sheet covers what it is opened over)
 
 Base: v113.
