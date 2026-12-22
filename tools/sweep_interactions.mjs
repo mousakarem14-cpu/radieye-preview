@@ -66,6 +66,9 @@ const PAGE = `
       d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483647;pointer-events:none;background:rgba(0,0,0,.82);color:#7ff;font:600 11px/1.45 ui-monospace,monospace;padding:5px 7px;white-space:pre-wrap;max-height:46px;overflow:hidden';
       document.documentElement.appendChild(d); }
     d.textContent = text; return 1; };
+  window.__sweepReveal = (key) => { const tabs = [...activeLayer().querySelectorAll('button')].filter((b) => /^(Layers|Poses|Imaging|DICOM|Review due|Progress|Learning Lab|Organs|Muscles|Vessels|Nerves|Skeleton|Skin|System|Open sheet)$/.test((b.textContent || '').trim()));
+    for (const t of tabs) { t.click(); if (walk().some((x) => x.key === key)) return (t.textContent || '').trim(); }
+    return null; };
   window.__sweepState = () => ({ layer: (activeLayer().id || 'body'), sheets: document.querySelectorAll('.msheet').length });
   window.__sweepClear = () => { document.querySelectorAll('.msheet').forEach((m) => m.remove()); return 1; };
 })();`;
@@ -129,7 +132,13 @@ try {
     const now = await ev(`window.__sweepList()`);
     const cur = now && !now.__err ? now.find((e) => e.key === item.key) : null;
     const label = `${item.tag} "${item.label}"`;
-    if (!cur) { record({ screen: screenName, index: k, element: label, result: 'untestable', reason: 'element not present after a fresh load' }); continue; }
+    if (!cur) {
+      const revealed = await ev(`window.__sweepReveal(${JSON.stringify(item.key)})`);
+      const after = revealed ? await ev(`window.__sweepList()`) : null;
+      const found = after && !after.__err ? after.find((e) => e.key === item.key) : null;
+      if (!found) { record({ screen: screenName, index: k, element: label, result: 'untestable', reason: 'not present after a fresh load, and not revealed by any panel tab' }); continue; }
+      say('revealed ' + item.label + ' via ' + revealed);
+    }
     const origin = new URL(url).origin;
     if (/^https?:/i.test(cur.href) && !cur.href.startsWith(origin)) { record({ screen: screenName, index: k, element: label, result: 'untestable', reason: 'external link, would leave the site: ' + cur.href.slice(0, 70) }); continue; }
     consoleErrs = []; exceptions = []; netFails = [];

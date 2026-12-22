@@ -1,10 +1,12 @@
 // RadiEye service worker. Bump CACHE whenever index.html, vendor files or models change.
-const CACHE = "radieye-v106";
+const CACHE = "radieye-v107";
 const IMG_CACHE = "radieye-img-v1";   // pictures from Wikimedia Commons that the user has already opened
 const IMG_MAX = 60;
 const CORE = [
   "./",
   "./index.html",
+  "./perf.js",
+  "./v107-modes.js",
   "./dicom-viewer.html",
   "./articles.js",
   "./content/feed.json",

@@ -1,5 +1,20 @@
 # RadiEye Changelog
 
+## v107 (Stability and the 3D screen, work in progress)
+
+Base: v106. Scope agreed with the owner: no new features; make what exists professional and stable.
+
+- **The 3D screen now has three modes: Explore, Imaging, Practice.** A mode bar above the tool row decides which controls are shown; every control still works and anything not named belongs to Explore, so nothing can be orphaned. The last mode is remembered (`radieye_vmode`).
+- **The X-ray estimate is stated inside the plate**, not only below it: a small persistent badge reads "Estimated X-ray · not a radiograph", positioned so it cannot cover the anatomy.
+- **The two counts explain themselves.** Under "Showing 50 of 50" a line states what an organ is and what a structure is, so 183 structures and 50 organs no longer look contradictory.
+- **Share links follow the page they are made on.** `SITE_URL` is derived from `location`, so a preview build shares preview links instead of the live path.
+- **Quality follows measured frame time.** The viewer keeps a rolling average of real frame time; when auto is on and the average stays above 42 ms for 45 frames, it steps the tier down once. It does not step back up automatically, to avoid oscillating.
+- **A hidden tab stops the 3D draw loop** and resumes only if the viewer is on screen.
+- **An opt-in performance overlay** behind `?perf=1` shows live fps, the worst gap in the last five seconds, the worst gap since load, heap, quality tier, core count, device memory, pixel ratio and the GPU string. It is not loaded at all without the flag.
+- Cache name is `radieye-v107`.
+
+Still open in this build: the grouped joint sliders, the defined "explored" wording, real loading progress, a stronger visual difference between the modalities, categories instead of "123 more", the BodyParts3D attribution correction, licence and creator at the point of use, credits filters by type and licence, and the remaining screens in the interaction sweep.
+
 ## v105 (The unaudited Arabic comes off the page)
 
 Base: v104. A content decision, not a feature: the Arabic summary lines written for the site are no longer rendered, while the author's own Arabic stays.

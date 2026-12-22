@@ -18,7 +18,7 @@
   document.documentElement.setAttribute("data-theme-choice", stored);
 })();
 </script>
-<title>RadiEye v106 — Anatomy &amp; Medical Imaging</title>
+<title>RadiEye v107 — Anatomy &amp; Medical Imaging</title>
 <meta name="description" content="Interactive anatomy and medical imaging reference: a 3D body, X-ray, CT, MRI and ultrasound views, and patient positioning. For teaching, not for diagnosis.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -733,6 +733,7 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
   </style>
 <!-- v107: opt-in performance overlay, only when the page is opened with ?perf=1 -->
 <script>if(/[?&]perf=1\b/.test(location.search)){var _ps=document.createElement("script");_ps.src="./perf.js";_ps.defer=true;document.head.appendChild(_ps);}</script>
+<script src="./v107-modes.js" defer></script>
 </head>
 <body>
 <div id="stage">
@@ -1575,8 +1576,17 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
   document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => go(b.dataset.open)));
 
   /* ---------- v80: sharing, contact, and the visible error state ---------- */
-  const APP_VERSION = "v106";
-  const SITE_URL = "https://mousakarem14-cpu.github.io/radieye/";
+  const APP_VERSION = "v107";
+  /* v107: share links follow the page they are made on, so a preview build shares preview links
+     and the live site shares live links. Falls back to the published URL if the origin is odd. */
+  const SITE_URL = (function () {
+    try {
+      const u = new URL(location.href);
+      u.hash = ""; u.search = "";
+      if (!/\/$/.test(u.pathname)) u.pathname = u.pathname.replace(/[^/]*$/, "");
+      return u.toString();
+    } catch (_) { return "https://mousakarem14-cpu.github.io/radieye/"; }
+  })();
   const BASE_TITLE = document.title;
   const ORGAN_HASH = /^#\/organ\/([A-Za-z0-9_-]+)$/;
   const DEEP_ORGAN_ID = (ORGAN_HASH.exec(location.hash || "") || [])[1] || null;
