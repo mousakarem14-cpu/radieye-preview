@@ -1,10 +1,11 @@
-// Interaction sweep: every screen, every clickable element, phone viewport, CPU throttled.
-// Per element: console errors, uncaught exceptions, unhandled rejections, failed requests,
-// long tasks over 200 ms, and the longest gap with no frame produced (a user-visible freeze).
-// Resumable: writes JSONL and takes --start/--limit, so a long sweep can run in chunks.
+// Interaction sweep v2: one shared enumeration in the page, keyed elements, real taps,
+// a fixed on-screen label for the video, and per-element freeze instrumentation.
 //
-//   node tools/sweep_interactions.mjs --url http://127.0.0.1:8087/index.html \
-//        --screen map --start 0 --limit 40 --out /workspace/sweep/results.jsonl [--video DIR]
+//   node tools/sweep_interactions.mjs --url URL --screen map|viewer|organ|section \
+//        --start 0 --limit 40 --out results.jsonl [--video DIR]
+//
+// Per element it records: console errors, uncaught exceptions, unhandled rejections,
+// failed requests, long tasks over 200 ms, and the longest gap with no frame produced.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 
@@ -18,91 +19,93 @@ const out = get('out', '/workspace/sweep/results.jsonl');
 const videoDir = get('video', null);
 const cpu = parseFloat(get('cpu', '4'));
 const width = parseInt(get('width', '390'), 10), height = parseInt(get('height', '844'), 10);
-const menuPath = { map: null, viewer: /3D anatomy/i }[screenName];
-if (menuPath === undefined) { console.error('unknown screen ' + screenName); process.exit(2); }
+const menuRe = { map: null, viewer: /3D anatomy/i, organ: null, section: null }[screenName];
+if (menuRe === undefined) { console.error('unknown screen ' + screenName); process.exit(2); }
 fs.mkdirSync(path.dirname(out), { recursive: true });
 const say = (...a) => console.log(a.join(' '));
-const port = 9500 + Math.floor(Math.random() * 300);
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cdpsw-'));
+const port = 8700 + Math.floor(Math.random() * 200);
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cdpsw2-'));
 const chrome = spawn('/usr/bin/google-chrome', ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + profile,
   '--no-sandbox', '--disable-dev-shm-usage', '--hide-scrollbars', '--mute-audio', '--use-gl=angle', '--use-angle=swiftshader',
   '--enable-unsafe-swiftshader', '--enable-precise-memory-info', '--js-flags=--max-old-space-size=512',
   `--window-size=${width},${height}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws, nextId = 1, S = null; const pending = new Map();
-let consoleErrs = [], exceptions = [], rejections = [], netFails = [];
+let consoleErrs = [], exceptions = [], netFails = [], frameNo = 0;
+
+const PAGE = `
+(() => {
+  const SEL = 'button, a[href], [role=button], input[type=checkbox], input[type=radio], input[type=range], select';
+  const activeLayer = () => [...document.querySelectorAll('.layer')].filter((l) => l.classList.contains('active'))[0] || document.body;
+  const visible = (el) => { const b = el.getBoundingClientRect(); if (b.width < 4 || b.height < 4 || el.disabled) return false;
+    const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && cs.opacity !== '0'; };
+  const baseKey = (el) => [el.tagName.toLowerCase(), el.getAttribute('type') || '', el.id || '',
+    String(el.getAttribute('class') || '').slice(0, 40),
+    ((el.getAttribute('aria-label') || el.textContent || el.value || '').trim().replace(/\\s+/g, ' ').slice(0, 48)),
+    el.getAttribute('href') || ''].join('|');
+  const walk = () => { const seen = {}; return [...activeLayer().querySelectorAll(SEL)].filter(visible).map((el) => {
+    const b = baseKey(el); seen[b] = (seen[b] || 0) + 1;
+    return { el, key: b + '@' + seen[b], label: ((el.getAttribute('aria-label') || el.textContent || el.value || '').trim().replace(/\\s+/g, ' ').slice(0, 46)) }; }); };
+  const G = window.__sw = { longTasks: [], maxGap: 0, frames: 0, last: performance.now(),
+    reset() { this.longTasks.length = 0; this.maxGap = 0; this.last = performance.now(); } };
+  try { new PerformanceObserver((l) => l.getEntries().forEach((e) => G.longTasks.push(Math.round(e.duration)))).observe({ entryTypes: ['longtask'] }); } catch (e) {}
+  const loop = (t) => { const g = t - G.last; if (g > G.maxGap) G.maxGap = Math.round(g); G.last = t; G.frames++; requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+  window.addEventListener('error', (e) => { G.err = String((e && e.message) || 'error').slice(0, 160); });
+  window.addEventListener('unhandledrejection', (e) => { G.rej = String((e && e.reason && (e.reason.message || e.reason)) || 'rejection').slice(0, 160); });
+  window.__sweepList = () => walk().map((x, i) => ({ i, key: x.key, label: x.label, tag: x.el.tagName.toLowerCase(), href: x.el.getAttribute('href') || '' }));
+  window.__sweepScroll = (key) => { const w = walk().find((x) => x.key === key); if (!w) return 0; w.el.scrollIntoView({ block: 'center' }); return 1; };
+  window.__sweepPoint = (key) => { const w = walk().find((x) => x.key === key); if (!w) return null;
+    const b = w.el.getBoundingClientRect(); const x = b.left + b.width / 2, y = b.top + b.height / 2;
+    const t = document.elementFromPoint(x, y);
+    return { x, y, hit: !!(t && (t === w.el || w.el.contains(t))), top: t ? t.tagName + '.' + String(t.getAttribute && t.getAttribute('class') || '').slice(0, 20) : 'none',
+      rect: [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)] }; };
+  window.__sweepClick = (key) => { const w = walk().find((x) => x.key === key); if (!w) return 0; w.el.click(); return 1; };
+  window.__sweepLabel = (text) => { let d = document.getElementById('__sweepLabel');
+    if (!d) { d = document.createElement('div'); d.id = '__sweepLabel';
+      d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483647;pointer-events:none;background:rgba(0,0,0,.82);color:#7ff;font:600 11px/1.45 ui-monospace,monospace;padding:5px 7px;white-space:pre-wrap;max-height:46px;overflow:hidden';
+      document.documentElement.appendChild(d); }
+    d.textContent = text; return 1; };
+  window.__sweepState = () => ({ layer: (activeLayer().id || 'body'), sheets: document.querySelectorAll('.msheet').length });
+  window.__sweepClear = () => { document.querySelectorAll('.msheet').forEach((m) => m.remove()); return 1; };
+})();`;
+
 async function getJSON(p) { for (let i = 0; i < 200; i++) { try { const r = await fetch(`http://127.0.0.1:${port}${p}`); if (r.ok) return await r.json(); } catch {} await sleep(100); } throw new Error('devtools'); }
 function send(m, p = {}, s) { const id = nextId++; ws.send(JSON.stringify({ id, method: m, params: p, ...(s ? { sessionId: s } : {}) })); return new Promise((res, rej) => { pending.set(id, { res, rej }); setTimeout(() => { if (pending.has(id)) { pending.delete(id); rej(new Error('timeout ' + m)); } }, 30000); }); }
 async function ev(expr) { const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true, userGesture: true }, S); if (r.exceptionDetails) return { __err: (r.exceptionDetails.exception && r.exceptionDetails.exception.description) || r.exceptionDetails.text }; return r.result && r.result.value; }
 async function timed(expr) { const t = Date.now(); const v = await ev(expr); return { ms: Date.now() - t, v }; }
 async function tapAt(x, y) { await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 }, S); await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 }, S); }
+async function tapSel(expr) { const r = await ev(`(function(){var e=${expr}; if(!e) return null; e.scrollIntoView({block:'center'}); var b=e.getBoundingClientRect(); return {x:b.left+b.width/2,y:b.top+b.height/2,w:b.width};})()`); if (!r || r.__err || !r.w) return false; await tapAt(r.x, r.y); return true; }
 
-const INSTRUMENT = `
-(() => {
-  const S = window.__sw = { longTasks: [], gaps: [], errs: [], rej: [], maxGap: 0, last: performance.now(), reset: function(){ this.longTasks.length=0; this.gaps.length=0; this.errs.length=0; this.rej.length=0; this.maxGap=0; this.last=performance.now(); } };
-  try { new PerformanceObserver((l) => { l.getEntries().forEach((e) => S.longTasks.push({ d: Math.round(e.duration), n: e.name })); }).observe({ entryTypes: ['longtask'] }); } catch (e) {}
-  const loop = (t) => { const g = t - S.last; if (g > 120) { S.gaps.push(Math.round(g)); if (g > S.maxGap) S.maxGap = Math.round(g); } S.last = t; requestAnimationFrame(loop); };
-  requestAnimationFrame(loop);
-  window.addEventListener('error', (e) => S.errs.push(String((e && e.message) || 'error').slice(0, 160)));
-  window.addEventListener('unhandledrejection', (e) => S.rej.push(String((e && e.reason && (e.reason.message || e.reason)) || 'rejection').slice(0, 160)));
-})();`;
-
-async function settle(ms = 900) { await sleep(ms); }
-async function state() { return await ev(`({layer:[...document.querySelectorAll('.layer')].filter(function(l){return l.classList.contains('active')}).map(function(l){return l.id})[0]||null, msheets:document.querySelectorAll('.msheet').length, hash:location.hash})`); }
-
-// Open the target screen from a freshly entered app.
-async function openScreen() {
-  await ev(`(function(){var i=document.getElementById('intro'); var e=document.getElementById('enter'); if(i && i.classList.contains('active') && e) e.click(); return 1;})()`);
-  await settle(1200);
-  if (!menuPath) return true;
-  await ev(`(function(){var b=[...document.querySelectorAll('#open-menu')].find(function(x){return x.getBoundingClientRect().width>0}); if(b) b.click(); return 1;})()`);
-  await settle(700);
-  const tapped = await ev(`(function(){var b=[...document.querySelectorAll('.mpanel button')].find(function(x){return ${menuPath}.test(x.textContent||'')}); if(!b) return 0; b.scrollIntoView({block:'center'}); b.click(); return 1;})()`);
-  await settle(screenName === 'viewer' ? 6000 : 1500);
-  return tapped === 1;
-}
-
-// Hard recovery: reload the app and re-open the target screen. A click can navigate to a
-// sub-screen or open a sheet, and index-based or in-place recovery silently loses elements.
-async function recover() {
+async function boot() {
   await send('Page.navigate', { url }, S);
-  await sleep(3500);
-  await openScreen();
-  return true;
+  await sleep(3200);
+  await ev(`(function(){var i=document.getElementById('intro'); var e=document.getElementById('enter'); if(i&&i.classList.contains('active')&&e) e.click(); return 1;})()`);
+  await sleep(1400);
+  if (!menuRe) return true;
+  await tapSel(`[...document.querySelectorAll('#open-menu')].find(function(x){return x.getBoundingClientRect().width>0})`);
+  await sleep(650);
+  const ok = await tapSel(`[...document.querySelectorAll('.mpanel button')].find(function(b){return ${menuRe}.test(b.textContent||'')})`);
+  if (screenName === 'viewer') {
+    for (let i = 0; i < 30; i++) { await sleep(500); const st = await ev(`(document.getElementById('viewer-status')||{}).textContent||''`); if (st && !/loading/i.test(st)) break; }
+  } else await sleep(1200);
+  return ok;
 }
-
-// Visible clickables on the active screen, with a stable description.
-const ENUM = `(function(){
-  var layer=[...document.querySelectorAll('.layer')].filter(function(l){return l.classList.contains('active')})[0];
-  if(!layer) return [];
-  var sel='button, a[href], [role=button], input[type=checkbox], input[type=radio], input[type=range], select';
-  return [...layer.querySelectorAll(sel)].filter(function(el){
-    var b=el.getBoundingClientRect();
-    if(b.width<4||b.height<4) return false;
-    if(el.disabled) return false;
-    var cs=getComputedStyle(el); if(cs.visibility==='hidden'||cs.display==='none'||cs.opacity==='0') return false;
-    return true;
-  }).map(function(el,i){
-    var b=el.getBoundingClientRect();
-    return {i:i, tag:el.tagName.toLowerCase(), type:(el.getAttribute('type')||''), id:el.id||'', cls:String(el.getAttribute('class')||'').slice(0,40),
-      label:((el.getAttribute('aria-label')||el.textContent||el.value||'').trim().replace(/\\s+/g,' ').slice(0,48)),
-      href:el.getAttribute('href')||'', w:Math.round(b.width), h:Math.round(b.height), y:Math.round(b.top+window.scrollY)};
-  });
-})()`;
 
 try {
   const v = await getJSON('/json/version');
   ws = new WebSocket(v.webSocketDebuggerUrl);
   await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
-  let frameNo = 0;
   ws.onmessage = (e) => {
     const m = JSON.parse(e.data);
     if (m.id && pending.has(m.id)) { const { res, rej } = pending.get(m.id); pending.delete(m.id); m.error ? rej(new Error(JSON.stringify(m.error))) : res(m.result); return; }
-    if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') consoleErrs.push(((m.params.args || []).map((a) => a.value !== undefined ? String(a.value) : a.description).join(' ')).slice(0, 200));
-    if (m.method === 'Runtime.exceptionThrown') { const d = m.params.exceptionDetails || {}; exceptions.push((((d.exception && (d.exception.description || d.exception.value)) || d.text || '')).slice(0, 240)); }
-    if (m.method === 'Network.loadingFailed') netFails.push(((m.params.errorText || '') + ' ' + (m.params.type || '')).slice(0, 120));
+    if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') consoleErrs.push(((m.params.args || []).map((a) => a.value !== undefined ? String(a.value) : a.description).join(' ')).slice(0, 180));
+    if (m.method === 'Runtime.exceptionThrown') { const d = m.params.exceptionDetails || {}; exceptions.push((((d.exception && (d.exception.description || d.exception.value)) || d.text || '')).slice(0, 220)); }
+    if (m.method === 'Network.loadingFailed') netFails.push(((m.params.errorText || '') + ' ' + (m.params.type || '')).slice(0, 100));
     if (m.method === 'Page.screencastFrame') {
-      if (videoDir) { try { fs.writeFileSync(path.join(videoDir, 'f' + String(++frameNo).padStart(6, '0') + '.jpg'), Buffer.from(m.params.data, 'base64')); fs.writeFileSync(path.join(videoDir, 't' + String(frameNo).padStart(6, '0') + '.txt'), String(m.params.metadata.timestamp)); } catch {} }
+      if (videoDir) { frameNo++; const t = m.params.metadata.timestamp;
+        try { fs.writeFileSync(path.join(videoDir, 'f' + String(frameNo).padStart(6, '0') + '.jpg'), Buffer.from(m.params.data, 'base64'));
+          fs.writeFileSync(path.join(videoDir, 'ts.txt'), frameNo + ' ' + t.toFixed(3) + '\n', { flag: 'a' }); } catch {} }
       send('Page.screencastFrameAck', { sessionId: m.params.sessionId }, S).catch(() => {});
     }
   };
@@ -111,77 +114,52 @@ try {
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true }, S);
   await send('Emulation.setCPUThrottlingRate', { rate: cpu }, S);
   await send('Runtime.enable', {}, S); await send('Page.enable', {}, S); await send('Network.enable', {}, S);
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: INSTRUMENT }, S);
-  if (videoDir) { fs.mkdirSync(videoDir, { recursive: true }); await send('Page.startScreencast', { format: 'jpeg', quality: 62, maxWidth: 390, maxHeight: 844, everyNthFrame: 1 }, S); }
-  await send('Page.navigate', { url }, S);
-  await sleep(3500);
-  await openScreen();
-  let list = await ev(ENUM);
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: PAGE }, S);
+  if (videoDir) { fs.mkdirSync(videoDir, { recursive: true }); await send('Page.startScreencast', { format: 'jpeg', quality: 55, maxWidth: width, maxHeight: height, everyNthFrame: 1 }, S); }
+  await boot();
+  let list = await ev(`window.__sweepList()`);
   if (!list || list.__err) throw new Error('enumeration failed ' + JSON.stringify(list));
-  const key = (e) => [e.tag, e.type, e.id, e.cls, e.label, e.href].join('|');
-  const keys = list.map(key);
   say('screen=' + screenName + ' clickables=' + list.length + ' start=' + start + ' limit=' + limit);
-  const rows = [];
-  const record = (o) => { rows.push(o); fs.appendFileSync(out, JSON.stringify(o) + '\n'); say(o.result + '\t' + o.screen + '\t' + o.index + '\t' + o.element + '\t' + (o.reason || '')); };
-  for (let k = start; k < Math.min(keys.length, start + limit); k++) {
-    const want = keys[k];
-    // clean state: reset counters, dismiss any sheet, and make sure we are on the target screen
-    await ev(`(function(){ if(window.__sw) window.__sw.reset(); document.querySelectorAll('.msheet').forEach(function(m){ m.remove(); }); document.querySelectorAll('.hide').forEach(function(m){ if(m.classList.contains('msheet')) m.remove(); }); return 1; })()`);
-    consoleErrs = []; exceptions = []; rejections = []; netFails = [];
-    const before = await state();
-    await recover();
-    // re-enumerate each time and match by identity, because the DOM changes as screens open and close
-    const now = await ev(ENUM);
-    let el = now && !now.__err ? now.find((e) => key(e) === want) : null;
-    if (!el) { await recover(); const again = await ev(ENUM); el = again && !again.__err ? again.find((e) => key(e) === want) : null; }
-    if (!el) { const miss = { screen: screenName, index: k, element: want.split('|').slice(4, 5)[0] || want, result: 'skip', reason: 'not present after returning to the screen (the screen rebuilds its list; needs a fresh load)' }; rows.push(miss); fs.appendFileSync(out, JSON.stringify(miss) + '\n'); say('skip\t' + screenName + '\t' + k + '\t(absent)'); continue; }
+  const record = (o) => { fs.appendFileSync(out, JSON.stringify(o) + '\n'); say([o.result, o.screen, o.index, o.element, o.reason || ''].join('\t')); };
+  for (let k = start; k < Math.min(list.length, start + limit); k++) {
+    const item = list[k];
+    // fresh load when the screen changed; otherwise keep the page so the sweep stays fast
+    const st0 = await ev(`window.__sweepState()`);
+    if (!st0 || st0.__err || st0.layer !== screenName || st0.sheets > 0) await boot();
+    const now = await ev(`window.__sweepList()`);
+    const cur = now && !now.__err ? now.find((e) => e.key === item.key) : null;
+    const label = `${item.tag} "${item.label}"`;
+    if (!cur) { record({ screen: screenName, index: k, element: label, result: 'untestable', reason: 'element not present after a fresh load' }); continue; }
     const origin = new URL(url).origin;
-    const isExternal = /^https?:/i.test(el.href) && !el.href.startsWith(origin);
-    const pt = await ev(`(function(){var want=${JSON.stringify(want)};
-      var layer=[...document.querySelectorAll('.layer')].filter(function(l){return l.classList.contains('active')})[0]; if(!layer) return null;
-      var sel='button, a[href], [role=button], input[type=checkbox], input[type=radio], input[type=range], select';
-      var kf=function(e){return [e.tagName.toLowerCase(),(e.getAttribute('type')||''),e.id||'',String(e.getAttribute('class')||'').slice(0,40),((e.getAttribute('aria-label')||e.textContent||e.value||'').trim().replace(/\s+/g,' ').slice(0,48)),e.getAttribute('href')||''].join('|');};
-      var els=[...layer.querySelectorAll(sel)].filter(function(e){var b=e.getBoundingClientRect(); return b.width>=4&&b.height>=4&&!e.disabled&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).display!=='none';});
-      var e=els.find(function(x){return kf(x)===want}) || els[${k}]; if(!e) return null; e.scrollIntoView({block:'center'});
-      var b=e.getBoundingClientRect(); var x=b.left+b.width/2, y=b.top+b.height/2; var t=document.elementFromPoint(x,y);
-      return {x:x,y:y,hit:!!(t&&(t===e||e.contains(t))), top:t?t.tagName+'.'+String(t.className||'').slice(0,24):null};})()`);
-    const label = `${el.tag}${el.type ? '[' + el.type + ']' : ''} "${el.label}"`;
-    if (isExternal) { record({ screen: screenName, index: k, element: label, result: 'skip-external', reason: 'leaves the site: ' + el.href.slice(0, 80) }); continue; }
-    if (!pt) { record({ screen: screenName, index: k, element: label, result: 'skip', reason: 'no geometry' }); continue; }
-    let jsClick = false;
-    if (!pt.hit) {
-      // the shape is overlapped by another SVG region, so a mouse tap at its centre would hit the
-      // neighbour. Dispatch the click on the element itself and record that it was script-dispatched.
-      const ok = await ev(`(function(){var layer=[...document.querySelectorAll('.layer')].filter(function(l){return l.classList.contains('active')})[0]; if(!layer) return 0;
-        var sel='button, a[href], [role=button], input[type=checkbox], input[type=radio], input[type=range], select';
-        var els=[...layer.querySelectorAll(sel)].filter(function(e){var b=e.getBoundingClientRect(); return b.width>=4&&b.height>=4&&!e.disabled;});
-        var e=els[${k}]; if(!e) return 0; e.click(); return 1;})()`);
-      if (ok !== 1) { record({ screen: screenName, index: k, element: label, result: 'skip-covered', reason: 'covered by ' + pt.top }); continue; }
-      jsClick = true;
-    }
-    if (!jsClick) await tapAt(pt.x, pt.y);
+    if (/^https?:/i.test(cur.href) && !cur.href.startsWith(origin)) { record({ screen: screenName, index: k, element: label, result: 'untestable', reason: 'external link, would leave the site: ' + cur.href.slice(0, 70) }); continue; }
+    consoleErrs = []; exceptions = []; netFails = [];
+    await ev(`window.__sweepLabel(${JSON.stringify(`${screenName} · ${k + 1}/${list.length} · ${item.tag}: ${item.label.slice(0, 40)}`)}); window.__sw.reset(); 1`);
+    await sleep(250);
+    await ev(`window.__sweepScroll(${JSON.stringify(cur.key)})`);
+    await sleep(300);
+    let pt = await ev(`window.__sweepPoint(${JSON.stringify(cur.key)})`);
+    let via = 'tap';
+    if (!pt || pt.__err) { record({ screen: screenName, index: k, element: label, result: 'untestable', reason: 'no geometry' }); continue; }
+    if (!pt.hit) { const ok = await ev(`window.__sweepClick(${JSON.stringify(cur.key)})`); if (ok !== 1) { record({ screen: screenName, index: k, element: label, result: 'untestable', reason: 'covered by ' + pt.top }); continue; } via = 'script-click'; }
+    else await tapAt(pt.x, pt.y);
     const lat = await timed(`1+1`);
-    await settle(lat.ms > 1500 ? 3000 : 800);
-    const m = await ev(`({long:(window.__sw?window.__sw.longTasks:[]), maxGap:(window.__sw?window.__sw.maxGap:0), errs:(window.__sw?window.__sw.errs:[]), rej:(window.__sw?window.__sw.rej:[])})`);
-    const after = await state();
-    const longMax = m && m.long ? Math.max(0, ...m.long.map((t) => t.d)) : 0;
+    await sleep(lat.ms > 1500 ? 2500 : 750);
+    const m = await ev(`({long:(window.__sw.longTasks||[]), gap:(window.__sw.maxGap||0), err:window.__sw.err||null, rej:window.__sw.rej||null})`);
+    const st = await ev(`window.__sweepState()`);
+    const longMax = m && m.long ? Math.max(0, ...m.long) : 0;
     const fails = [];
-    if (lat.ms > 1500) fails.push('main thread blocked ' + lat.ms + ' ms (no response to a 1+1 evaluate)');
-    if (m && m.maxGap > 1000) fails.push('no frame for ' + m.maxGap + ' ms');
+    if (lat.ms > 1500) fails.push('main thread blocked ' + lat.ms + ' ms');
+    if (m && m.gap > 1000) fails.push('no frame for ' + m.gap + ' ms');
     if (longMax > 200) fails.push('long task ' + longMax + ' ms');
     if (exceptions.length) fails.push('exception: ' + exceptions[0]);
-    if (m && m.errs && m.errs.length) fails.push('window error: ' + m.errs[0]);
-    if (m && m.rej && m.rej.length) fails.push('unhandled rejection: ' + m.rej[0]);
+    if (m && m.err) fails.push('window error: ' + m.err);
+    if (m && m.rej) fails.push('unhandled rejection: ' + m.rej);
     if (consoleErrs.length) fails.push('console.error: ' + consoleErrs[0]);
     if (netFails.length) fails.push('failed request: ' + netFails[0]);
     let result = fails.some((f) => /blocked|no frame/.test(f)) ? 'FREEZE' : fails.length ? 'error' : 'ok';
-    if (jsClick) result += '+jsclick';
-    const row = { screen: screenName, index: k, element: label, result, evalMs: lat.ms, maxFrameGap: m ? m.maxGap : null, longTaskMax: longMax, layerAfter: after ? after.layer : null, reason: fails.join(' | ') || '' };
-    rows.push(row);
-    fs.appendFileSync(out, JSON.stringify(row) + '\n');
-    say(`${result}\t${screenName}\t${k}\t${label}\t${row.reason}`);
-    if (after && after.layer !== screenName) { await recover(); }
+    if (via === 'script-click') result += '+script';
+    record({ screen: screenName, index: k, element: label, result, via, evalMs: lat.ms, frameGap: m ? m.gap : null, longTaskMax: longMax, layerAfter: st ? st.layer : null, reason: fails.join(' | ') });
   }
-  say('DONE chunk ' + start + '..' + Math.min(list.length, start + limit) + ' of ' + list.length);
+  say('DONE ' + start + '..' + Math.min(list.length, start + limit) + ' of ' + list.length);
 } catch (e) { say('ERROR ' + String(e && e.stack || e)); }
 finally { try { chrome.kill('SIGKILL'); } catch {} await sleep(200); try { fs.rmSync(profile, { recursive: true, force: true }); } catch {} }

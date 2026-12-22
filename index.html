@@ -731,6 +731,8 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
   @keyframes jxFill { from { width: 0; } }
   .jx-badge { background: rgba(79, 209, 197, .1); box-shadow: 0 0 12px rgba(79, 209, 197, .25); }
   </style>
+<!-- v107: opt-in performance overlay, only when the page is opened with ?perf=1 -->
+<script>if(/[?&]perf=1\b/.test(location.search)){var _ps=document.createElement("script");_ps.src="./perf.js";_ps.defer=true;document.head.appendChild(_ps);}</script>
 </head>
 <body>
 <div id="stage">
@@ -2641,6 +2643,8 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
     let qualityTier = "auto";
     try { qualityTier = localStorage.getItem("radieye_quality") || "auto"; } catch (_) {}
     if (!QUALITY_TIERS.includes(qualityTier)) qualityTier = "auto";
+    /* v107: the tier follows the frame time actually measured, not a device guess. */
+    let ftAvg = 16, ftN = 0, autoStepped = false;
     function pixelRatioForTier(t) {
       const eff = t === "auto" ? (lowEndDevice ? "low" : "balanced") : t;
       if (eff === "low") return 1;
@@ -3547,6 +3551,12 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
       if (!running) return;
       const raw = (now - last) / 1000;
       const dt = Math.min(raw, 0.05); last = now;
+      /* v107: rolling frame time in ms; if the scene cannot hold about 24 fps in auto, step the tier down once. */
+      ftAvg = ftAvg * 0.9 + Math.min(raw, 1) * 1000 * 0.1;
+      if (++ftN >= 45) {
+        ftN = 0;
+        if (qualityTier === "auto" && !autoStepped && ftAvg > 42) { autoStepped = true; if (window.RADIEYE_QUALITY) window.RADIEYE_QUALITY.set("low"); }
+      }
       if (pts.size === 0) {
         if (targetYaw !== null) {
           const diff = targetYaw - yaw;
@@ -4031,7 +4041,9 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
         applyCats();
       },
       isVisible(cat) { return !hidden.has(cat); },
-      start() { if (running) return; running = true; last = performance.now(); raf = requestAnimationFrame(tick); },
+      pauseForHidden() { if (running) { running = false; cancelAnimationFrame(raf); } },
+      resumeFromHidden() { if (!running && stack[stack.length - 1] === "viewer") { running = true; last = performance.now(); raf = requestAnimationFrame(tick); } },
+      start() { if (running) return; running = true; ftAvg = 16; ftN = 0; last = performance.now(); raf = requestAnimationFrame(tick); },
       stop() { running = false; cancelAnimationFrame(raf); },
       destroy() {
         this.stop();
@@ -6281,6 +6293,12 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
   }
   window.RadiEyeAccount = { render: renderAccount };
   document.addEventListener("visibilitychange", () => { if (!document.hidden && cloud.user) syncNow(); });
+  /* v107: a hidden tab stops the 3D draw loop; coming back resumes only if the viewer is on screen. */
+  document.addEventListener("visibilitychange", () => {
+    if (!viewer) return;
+    if (document.hidden) { if (viewer.pauseForHidden) viewer.pauseForHidden(); }
+    else if (viewer.resumeFromHidden) viewer.resumeFromHidden();
+  });
 
   refreshMap();
   render();
