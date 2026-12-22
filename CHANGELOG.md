@@ -1,5 +1,18 @@
 # RadiEye Changelog
 
+## v114 (The organ sheet covers what it is opened over)
+
+Base: v113.
+
+- **The organ sheet is opaque when it opens over the 3D screen.** Every layer is an absolutely
+  positioned sibling, so paint order followed the document: the layer marked "under" comes after the
+  organ layer in the markup and was painted on top of it, which is why the model, the "Drag to rotate"
+  hint, the mode row and the practice chips showed through the sheet and collided with its text.
+  z-index now follows the stack (deep 0, under 1, active 2) instead of the document order. Verified with
+  the sheet open over the 3D screen from Practice and over the map: the panel is solid in both, and the
+  screen underneath is dimmed behind the scrim rather than showing through.
+- Cache name is `radieye-v114`.
+
 ## v113 (The view row wraps instead of being cut)
 
 Base: v112. No new features.

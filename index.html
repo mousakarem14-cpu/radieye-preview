@@ -20,7 +20,7 @@
   document.documentElement.setAttribute("data-theme-choice", stored);
 })();
 </script>
-<title>RadiEye v113 — Anatomy &amp; Medical Imaging</title>
+<title>RadiEye v114 — Anatomy &amp; Medical Imaging</title>
 <meta name="description" content="Interactive anatomy and medical imaging reference: a 3D body, X-ray, CT, MRI and ultrasound views, and patient positioning. For teaching, not for diagnosis.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -76,6 +76,12 @@
   .layer.under { visibility: visible; }
   .layer:not(.active) * { animation-play-state: paused !important; }
   .layer.active { opacity: 1; transform: none; pointer-events: auto; }
+  /* v114: every layer is an absolutely positioned sibling, so paint order followed the DOM: the layer
+     marked "under" came after the active one and showed through the organ sheet that was meant to be
+     covering it. z-index now follows the stack instead of the document order. */
+  .layer { z-index: 0; }
+  .layer.under { z-index: 1; }
+  .layer.active { z-index: 2; }
   .layer.under { opacity: .18; transform: scale(.97); pointer-events: none; }
   .layer.deep { opacity: 0; transform: scale(.94); pointer-events: none; }
   .topbar { display: flex; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 10px; }
@@ -1677,7 +1683,7 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
   document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => go(b.dataset.open)));
 
   /* ---------- v80: sharing, contact, and the visible error state ---------- */
-  const APP_VERSION = "v113";
+  const APP_VERSION = "v114";
   /* v107: share links follow the page they are made on, so a preview build shares preview links
      and the live site shares live links. Falls back to the published URL if the origin is odd. */
   const SITE_URL = (function () {
