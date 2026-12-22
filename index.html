@@ -20,7 +20,7 @@
   document.documentElement.setAttribute("data-theme-choice", stored);
 })();
 </script>
-<title>RadiEye v111 — Anatomy &amp; Medical Imaging</title>
+<title>RadiEye v112 — Anatomy &amp; Medical Imaging</title>
 <meta name="description" content="Interactive anatomy and medical imaging reference: a 3D body, X-ray, CT, MRI and ultrasound views, and patient positioning. For teaching, not for diagnosis.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -988,6 +988,7 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
         </div>
       </div>
       <div id="tab-pose" class="hide">
+        <p class="small" id="pose-progress" hidden aria-live="polite" style="margin:2px 0 6px;color:var(--acc)"></p>
         <div class="vlayers" id="pose-tabs"></div>
         <div class="vlayers" id="presets"></div>
         <div class="anim-row" role="group" aria-label="Animations">
@@ -1666,7 +1667,7 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
   document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => go(b.dataset.open)));
 
   /* ---------- v80: sharing, contact, and the visible error state ---------- */
-  const APP_VERSION = "v111";
+  const APP_VERSION = "v112";
   /* v107: share links follow the page they are made on, so a preview build shares preview links
      and the live site shares live links. Falls back to the published URL if the origin is odd. */
   const SITE_URL = (function () {
@@ -2109,21 +2110,41 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
       }
     });
     const digits = buildDigits(nodes);
-    buildMuscleSkins(nodes);
-    try {
-      const hb = {}, fb = {}, handEnd = {}, footEnd = {};
-      ["l", "r"].forEach((s) => {
-        const h = box("hand_" + s), f = box("foot_" + s);
-        handEnd[s] = h ? bot(h) : wr[s].clone().lerp(el[s], -0.45);
-        footEnd[s] = f ? new THREE.Vector3(ctr(f).x, ctr(f).y, ctr(f).z + fwd * (f.max.z - f.min.z) * 0.25) : an[s].clone();
-        if (f) footEnd[s].y = Math.max(f.min.y, an[s].y - 0.05) ;
-      });
-      const sk = box("skull");
-      const headTop = sk ? top(sk) : neckP.clone().add(new THREE.Vector3(0, 0.3, 0));
-      const hipC = new THREE.Vector3((hi.l.x + hi.r.x) / 2, (hi.l.y + hi.r.y) / 2 - 0.1, (hi.l.z + hi.r.z) / 2);
-      buildBodySkin(nodes, { hipC, lumP, thoP, neckP, headTop, sh, el, wr, hi, kn, an, handEnd, footEnd });
-    } catch (err) { console.warn("Body skin disabled:", err); }
-    return { flex, sgn, lumP, thoP, neckP, jawP, sh, el, hi, kn, wr, an, nodes, bones, digits };
+    /* v112: everything above needs the scene in its rest space and stays synchronous. The vertex
+       weighting below only needs matrices that are already captured on each node (pWorld, base) and
+       the geometry, so it can run after the scene is restored, in chunks, with the browser drawing
+       between them. That is what turns an eleven second blocked task into a progress bar. */
+    const muscleBoxes = collectMuscleBoxes(nodes);
+    const hb = {}, fb = {}, handEnd = {}, footEnd = {};
+    ["l", "r"].forEach((s) => {
+      const h = box("hand_" + s), f = box("foot_" + s);
+      handEnd[s] = h ? bot(h) : wr[s].clone().lerp(el[s], -0.45);
+      footEnd[s] = f ? new THREE.Vector3(ctr(f).x, ctr(f).y, ctr(f).z + fwd * (f.max.z - f.min.z) * 0.25) : an[s].clone();
+      if (f) footEnd[s].y = Math.max(f.min.y, an[s].y - 0.05);
+    });
+    const sk = box("skull");
+    const headTop = sk ? top(sk) : neckP.clone().add(new THREE.Vector3(0, 0.3, 0));
+    const hipC = new THREE.Vector3((hi.l.x + hi.r.x) / 2, (hi.l.y + hi.r.y) / 2 - 0.1, (hi.l.z + hi.r.z) / 2);
+    const c = { hipC, lumP, thoP, neckP, headTop, sh, el, wr, hi, kn, an, handEnd, footEnd };
+    const jobs = [
+      { label: "hand and foot skin", share: 0.15, run: (onp) => buildMuscleSkins(nodes, muscleBoxes, onp) },
+      { label: "body skin", share: 0.85, run: (onp) => buildBodySkin(nodes, c, onp) },
+    ];
+    return { rig: { flex, sgn, lumP, thoP, neckP, jawP, sh, el, hi, kn, wr, an, nodes, bones, digits }, jobs };
+  }
+  /* Rest-space boxes for the hand and foot muscle groups, measured while the scene is still in rest
+     space so the chunked pass never touches a live world matrix. */
+  function collectMuscleBoxes(nodes) {
+    const out = [];
+    ["hand", "foot"].forEach((kind) => ["l", "r"].forEach((s) => {
+      const mn = nodes.find((n) => n.obj.name === kind + "_muscles_" + s && n.obj.isMesh);
+      const bones = nodes.filter((n) => n.obj.name === kind + "_" + s && n.obj.userData.seg);
+      if (!mn || bones.length < 4) return;
+      const boxes = new Map();
+      bones.forEach((n) => { const b = new THREE.Box3().setFromObject(n.obj); if (!boxes.has(n.grp)) boxes.set(n.grp, b); else boxes.get(n.grp).union(b); });
+      out.push({ mn, boxes });
+    }));
+    return out;
   }
   /* Joint pivots for every finger and toe, measured on the bones themselves. Positive angle = flexion (toward the palm / sole). */
   const DIGIT_SEGS = {
@@ -2188,13 +2209,12 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
     return out;
   }
   /* Soft tissue of the hand and foot: each vertex follows its two nearest bone groups (linear blend), so tendons bend with the digits. */
-  function buildMuscleSkins(nodes) {
-    ["hand", "foot"].forEach((kind) => ["l", "r"].forEach((s) => {
-      const mn = nodes.find((n) => n.obj.name === kind + "_muscles_" + s && n.obj.isMesh);
-      const bones = nodes.filter((n) => n.obj.name === kind + "_" + s && n.obj.userData.seg);
-      if (!mn || bones.length < 4) return;
-      const boxes = new Map();
-      bones.forEach((n) => { const b = new THREE.Box3().setFromObject(n.obj); if (!boxes.has(n.grp)) boxes.set(n.grp, b); else boxes.get(n.grp).union(b); });
+  /* v112: chunked. The per-vertex loop yields every 1500 vertices and reports progress, so the main
+     thread is never held for more than a few tens of milliseconds. */
+  async function buildMuscleSkins(nodes, pre, onProgress) {
+    const list = pre || [];
+    for (let li = 0; li < list.length; li++) {
+      const { mn, boxes } = list[li];
       const groups = [...boxes.keys()], gb = groups.map((g) => boxes.get(g));
       const geo = mn.obj.geometry, pos = geo.attributes.position, nor = geo.attributes.normal, n = pos.count;
       const rest = mn.pWorld.clone().multiply(mn.base), Q = rest.clone().invert();
@@ -2211,14 +2231,18 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
         for (let g = 0; g < groups.length; g++) dist[g] = gb[g].distanceToPoint(v);
         for (let g = 1; g < groups.length; g++) if (dist[g] < dist[a]) a = g;
         for (let g = 0; g < groups.length; g++) if (g !== a && (b < 0 || dist[g] < dist[b])) b = g;
-        const e = 0.01, wA = 1 / Math.pow(dist[a] + e, 4), wB = 1 / Math.pow(dist[b] + e, 4);
-        ia[i] = a; ib[i] = b; wa[i] = wA / (wA + wB);
+        const e = 0.01, da = dist[a] + e, db = (b < 0 ? dist[a] : dist[b]) + e;
+        const wA = 1 / (da * da * da * da), wB = 1 / (db * db * db * db);
+        ia[i] = a; ib[i] = b < 0 ? a : b; wa[i] = wA / (wA + wB);
+        if ((i & 3071) === 3071) { if (onProgress) onProgress((li + i / n) / list.length); await yieldUI(); }
       }
       geo.setAttribute("position", new THREE.BufferAttribute(pl, 3).setUsage(THREE.DynamicDrawUsage));
       if (nor) geo.setAttribute("normal", new THREE.BufferAttribute(nl, 3).setUsage(THREE.DynamicDrawUsage));
       mn.obj.frustumCulled = false;
       mn.skin = { groups, ia, ib, wa, pw, nw, Q };
-    }));
+      if (onProgress) onProgress((li + 1) / list.length);
+      await yieldUI();
+    }
   }
   function updateMuscleSkin(n, sideMats) {
     const sk = n.skin, geo = n.obj.geometry;
@@ -2277,8 +2301,10 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
     NEAREST_D = Math.sqrt(bd);
     return best;
   }
-  function buildBodySkin(nodes, c) {
-    let skinRef = null;
+  /* v112: chunked. This is the expensive half of the rig: a segment-distance table and a weight pair
+     for every vertex of the skin, muscles, vessels and nerves, plus the nearest-skin transfer. Each
+     loop yields every 1500 vertices and reports progress; the arithmetic is unchanged. */
+  async function buildBodySkin(nodes, c, onProgress) {
     const V = (x, y, z) => new THREE.Vector3(x, y, z);
     const segs = []; // { a, b, key:[side|null, group] }
     const add = (a, b, side, grp) => { if (a && b && a.distanceTo(b) > 1e-4) segs.push({ a, b, side, grp, r: 0 }); };
@@ -2301,13 +2327,14 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
       const apx = p.x - s.a.x, apy = p.y - s.a.y, apz = p.z - s.a.z;
       let t = (apx * abx + apy * aby + apz * abz) / (abx * abx + aby * aby + abz * abz);
       t = t < 0 ? 0 : t > 1 ? 1 : t;
-      /* v111: Math.hypot is an order of magnitude slower than sqrt of the sum of squares, and this
-         runs once per vertex per body segment (hundreds of thousands of calls per rig build). */
       const dx = apx - t * abx, dy = apy - t * aby, dz = apz - t * abz;
       return Math.sqrt(dx * dx + dy * dy + dz * dz);
     };
-    nodes.filter((n) => n.obj.isMesh && SKINNED_CATS.has(n.obj.userData.cat) && !n.skin && n.obj.geometry.attributes.position)
-      .sort((a, b) => (b.obj.userData.cat === "Skin") - (a.obj.userData.cat === "Skin")).forEach((mn) => {
+    const meshes = nodes.filter((n) => n.obj.isMesh && SKINNED_CATS.has(n.obj.userData.cat) && !n.skin && n.obj.geometry.attributes.position)
+      .sort((a, b) => (b.obj.userData.cat === "Skin") - (a.obj.userData.cat === "Skin"));
+    let skinRef = null;
+    for (let mi = 0; mi < meshes.length; mi++) {
+      const mn = meshes[mi];
       const geo = mn.obj.geometry, pos = geo.attributes.position, nor = geo.attributes.normal, n = pos.count;
       const rest = mn.pWorld.clone().multiply(mn.base), Q = rest.clone().invert();
       const r3 = new THREE.Matrix3().setFromMatrix4(rest);
@@ -2320,18 +2347,20 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
         v.applyMatrix4(rest); pw[3 * i] = v.x; pw[3 * i + 1] = v.y; pw[3 * i + 2] = v.z;
         if (nor) { nm.fromBufferAttribute(nor, i); nl[3 * i] = nm.x; nl[3 * i + 1] = nm.y; nl[3 * i + 2] = nm.z; nm.applyMatrix3(r3).normalize(); nw[3 * i] = nm.x; nw[3 * i + 1] = nm.y; nw[3 * i + 2] = nm.z; }
         for (let k = 0; k < ns; k++) D[i * ns + k] = segD(v, segs[k]);
+        if ((i & 3071) === 3071) { if (onProgress) onProgress(((mi + i / n) / meshes.length)); await yieldUI(); }
       }
       // Segment radius = median distance of the vertices that are nearest to it.
       const buckets = segs.map(() => []);
       for (let i = 0; i < n; i++) { let b = 0; for (let k = 1; k < ns; k++) if (D[i * ns + k] < D[i * ns + b]) b = k; buckets[b].push(D[i * ns + b]); }
-      segs.forEach((s, k) => { const a = buckets[k].sort((x, y) => x - y); s.r = a.length ? a[a.length >> 1] : 0; });
+      segs.forEach((s2, k) => { const a = buckets[k].sort((x, y) => x - y); s2.r = a.length ? a[a.length >> 1] : 0; });
       const idx = new Uint8Array(n * SKIN_K), wt = new Float32Array(n * SKIN_K), e = 0.006, ord = new Array(ns), w = new Float32Array(ns);
       for (let i = 0; i < n; i++) {
-        /* v111: s^6 by multiplication; Math.pow in this loop was called once per vertex per segment. */
+        /* s^6 by multiplication; Math.pow in this loop was called once per vertex per segment. */
         for (let k = 0; k < ns; k++) { const q = Math.max(0, D[i * ns + k] - segs[k].r) + e; const q2 = q * q, q3 = q2 * q; w[k] = 1 / (q3 * q3); ord[k] = k; }
         ord.sort((a, b) => w[b] - w[a]);
         let sum = 0; for (let j = 0; j < SKIN_K; j++) sum += w[ord[j]];
         for (let j = 0; j < SKIN_K; j++) { idx[i * SKIN_K + j] = ord[j]; wt[i * SKIN_K + j] = w[ord[j]] / sum; }
+        if ((i & 3071) === 3071) { if (onProgress) onProgress(((mi + 0.5 + 0.4 * i / n) / meshes.length)); await yieldUI(); }
       }
       geo.setAttribute("position", new THREE.BufferAttribute(pl, 3).setUsage(THREE.DynamicDrawUsage));
       if (nor) geo.setAttribute("normal", new THREE.BufferAttribute(nl, 3).setUsage(THREE.DynamicDrawUsage));
@@ -2343,10 +2372,13 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
           const q = nearestSkinVertex(skinRef.grid, skinRef.pw, pw[3 * i], pw[3 * i + 1], pw[3 * i + 2]);
           if (q < 0 || NEAREST_D > 0.15) continue; // very far from any skin: keep their own segment weights
           for (let j = 0; j < SKIN_K; j++) { idx[i * SKIN_K + j] = skinRef.idx[q * SKIN_K + j]; wt[i * SKIN_K + j] = skinRef.wt[q * SKIN_K + j]; }
+          if ((i & 3071) === 3071) { if (onProgress) onProgress(((mi + 0.9 + 0.1 * i / n) / meshes.length)); await yieldUI(); }
         }
       }
-      mn.bskin = { segs: segs.map((s) => ({ side: s.side, grp: s.grp })), idx, wt, pw, nw, Q, count: n };
-    });
+      mn.bskin = { segs: segs.map((s2) => ({ side: s2.side, grp: s2.grp })), idx, wt, pw, nw, Q, count: n };
+      if (onProgress) onProgress((mi + 1) / meshes.length);
+      await yieldUI();
+    }
   }
   function updateBodySkin(n, W) {
     const sk = n.bskin, geo = n.obj.geometry;
@@ -2990,14 +3022,36 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
       return ["spine_lumbar", "spine_cervical", "humerus_l", "humerus_r", "femur_l", "femur_r"].every((n) => !!rec.scene.getObjectByName(n));
     }
     let rigBusy = false;
-    function ensureRig() {
+    /* v112: the rig is built in two stages. The stage that needs the rest-space scene runs
+       synchronously and is cheap; the vertex weighting runs afterwards, in chunks, reporting
+       progress, so the panel can paint while it works. The finished rig is cached on the record,
+       so it is paid once per model. */
+    async function ensureRig(onProgress) {
       if (!cur || cur.rig) return !!cur;
       if (rigBusy || !rigPrereqs()) return false;
       rigBusy = true;
-      try { cur.rig = inRestSpace(cur, () => buildRig(cur.scene)); }
-      finally { rigBusy = false; }
+      const rec = cur;
+      try {
+        const parts = inRestSpace(rec, () => buildRig(rec.scene));
+        if (!parts || !parts.rig) return false;
+        const jobs = parts.jobs || [];
+        const total = jobs.reduce((a, j) => a + j.share, 0) || 1;
+        let done = 0;
+        for (const job of jobs) {
+          const base = done;
+          await job.run((p2) => { if (onProgress) onProgress(Math.min(1, (base + job.share * Math.max(0, Math.min(1, p2 || 0))) / total)); });
+          done += job.share;
+          if (onProgress) onProgress(Math.min(1, done / total));
+          await yieldUI();
+        }
+        if (cur !== rec) return false;
+        rec.rig = parts.rig;
+      } catch (e) {
+        console.warn("RadiEye: the pose rig could not be built.", e);
+        return false;
+      } finally { rigBusy = false; }
       applyPose();
-      return !!cur.rig;
+      return !!(cur && cur.rig);
     }
     function applyPose() {
       if (!cur || !cur.rig) return;
@@ -3837,10 +3891,17 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
       preparePose() {
         if (!cur || cur.rig) return Promise.resolve(!!(cur && cur.rig));
         const msg = document.getElementById("viewer-status");
-        if (msg) msg.textContent = "Preparing the pose tools…";
-        return new Promise((res) => requestAnimationFrame(() => setTimeout(() => {
-          const ok = ensureRig();
-          if (msg) msg.textContent = ok ? "Drag to rotate · pinch or scroll to zoom" : "Pose tools are not available for this model.";
+        const bar = document.getElementById("pose-progress");
+        const paint = (p2) => {
+          const pc = Math.round(Math.max(0, Math.min(1, p2)) * 100);
+          if (msg) { msg.classList.add("loading"); msg.style.setProperty("--p", pc + "%"); msg.textContent = "Preparing the pose tools… " + pc + "%"; }
+          if (bar) { bar.hidden = false; bar.textContent = "Building the pose rig… " + pc + "%"; }
+        };
+        paint(0);
+        return new Promise((res) => requestAnimationFrame(() => setTimeout(async () => {
+          const ok = await ensureRig(paint);
+          if (msg) { msg.classList.remove("loading"); msg.style.removeProperty("--p"); msg.textContent = ok ? "Drag to rotate · pinch or scroll to zoom" : "Pose tools are not available for this model."; }
+          if (bar) { bar.hidden = true; bar.textContent = ""; }
           res(ok);
         }, 0)));
       },

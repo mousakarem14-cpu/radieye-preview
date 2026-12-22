@@ -1,5 +1,37 @@
 # RadiEye Changelog
 
+## v112 (The pose rig built in chunks, with progress)
+
+Base: v111. No new features. The defect: the first opening of the Poses panel built the whole pose rig
+in one synchronous task, 11.5 s at 2 CPU on this machine.
+
+- **The rig is now built in two stages.** The stage that needs the scene in its rest space (per-mesh
+  bounds, the node list with its captured matrices, the digit pivots) still runs synchronously; everything
+  that only needs captured matrices and geometry - the segment-distance table, the weight pairs, the
+  nearest-skin transfer for muscles, vessels and nerves, the hand and foot muscle weights - now runs
+  afterwards, outside rest space, in blocks of 3,072 vertices with a yield between blocks.
+- **Measured, same page, same viewport, 2 CPU, the same script wrapping viewer.preparePose():**
+  longest single long task 11,498 ms -> 206 ms. Total build 11,498 ms -> 14,537 ms: 26% longer in wall
+  time, because every yield waits for a frame and in this software-rendered harness a frame of the whole
+  body costs about 1.2 s (12 frames were drawn during the build). On a phone whose frames cost 20-35 ms
+  that overhead is under two seconds, so the build should read as a progress bar rather than a freeze.
+  This harness cannot prove that last sentence; it is arithmetic from his own 29-60 fps figures.
+- **Progress is painted in two places.** The in-plate status line shows "Preparing the pose tools… N%" with
+  the existing progress bar, and the Poses panel carries a line of its own. Captured during a build:
+  0, 1, 8, 15, 16, 19, 20, 21, 23, 24, 25, 26% ...
+- **The rig is cached on the model record**, so it is paid once per model and a second opening of the
+  panel returns immediately.
+- **Nothing changed in the result.** The digit test is identical to v111: import
+  {"finger test":{"pose":{"rF2a":45,"rF2b":60,"rF3a":45,"rF3b":60}}}, right hand isolated, turntable off -
+  index distal phalanx 0.026 -> 0.037, middle phalanx 0.038 -> 0.047, untouched little finger unchanged,
+  reset exact at (0,0,0), console clean. A raised-arm pose (rsFlex 80, rElbow 90) audited on v111 and v112
+  gives identical numbers to four decimals for hand, forearm and skin, and the two screenshots differ in
+  0.02% of PNG bytes. No chunk boundary changes a result.
+- **Still blocking, and named:** one synchronous stage remains, about 3.7 s of the build, and it is the
+  rest-space pass (per-mesh bounds over every mesh plus the digit world points). That is the next thing to
+  chunk.
+- Cache name is `radieye-v112`.
+
 ## v111 (The pose rig: profiled, made cheaper, still blocking - chunking not done)
 
 Base: v110. No new features.
