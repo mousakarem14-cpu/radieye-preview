@@ -1,5 +1,58 @@
 # RadiEye Changelog
 
+## v109 (Stability pass: digits verified, loading, modalities, categories, licences, sweep keys)
+
+Base: v108. No new features. Every change below was driven in headless Chrome at 390x844 over http.
+
+- **The finger and toe rig was tested, and it bends.** The rig defines 39 digit keys and the interface still
+  exposes none of them, so the test went through the existing Poses > Import control: a JSON pose set
+  `{"finger test":{"pose":{"rF2a":45,"rF2b":60,"rF3a":45,"rF3b":60}}}`, injected into the real file input,
+  then applied from its saved-pose chip. With the right hand isolated and auto-rotate stopped, the index
+  distal phalanx world box goes 0.026 to 0.037 high and the middle phalanx 0.038 to 0.047; the little finger,
+  which the JSON does not touch, is unchanged at 0.027/0.025. The hand's box height drops 0.295 to 0.273 and
+  its centre moves 11 mm in y and 11 mm in z. Reset returns every number to the zero-pose value exactly
+  (0,0,0). Screenshots: zero pose and bent pose of the same view.
+- **Real loading progress, and a named failure.** Each layer file reports its own download progress, and the
+  status line reads e.g. `Loading skeleton · 29%` -> `Loading organs · 43%` -> `Loading the fitted spine · 47%`
+  -> `Loading muscles · 100%` (a full captured sequence is in the release notes). A layer that fails is named
+  in the status line instead of the model silently missing a system.
+- **CT, MRI and ultrasound look different, not just differently coloured.** CT is flat-shaded, so the density
+  steps read as a slice stack, with a scan-line and vignette overlay. MRI keeps a smooth surface with bright
+  soft tissue against dark bone and a soft blue wash. Ultrasound is unlit cyan with the probe's fan and echo
+  speckle. The plate carries a badge naming the look and saying it is an overlay: "CT look - overlay, not an
+  acquisition". The v107 "Estimated X-ray - not a radiograph" badge now appears only in the X-ray look; it
+  used to stay on the plate in every modality. Fixed on the way: the skin inflate shader hook is skipped for
+  the unlit ultrasound material, which had failed to compile.
+- **Structures are grouped, not truncated.** The list is now Skeleton (76), Muscles (41), Organs (41),
+  Vessels (22), Nerves (2), Skin (1) - 183 in 6 collapsible groups, every one reachable. "123 more: keep
+  typing to narrow it" is gone. Search is unchanged and shows one flat list of the matches with a count.
+- **Licence and creator at the point of use.** The plate carries "Model: BodyParts3D (DBCLS) CC BY 4.0 -
+  MakeHuman CC0 - credits", with the word credits opening the credits page. The structure card states the
+  geometry source and licence under the structure it describes. Images already carried their creator and
+  licence in the caption at the point of use and were left as they are.
+- **The credits licence filter works.** Chips built from the data: Every licence, CC BY (60), owner's own work
+  (53), CC BY-SA (44), CC0 / public domain (28), CC BY-NC (27), not stated (27), other (4). Clicking CC BY
+  narrows 243 items to 60; adding the search word "wikimedia" narrows to 17; clearing both returns 243. The
+  search used to overwrite the filter; owner, type, licence and search now compose in one pass. The fragile
+  index-based assignment of each item's licence was replaced by the value being written when the item renders.
+- **Interaction sweep: key resolution fixed.** Elements are now identified by their position in the active
+  layer's DOM (written on the element as data-sw) instead of a key built from tag, class and text, which two
+  organ regions share. A region whose centre is covered is tapped at the first point inside its own geometry
+  that hits it, so overlapping SVG organs are tested instead of reported untestable, and a genuine script
+  click is recorded as one. On the map screen, elements 34-48 (Stomach, Rotator Cuff, Mandible, Thyroid,
+  Pancreas, Bladder and the rest) now all come back ok; they were among the 22 untestable before.
+- **CI: the model check points at the files that exist.** The "Verify 3D GLB model node names" step still ran
+  `models/anatomy-male.glb`, which has not existed since the body was split into layer files in v86, so the
+  step failed on every push. It now checks the six layers and the fitted spine for both genders. The
+  assertion is unchanged and passes: every organ name the viewer uses is in the model.
+- **Freeze work, with numbers only for what was measured.** Three long tasks on the main thread were removed:
+  the per-chunk handler no longer re-dresses the whole scene (only the meshes that arrived), the thyroid
+  measurement now runs after a painted frame instead of inside the organs chunk, the 48-vertebra spine fit
+  yields every 6 nodes instead of computing all normals in one loop, and the layer streamer yields between
+  layers. Measured on this machine with one CPU throttled, not on a phone. The reported phone freeze is NOT
+  claimed as fixed: the ?perf=1 numbers from the device are still the evidence that settles it.
+- Cache name is `radieye-v109`.
+
 ## v108 (Joint sliders grouped, and the credits page filtered by type)
 
 Base: v107.

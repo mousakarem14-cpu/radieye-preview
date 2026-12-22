@@ -18,7 +18,7 @@
   document.documentElement.setAttribute("data-theme-choice", stored);
 })();
 </script>
-<title>RadiEye v108 — Anatomy &amp; Medical Imaging</title>
+<title>RadiEye v109 — Anatomy &amp; Medical Imaging</title>
 <meta name="description" content="Interactive anatomy and medical imaging reference: a 3D body, X-ray, CT, MRI and ultrasound views, and patient positioning. For teaching, not for diagnosis.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -249,6 +249,25 @@
   #viewer-status.quiet { opacity: 0; }
   #viewer-host:has(#sel-bar:not(.hide)) #viewer-status { opacity: 0; }
   #viewer-status.err { color: var(--warn); }
+  /* v109: CT, MRI and ultrasound each get their own look, not just their own colours. The plate
+     carries a scan pattern for the modality and a badge that says the picture is an overlay. */
+  #mod-layer { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; z-index: 2; }
+  #viewer-host[data-mod="ct"] #mod-layer { opacity: 1; background:
+      repeating-linear-gradient(0deg, rgba(210,225,235,.10) 0 1px, rgba(0,0,0,0) 1px 5px),
+      radial-gradient(120% 90% at 50% 45%, rgba(0,0,0,0) 40%, rgba(0,0,0,.55) 100%); }
+  #viewer-host[data-mod="mri"] #mod-layer { opacity: 1; background:
+      repeating-linear-gradient(45deg, rgba(150,190,255,.055) 0 2px, rgba(0,0,0,0) 2px 7px),
+      radial-gradient(60% 55% at 50% 42%, rgba(120,170,255,.16), rgba(0,0,0,0) 72%); }
+  #viewer-host[data-mod="us"] #mod-layer { opacity: 1; background:
+      radial-gradient(58% 52% at 50% 96%, rgba(127,224,230,.20) 0 42%, rgba(0,0,0,0) 74%),
+      repeating-radial-gradient(circle at 50% 96%, rgba(220,255,255,.09) 0 1px, rgba(0,0,0,0) 1px 3px); }
+  #mod-tag { position: absolute; right: 8px; top: 8px; z-index: 6; pointer-events: none; font: 600 9.5px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .02em; color: #cfe9ee; background: rgba(6,14,17,.78); border: 1px solid rgba(255,255,255,.16); border-radius: 8px; padding: 3px 6px; max-width: 32%; text-align: right; }
+  #mod-tag:empty { display: none; }
+  /* v109: the model's creator and licence, on the model. It sits in the empty strip at the top of
+     the plate and never over the anatomy. */
+  #plate-credit { position: absolute; left: 8px; top: 8px; z-index: 6; display: flex; align-items: center; gap: 4px; font: 500 8.5px/1.3 ui-sans-serif, system-ui, sans-serif; color: #a9c3cc; background: rgba(6,14,17,.78); border: 1px solid rgba(255,255,255,.13); border-radius: 8px; padding: 3px 6px; max-width: 58%; }
+  #plate-credit button { all: unset; cursor: pointer; color: var(--acc); text-decoration: underline; font: inherit; }
+  #plate-credit.hide { display: none; }
 
   .olabel { font-size: 7px; font-weight: 700; fill: #f2fbfa; stroke: #05191b; stroke-width: 2.4px; paint-order: stroke; opacity: 0; transition: opacity .35s; pointer-events: none; }
   .map-stage.labels .olabel { opacity: 1; }
@@ -892,6 +911,9 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
         <p id="proj-lab-note">Estimated X-ray from 3D view direction — rotate carefully to inspect beam overlap.</p>
       </aside>
       <p id="viewer-status" aria-live="polite">Loading model…</p>
+      <div id="mod-layer" aria-hidden="true"></div>
+      <div id="mod-tag" aria-hidden="true"></div>
+      <div id="plate-credit"><span>Model: BodyParts3D (DBCLS) CC BY 4.0 · MakeHuman CC0 · <button type="button" id="plate-credit-open">credits</button></span></div>
       <div id="plate-edge" aria-hidden="true"></div>
     </div>
     <div class="vtools">
@@ -945,6 +967,7 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
             <div id="sc-ar" dir="rtl" style="font-size:13px;margin-top:2px;color:var(--ink)"></div>
             <div id="sc-sys" class="small" style="margin-top:6px;color:var(--mut)"></div>
             <div id="sc-fn" class="small" style="margin-top:4px"></div>
+            <div id="sc-src" class="small" style="margin-top:6px;color:var(--mut);font-size:10.5px;line-height:1.4"></div>
           </div>
         </div>
       </div>
@@ -1355,13 +1378,13 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
       .catch((e) => { creditsLoading = null; throw e; });
     return creditsLoading;
   }
-  function creditEntryHtml(e, statusVocab, useVocab) {
+  function creditEntryHtml(e, statusVocab, useVocab, licBucket) {
     const st = e.status || "";
     const cls = st === "clean" ? "ok" : st === "attribution missing" ? "warn" : st === "must come out" ? "bad" : "mut";
     const lic = e.licence || "not recorded";
     const licHtml = e.licence_url ? `<a href="${esc(e.licence_url)}" target="_blank" rel="noopener noreferrer">${esc(lic)}</a>` : esc(lic);
     const useText = useVocab[st] && false ? "" : (useVocab[e.use] || e.use || "");
-    return `<li class="cred-item" data-cred-text="${esc(((e.title||"")+" "+(e.owner||"")+" "+(e.licence||"")+" "+(e.url||"")).toLowerCase())}">
+    return `<li class="cred-item" data-lic="${esc(licBucket || "")}" data-cred-text="${esc(((e.title||"")+" "+(e.owner||"")+" "+(e.licence||"")+" "+(e.url||"")).toLowerCase())}">
       <p class="cred-title">${esc(e.title || e.id || "")}</p>
       <p class="cred-meta">${e.owner ? esc(e.owner) + " · " : ""}${licHtml}${e.use ? " · " + esc(e.use) : ""}</p>
       ${useText ? `<p class="cred-use">${esc(useText)}</p>` : ""}
@@ -1419,6 +1442,7 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
       body.innerHTML = `
         <p class="small" style="margin:0 0 6px">${rows.length} items: ${sum.clean || 0} clean, ${sum["attribution missing"] || 0} attribution missing, ${sum["permission unverified"] || 0} permission unverified, ${sum["must come out"] || 0} must come out. Schema ${esc(data.schema || "")}${data.generated_at ? ", generated " + esc(String(data.generated_at).slice(0, 10)) : ""}.</p>
         <input id="cred-search" type="search" placeholder="Search titles, owners, licences, links" aria-label="Search credits" style="width:100%;margin:6px 0 10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--txt)">
+        <p class="small" id="cred-shown" aria-live="polite" style="margin:-4px 0 8px;color:var(--mut)"></p>
         <details style="margin:0 0 10px"><summary class="small" style="cursor:pointer">What the status and use words mean</summary>
           <p class="small" style="margin:6px 0 2px"><b>Status</b></p><ul class="small" style="margin:0 0 6px;padding-inline-start:18px">${legend(statusVocab)}</ul>
           <p class="small" style="margin:6px 0 2px"><b>How the site uses it</b></p><ul class="small" style="margin:0;padding-inline-start:18px">${legend(useVocab)}</ul>
@@ -1433,33 +1457,33 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
           <button class="chip on" type="button" data-cred-type="all">Every type</button>
           ${Object.keys(typeCounts).sort().map((t) => `<button class="chip" type="button" data-cred-type="${esc(t)}">${esc(t)} (${typeCounts[t]})</button>`).join("")}
         </div>
+        <div class="chips" style="margin:0 0 8px" role="group" aria-label="Filter credits by licence">
+          <button class="chip on" type="button" data-cred-lic="all">Every licence</button>
+          ${Object.keys(licCounts).sort((a, b) => licCounts[b] - licCounts[a]).map((l) => `<button class="chip" type="button" data-cred-lic="${esc(l)}">${esc(l)} (${licCounts[l]})</button>`).join("")}
+        </div>
 
         <div id="cred-groups">
           <section class="cred-owner" data-owner="hers"><h3 class="cred-owner-h">Dr. Zahraa Jamal &middot; د. زهراء جمال &mdash; her own work</h3>
           ${Object.keys(groups.hers).sort().map((t) => `
             <section class="cred-group" data-type="${esc(t)}"><h4 class="cred-h">${esc(t)} <span class="small">(${groups.hers[t].length})</span></h4>
-            <ul class="cred-list">${groups.hers[t].map((e) => creditEntryHtml(e, statusVocab, useVocab)).join("")}</ul></section>`).join("")}
+            <ul class="cred-list">${groups.hers[t].map((e) => creditEntryHtml(e, statusVocab, useVocab, licBucket(e))).join("")}</ul></section>`).join("")}
           </section>
           <section class="cred-owner" data-owner="third"><h3 class="cred-owner-h">Third-party sources and assets, used under their licences</h3>
           ${Object.keys(groups.third).sort().map((t) => `
             <section class="cred-group" data-type="${esc(t)}"><h4 class="cred-h">${esc(t)} <span class="small">(${groups.third[t].length})</span></h4>
-            <ul class="cred-list">${groups.third[t].map((e) => creditEntryHtml(e, statusVocab, useVocab)).join("")}</ul></section>`).join("")}
+            <ul class="cred-list">${groups.third[t].map((e) => creditEntryHtml(e, statusVocab, useVocab, licBucket(e))).join("")}</ul></section>`).join("")}
           </section>
         </div>
         <p class="small" style="margin:12px 0 0;line-height:1.5">The written articles on this site are RadiEye's own text, and the sources they were written from are listed in each article's references. Nothing on this site is a clinical protocol: every article carries its review status, and the site is teaching material, not a diagnosis.</p>`;
-      body.querySelectorAll(".cred-owner").forEach((sec) => {
-        const owner = sec.getAttribute("data-owner");
-        sec.querySelectorAll(".cred-group").forEach((g) => {
-          const key = g.getAttribute("data-type");
-          const list = (owner === "hers" ? groups.hers : groups.third)[key] || [];
-          g.querySelectorAll(".cred-item").forEach((li, i) => { if (list[i]) li.setAttribute("data-lic", licBucket(list[i])); });
-        });
-      });
-      const credState = { owner: "all", type: "all", lic: "all" };
+      const credState = { owner: "all", type: "all", lic: "all", q: "" };
+      /* v109: one pass decides everything. The owner, type, licence and search filters compose, so a
+         licence chip narrows what is on screen instead of being overwritten by the next keystroke. */
       function applyCredFilters() {
         body.querySelectorAll("[data-cred-filter]").forEach((x) => { const on = x.dataset.credFilter === credState.owner; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
         body.querySelectorAll("[data-cred-type]").forEach((x) => { const on = x.dataset.credType === credState.type; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
-
+        body.querySelectorAll("[data-cred-lic]").forEach((x) => { const on = x.dataset.credLic === credState.lic; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
+        const q = credState.q;
+        let shownTotal = 0;
         body.querySelectorAll(".cred-owner").forEach((sec) => {
           const ownerOk = credState.owner === "all" || sec.dataset.owner === credState.owner;
           let shownAny = false;
@@ -1467,15 +1491,20 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
             const typeOk = credState.type === "all" || g.dataset.type === credState.type;
             let shown = 0;
             g.querySelectorAll(".cred-item").forEach((li) => {
-              const ok = typeOk && (credState.lic === "all" || li.getAttribute("data-lic") === credState.lic);
+              const licOk = credState.lic === "all" || li.getAttribute("data-lic") === credState.lic;
+              const qOk = !q || (li.dataset.credText || "").includes(q);
+              const ok = typeOk && licOk && qOk;
               li.style.display = ok ? "" : "none";
               if (ok) shown++;
             });
             g.style.display = shown ? "" : "none";
+            shownTotal += shown;
             if (shown) shownAny = true;
           });
           sec.style.display = ownerOk && shownAny ? "" : "none";
         });
+        const count = body.querySelector("#cred-shown");
+        if (count) count.textContent = shownTotal === rows.length ? "All " + rows.length + " items are listed." : "Showing " + shownTotal + " of " + rows.length + " items.";
       }
       /* v108: one delegated handler, so a re-render or a nested span cannot swallow the click. */
       body.addEventListener("click", (ev2) => {
@@ -1483,20 +1512,12 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
         if (!t) return;
         if (t.hasAttribute("data-cred-filter")) credState.owner = t.getAttribute("data-cred-filter");
         else if (t.hasAttribute("data-cred-type")) credState.type = t.getAttribute("data-cred-type");
+        else if (t.hasAttribute("data-cred-lic")) credState.lic = t.getAttribute("data-cred-lic");
         applyCredFilters();
       });
       applyCredFilters();
       const search = body.querySelector("#cred-search");
-      search.addEventListener("input", () => {
-        const q = search.value.trim().toLowerCase();
-        body.querySelectorAll(".cred-item").forEach((li) => {
-          li.style.display = !q || (li.dataset.credText || "").includes(q) ? "" : "none";
-        });
-        body.querySelectorAll(".cred-group").forEach((g) => {
-          const any = [...g.querySelectorAll(".cred-item")].some((li) => li.style.display !== "none");
-          g.style.display = any ? "" : "none";
-        });
-      });
+      if (search) search.addEventListener("input", () => { credState.q = search.value.trim().toLowerCase(); applyCredFilters(); });
     }).catch((e) => {
       const body = d.querySelector("#cred-body");
       if (body) body.innerHTML = '<p class="small">The credits file could not be loaded (' + esc(String(e.message || e)) + '). It lives at content/permissions.json and is generated by the audit.</p>';
@@ -1622,11 +1643,14 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
   }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menuSheet) closeMenu(); });
   $("open-menu").addEventListener("click", openMenu);
+  /* v109: the model's licence sits on the model, and the word "credits" there opens the full page. */
+  const plateCreditOpen = document.getElementById("plate-credit-open");
+  if (plateCreditOpen) plateCreditOpen.addEventListener("click", (e) => { e.stopPropagation(); openCredits(); });
   document.querySelectorAll("[data-section]").forEach((b) => b.addEventListener("click", () => openSection(b.dataset.section)));
   document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => go(b.dataset.open)));
 
   /* ---------- v80: sharing, contact, and the visible error state ---------- */
-  const APP_VERSION = "v108";
+  const APP_VERSION = "v109";
   /* v107: share links follow the page they are made on, so a preview build shares preview links
      and the live site shares live links. Falls back to the published URL if the origin is odd. */
   const SITE_URL = (function () {
@@ -1744,7 +1768,20 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
   let payload = null;
   try { payload = JSON.parse($("embedded-glb-data").textContent || "null"); } catch (e) { payload = null; }
   let loadCb = null;
+  /* v109: real loading progress. One counter per layer file, filled from the download's own
+     loaded/total bytes, so the number on screen is the bytes of the file being fetched and not a
+     guess. A layer that fails is named where the reader is looking. */
+  const LOAD = { total: 0, done: 0, file: "", pct: 0, failed: [], onPaint: null, started: 0 };
+  function paintLoad() {
+    if (!LOAD.onPaint) return;
+    const pct = Math.max(0, Math.min(100, Math.round(((LOAD.done + LOAD.pct) / Math.max(1, LOAD.total)) * 100)));
+    LOAD.onPaint(pct, LOAD);
+  }
   const yieldUI = () => new Promise((r) => setTimeout(r, 0));
+  /* v109: the heavy passes that follow a layer landing (materials, the thyroid measurement, the
+     spine fit) each yield a frame first, so a phone gets to draw between them instead of holding
+     one long task. */
+  const afterPaint = (fn) => requestAnimationFrame(() => setTimeout(fn, 0));
   async function decodeB64(raw) {
     const b64 = raw.replace(/^data:[^,]*,/, "");
     const n = b64.length, CH = 1 << 21;
@@ -1923,12 +1960,18 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
           kase: "Tibial Plateau Fracture (Lipohemarthrosis)" }
   };
   const systemCache = {};
-  function loadSystemGlb(url) {
+  function loadSystemGlb(url, label) {
+    const name = label || (url.split("/").pop() || url).replace(/\.glb$/, "");
     if (!systemCache[url]) {
+      LOAD.file = name; LOAD.pct = 0; paintLoad();
       systemCache[url] = loadThree().then(() => new Promise((res, rej) => {
         const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-        loader.load(url, (gltf) => { if (loadCb) loadCb(1); res(gltf); }, undefined,
-          () => rej(new Error("Could not load " + url + ". Serve this folder over http(s) (e.g. GitHub Pages).")));
+        loader.load(url, (gltf) => { LOAD.done++; LOAD.pct = 0; if (loadCb) loadCb(1); paintLoad(); res(gltf); },
+          (ev) => { if (ev && ev.lengthComputable && ev.total) { LOAD.pct = Math.max(0, Math.min(1, ev.loaded / ev.total)); paintLoad(); } },
+          () => {
+            LOAD.done++; LOAD.pct = 0; LOAD.failed.push(name); paintLoad();
+            rej(new Error("Could not load " + name + " (" + url + "). Serve this folder over http(s) (e.g. GitHub Pages)."));
+          });
       }));
       systemCache[url].catch(() => { delete systemCache[url]; });
     }
@@ -1949,8 +1992,16 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
   const IMAGING = {
     xray: { Skin: [0, 0], Skeleton: ["#f4f7f8", 1, .25], Muscles: ["#2a3538", .2], Organs: ["#55646b", .3], Vessels: ["#8ea3ac", .3], Nerves: ["#8ea3ac", .3], Other: ["#2a3538", .2] },
     ct:   { Skin: [0, 0], Skeleton: ["#ffffff", 1], Muscles: ["#6d7377", .85], Organs: ["#9aa2a6", .9], Vessels: ["#d0d6d9", .9], Nerves: ["#b9bfc3", .9], Other: ["#4a5055", .8] },
-    mri:  { Skin: ["#5a6266", .35], Skeleton: ["#1c2226", 1], Muscles: ["#b7bec2", .9], Organs: ["#e6eaec", .95], Vessels: ["#ffffff", .95], Nerves: ["#f2e6a0", .95], Other: ["#9aa2a6", .8] },
-    us:   { Skin: ["#7fe0e6", .08], Skeleton: ["#dffcff", .95, .2], Muscles: ["#4ab5bd", .25], Organs: ["#4ab5bd", .3], Vessels: ["#2a8f98", .35], Nerves: ["#7fe0e6", .3], Other: ["#4ab5bd", .2] },
+    mri:  { Skin: ["#4e5a66", .3], Skeleton: ["#141a20", 1], Muscles: ["#a8bccd", .9], Organs: ["#e8f1fb", .95], Vessels: ["#ffffff", .95], Nerves: ["#f4e6a4", .95], Other: ["#8fa4b6", .8] },
+    us:   { Skin: ["#7fe0e6", .06], Skeleton: ["#e8ffff", .95], Muscles: ["#2f9aa4", .22], Organs: ["#3fb3bd", .28], Vessels: ["#1f7d86", .3], Nerves: ["#7fe0e6", .3], Other: ["#2f9aa4", .18] },
+  };
+  /* v109: the plate states what it is showing and that it is not an acquisition. */
+  const MOD_TAG = {
+    normal: "3D model · not an image",
+    xray: "Estimated X-ray · not a radiograph",
+    ct: "CT look · overlay, not an acquisition",
+    mri: "MRI look · overlay, not an acquisition",
+    us: "Ultrasound look · overlay, not an acquisition",
   };
   const CSV_CAT = {"abdominal_muscles": "Muscles", "adductors_l": "Muscles", "adductors_r": "Muscles", "adrenal_l": "Organs", "adrenal_r": "Organs", "aorta": "Vessels", "appendix": "Organs", "arteries_abdomen": "Vessels", "arteries_arm_l": "Vessels", "arteries_arm_r": "Vessels", "arteries_head": "Vessels", "arteries_leg_l": "Vessels", "arteries_leg_r": "Vessels", "arteries_pelvis": "Vessels", "arteries_thorax": "Vessels", "back_muscles_l": "Muscles", "back_muscles_r": "Muscles", "bladder": "Organs", "brain": "Organs", "brainstem": "Organs", "breast_l": "Organs", "breast_r": "Organs", "bronchi": "Organs", "calf_l": "Muscles", "calf_r": "Muscles", "carotid_l": "Vessels", "carotid_r": "Vessels", "cerebellum": "Organs", "chest_muscles_l": "Muscles", "chest_muscles_r": "Muscles", "clavicle_l": "Skeleton", "clavicle_r": "Skeleton", "colon": "Organs", "coronary_arteries": "Vessels", "cranial_nerves": "Nerves", "deltoid_l": "Muscles", "deltoid_r": "Muscles", "diaphragm": "Muscles", "esophagus": "Organs", "eye_l": "Organs", "eye_r": "Organs", "fallopian_tubes": "Organs", "femur_l": "Skeleton", "femur_r": "Skeleton", "foot_l": "Skeleton", "foot_muscles_l": "Muscles", "foot_muscles_r": "Muscles", "foot_r": "Skeleton", "forearm_l": "Skeleton", "forearm_muscles_l": "Muscles", "forearm_muscles_r": "Muscles", "forearm_r": "Skeleton", "gallbladder": "Organs", "gluteal_l": "Muscles", "gluteal_r": "Muscles", "hamstrings_l": "Muscles", "hamstrings_r": "Muscles", "hand_l": "Skeleton", "hand_muscles_l": "Muscles", "hand_muscles_r": "Muscles", "hand_r": "Skeleton", "heart": "Organs", "humerus_l": "Skeleton", "humerus_r": "Skeleton", "iliopsoas_l": "Muscles", "iliopsoas_r": "Muscles", "intercostals_l": "Muscles", "intercostals_r": "Muscles", "kidney_l": "Organs", "kidney_r": "Organs", "larynx": "Organs", "liver": "Organs", "lower_leg_l": "Skeleton", "lower_leg_r": "Skeleton", "lung_l": "Organs", "lung_r": "Organs", "mandible": "Skeleton", "neck_muscles_l": "Muscles", "neck_muscles_r": "Muscles", "ovary_l": "Organs", "ovary_r": "Organs", "pancreas": "Organs", "patella_l": "Skeleton", "patella_r": "Skeleton", "pelvic_floor": "Muscles", "pelvis": "Skeleton", "pharynx": "Organs", "pituitary": "Organs", "pulmonary_vessels": "Vessels", "quadriceps_l": "Muscles", "quadriceps_r": "Muscles", "reproductive": "Organs", "ribs_l": "Skeleton", "ribs_r": "Skeleton", "rotator_cuff_l": "Muscles", "rotator_cuff_r": "Muscles", "salivary_glands": "Organs", "scapula_l": "Skeleton", "scapula_r": "Skeleton", "shin_muscles_l": "Muscles", "shin_muscles_r": "Muscles", "shoulder_muscles_l": "Muscles", "shoulder_muscles_r": "Muscles", "skin": "Skin", "skull": "Skeleton", "small_intestine": "Organs", "spinal_cord": "Nerves", "spine_cervical": "Skeleton", "spine_lumbar": "Skeleton", "spine_thoracic": "Skeleton", "spleen": "Organs", "sternum": "Skeleton", "stomach": "Organs", "teeth": "Skeleton", "thymus": "Organs", "tongue": "Organs", "trachea": "Organs", "trapezius_l": "Muscles", "trapezius_r": "Muscles", "upper_arm_muscles_l": "Muscles", "upper_arm_muscles_r": "Muscles", "ureter_l": "Organs", "ureter_r": "Organs", "uterus": "Organs", "vagina": "Organs", "veins_abdomen": "Vessels", "veins_arm_l": "Vessels", "veins_arm_r": "Vessels", "veins_leg_l": "Vessels", "veins_leg_r": "Vessels", "veins_pelvis": "Vessels", "veins_thorax": "Vessels", "vena_cava_inferior": "Vessels", "vena_cava_superior": "Vessels"};
   const CAT_RULES = [
@@ -2483,6 +2534,8 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
     rec.scene.position.set(fit.pos[0], fit.pos[1], fit.pos[2]);
     rec.queue = MODEL_SYSTEMS.slice();
     placed[name] = rec;
+    LOAD.total = MODEL_SYSTEMS.length + 1;   /* six layers and the fitted spine */
+    LOAD.done = 0; LOAD.pct = 0; LOAD.failed = []; LOAD.started = Date.now();
     rec.first = new Promise((res) => { rec.firstResolve = res; });
     rec.run = streamModel(name, rec);
     rec.run.catch((err) => console.warn("RadiEye: the layered model stopped early.", err));
@@ -2496,7 +2549,7 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
     if (sys === "skeleton") attachSpine(gltfScene);
     rec.scene.add(gltfScene);
     rec.systems.add(sys);
-    if (rec.onChunk) rec.onChunk(sys);
+    if (rec.onChunk) rec.onChunk(sys, gltfScene);
   }
 
   /* v91: the spine arrives as 48 fitted nodes (C1..C7, T1..T12, L1..L5, sacrum, and 23 discs) in the
@@ -2509,7 +2562,10 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
     if (spineBusy || spineDone) return;
     spineBusy = true;
     try {
-      const gltf = await loadSystemGlb("./models/v86/spine.glb");
+      /* v109: the fit waits for a painted frame. It used to run in the same task as the skeleton
+         chunk, so the skeleton's own material pass and this one landed back to back. */
+      await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+      const gltf = await loadSystemGlb("./models/v86/spine.glb", "spine");
       const src = gltf && gltf.scene;
       if (!src || !src.traverse) {
         console.warn("RadiEye: the spine file loaded but had no scene; the region blocks stay.", gltf && Object.keys(gltf));
@@ -2532,14 +2588,17 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
       const found = [];
       src.traverse((o) => { if (o.isMesh) found.push(o); });
       const moved = [];
-      found.forEach((o) => {
+      /* v109: geometry work is split across tasks. computeVertexNormals on 48 vertebra meshes in
+         one loop was a single long task on the main thread; a phone froze on it. */
+      let sinceYield = 0;
+      for (const o of found) {
         const n = o.name || "";
         let target = null;
         if (/^C\d+$/.test(n)) target = "spine_cervical";
         else if (/^T\d+$/.test(n)) target = "spine_thoracic";
         else if (/^L\d+$/.test(n) || n === "sacrum") target = "spine_lumbar";
         else if (/^disc_/.test(n)) target = "spine_discs";
-        if (!target) return;
+        if (!target) continue;
         o.userData.cat = "Skeleton";
         /* the spine file carries positions only: no normals and no material, so it renders black
            until both are supplied */
@@ -2548,7 +2607,8 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
         }
         moved.push(o);
         groups[target].add(o);
-      });
+        if (++sinceYield >= 6) { sinceYield = 0; await yieldUI(); }
+      }
       if (!moved.length) {
         console.warn("RadiEye: the spine file loaded but no vertebra or disc node was recognised; the blocks were left in place.");
         Object.values(groups).forEach((g) => g.parent && g.parent.remove(g));
@@ -2568,14 +2628,14 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
 
   async function streamModel(name, rec) {
     try {
-      const gltf = await loadSystemGlb(systemUrl(name, "skin"));
+      const gltf = await loadSystemGlb(systemUrl(name, "skin"), "skin");
       addModelChunk(rec, gltf.scene, "skin", name);
     } catch (err) {
       // No mesh-compressed skin: a plain skin needs no decoder, and the single file is the last resort.
       console.warn("RadiEye: the layered skin did not load.", err);
       rec.failed.add("skin");
       try {
-        const plain = await loadSystemGlb(plainSkinUrl(name));
+        const plain = await loadSystemGlb(plainSkinUrl(name), "skin (plain)");
         addModelChunk(rec, plain.scene, "skin", name);
       } catch (err2) {
         console.warn("RadiEye: the plain skin did not load either.", err2);
@@ -2588,14 +2648,17 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
       let i = rec.queue.findIndex((s) => rec.want.has(s));
       if (i < 0) i = 0;
       const sys = rec.queue.splice(i, 1)[0];
-      if (rec.single || rec.failed.has(sys)) continue;
+      if (rec.single || rec.failed.has(sys)) { LOAD.done++; paintLoad(); continue; }
       try {
-        const gltf = await loadSystemGlb(systemUrl(name, sys));
+        const gltf = await loadSystemGlb(systemUrl(name, sys), sys);
         addModelChunk(rec, gltf.scene, sys, name);
       } catch (err) {
         rec.failed.add(sys);
         console.warn("RadiEye: the " + sys + " layer did not load.", err);
       }
+      /* v109: one layer per task. Without this the layers after the first landed inside one long
+         task on a slow device, because nothing between them returned to the browser. */
+      await yieldUI();
     }
     rec.done = true;
     if (rec.onDone) rec.onDone();
@@ -2799,12 +2862,23 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
       if (m === "normal") mat = new THREE.MeshStandardMaterial({ color: CAT_COLOR[cat] || CAT_COLOR.Other, roughness: 0.6, metalness: 0.05, side: THREE.DoubleSide, clippingPlanes: [cutPlane] });
       else {
         const d = IMAGING[m][cat] || IMAGING[m].Other;
-        mat = new THREE.MeshStandardMaterial({ color: d[0], roughness: 0.7, metalness: 0, side: THREE.DoubleSide, clippingPlanes: [cutPlane], emissive: new THREE.Color(d[0]), emissiveIntensity: d[2] || 0 });
+        const common = { side: THREE.DoubleSide, clippingPlanes: [cutPlane] };
+        /* v109: the three cross-sectional modalities are told apart by how they are lit, not only by
+           hue. CT is flat-shaded, so the faceted density steps read as a slice stack. MRI keeps a
+           smooth surface with soft-tissue emissive so fat and muscle glow against dark bone.
+           Ultrasound is unlit, which is why it reads as an echo map rather than a lit body. */
+        if (m === "us") mat = new THREE.MeshBasicMaterial({ color: d[0], ...common });
+        else if (m === "ct") mat = new THREE.MeshStandardMaterial({ color: d[0], roughness: 0.95, metalness: 0, flatShading: true, ...common });
+        else mat = new THREE.MeshStandardMaterial({ color: d[0], roughness: 0.55, metalness: 0, ...common, emissive: new THREE.Color(d[0]), emissiveIntensity: d[2] || 0 });
       }
       if (cat === "Skin") {
         // Skin sits very close to the layers under it (neck, sternum, eyes). Push the shell out 8 mm along its normals.
-        mat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n transformed += normalize(objectNormal) * 0.008;"); };
-        mat.customProgramCacheKey = () => "skin-inflate";
+        // v109: an unlit material (ultrasound) has no objectNormal in its vertex shader, so the inflate is only
+        // injected where the normal exists. Without this guard the ultrasound look failed to compile.
+        if (m !== "us") {
+          mat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n transformed += normalize(objectNormal) * 0.008;"); };
+          mat.customProgramCacheKey = () => "skin-inflate";
+        }
         mat.polygonOffset = true; mat.polygonOffsetFactor = -2; mat.polygonOffsetUnits = -4;
       } else if (cat === "Skeleton") {
         mat.polygonOffset = true; mat.polygonOffsetFactor = 1; mat.polygonOffsetUnits = 1;
@@ -2814,13 +2888,26 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
       styleFor(mat, m, cat);
       matCache[key] = mat; return mat;
     }
-    function applyMode() {
+    function applyMode(root) {
       if (!cur) return;
       const LAYER_ORDER = { Organs: 1, Nerves: 2, Vessels: 2, Skeleton: 3, Muscles: 4, Skin: 5, Other: 1 };
-      cur.scene.traverse((o) => {
+      /* v109: the screen itself says which modality it is showing, and that it is an overlay. */
+      const host = document.getElementById("viewer-host");
+      if (host) host.dataset.mod = mode;
+      const tag = document.getElementById("mod-tag");
+      if (tag) tag.textContent = MOD_TAG[mode] || "";
+      /* v107 drew the X-ray warning inside the plate; it belongs to the X-ray look only, so in the
+         other modalities the plate states that modality instead of claiming an X-ray estimate. */
+      const xrNote = document.getElementById("re-xray-note");
+      if (xrNote) xrNote.style.display = mode === "xray" ? "" : "none";
+      /* v109: a chunk only needs its own meshes dressed. Traversing the whole body on every chunk
+         created materials (and therefore shader programs) for meshes that already had them, which
+         is where the stall after a layer landed came from. */
+      (root || cur.scene).traverse((o) => {
         if (!o.isMesh) return;
         const cat = o.userData.cat || "Other";
-        o.material = matFor(mode, cat);
+        const mat = matFor(mode, cat);
+        if (o.material !== mat) o.material = mat;
         o.renderOrder = LAYER_ORDER[cat] || 1;
       });
     }
@@ -3685,9 +3772,23 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
           st.counts = counts;
           if (st.onCounts) st.onCounts(counts);
         };
-        st.onChunk = (sys) => {
-          if (sys === "organs") inRestSpace(st, () => addThyroid(st.scene));
-          applyMode(); applyCats(); report();
+        let chunkQueued = false;
+        const chunkWorkQueued = () => {
+          if (chunkQueued) return;
+          chunkQueued = true;
+          requestAnimationFrame(() => { chunkQueued = false; if (cur !== st) return; applyCats(); report(); });
+        };
+        st.onChunk = (sys, root) => {
+          /* v109: the per-chunk work is coalesced to one pass per frame. Before this, every chunk
+             ran a full-scene material pass, a full visibility pass and a full mesh count, and the
+             organs chunk also measured the thyroid in the rest frame - several long tasks in a row
+             on the main thread, which is the shape of the reported freeze when the model appears. */
+          applyMode(root || null);
+          chunkWorkQueued();
+          if (sys === "organs" && !st.thyroidMeasured) {
+            st.thyroidMeasured = true;
+            afterPaint(() => { try { inRestSpace(st, () => addThyroid(st.scene)); applyCats(); report(); } catch (e) { console.warn("RadiEye: the thyroid could not be measured.", e); } });
+          }
         };
         const finish = () => {
           applyPose(); report();
@@ -4220,6 +4321,21 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
      chosen mesh and shows the card. The layer chips still decide what is on the screen. */
   let structPicked = null;
   function structLabel(k) { const t = STRUCTURES[k]; return t ? (ARABIC_ON ? t.ar : t.en) : k; }
+  /* v109: the list is grouped by system instead of cutting off after sixty names. Every structure
+     is reachable, the groups are collapsible so the panel still opens short, and the search box
+     still filters across all of them (a search shows one flat list of the matches). */
+  const SYS_ORDER = ["skeleton", "muscles", "organs", "vessels", "nerves", "skin"];
+  const SYS_TITLE = { skeleton: "Skeleton", muscles: "Muscles", organs: "Organs", vessels: "Vessels", nerves: "Nerves", skin: "Skin" };
+  let structOpen = {};
+  function structChip(k) {
+    const t = STRUCTURES[k];
+    const b = document.createElement("button");
+    b.className = "chip"; b.type = "button";
+    b.textContent = (ARABIC_ON ? t.ar : t.en);
+    b.setAttribute("aria-pressed", String(structPicked === k));
+    b.addEventListener("click", () => pickStructure(k));
+    return b;
+  }
   function renderStructures(q) {
     const list = $("struct-list"); if (!list) return;
     const query = String(q || "").trim().toLowerCase();
@@ -4228,25 +4344,43 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
       if (!query) return true;
       return (t.en + " " + t.ar + " " + k).toLowerCase().includes(query);
     });
-    const LIMIT = 60;
     list.innerHTML = "";
-    keys.slice(0, LIMIT).forEach((k) => {
-      const t = STRUCTURES[k];
-      const b = document.createElement("button");
-      b.className = "chip"; b.type = "button";
-      b.textContent = (ARABIC_ON ? t.ar : t.en);
-      b.setAttribute("aria-pressed", String(structPicked === k));
-      b.addEventListener("click", () => pickStructure(k));
-      list.appendChild(b);
-    });
+    list.classList.toggle("chips", !!query);
     if (!keys.length) {
       const p = document.createElement("p"); p.className = "small"; p.style.color = "var(--mut)"; p.textContent = "Nothing matches that.";
       list.appendChild(p);
-    } else if (keys.length > LIMIT) {
-      const p = document.createElement("p"); p.className = "small"; p.style.color = "var(--mut)"; p.textContent = (keys.length - LIMIT) + " more: keep typing to narrow it.";
+    } else if (query) {
+      const p = document.createElement("p"); p.className = "small"; p.style.color = "var(--mut)"; p.style.margin = "0 0 4px";
+      p.textContent = keys.length + (keys.length === 1 ? " match" : " matches") + " for \u201c" + q.trim() + "\u201d";
       list.appendChild(p);
+      keys.forEach((k) => list.appendChild(structChip(k)));
+    } else {
+      const groups = {};
+      Object.keys(STRUCTURES).forEach((k) => { const s = STRUCTURES[k].sys || "other"; (groups[s] = groups[s] || []).push(k); });
+      const order = SYS_ORDER.filter((s) => groups[s]).concat(Object.keys(groups).filter((s) => !SYS_ORDER.includes(s)));
+      order.forEach((s) => {
+        const keys2 = groups[s].sort((a, b) => STRUCTURES[a].en.localeCompare(STRUCTURES[b].en));
+        const det = document.createElement("details");
+        det.className = "struct-group";
+        det.open = !!structOpen[s];
+        det.addEventListener("toggle", () => { structOpen[s] = det.open; });
+        const sum = document.createElement("summary");
+        sum.className = "small";
+        sum.style.cssText = "cursor:pointer;padding:3px 0;color:var(--ink)";
+        sum.textContent = (SYS_TITLE[s] || s) + " (" + keys2.length + ")";
+        det.appendChild(sum);
+        const box = document.createElement("div");
+        box.className = "chips";
+        box.style.cssText = "margin:4px 0 8px";
+        keys2.forEach((k) => box.appendChild(structChip(k)));
+        det.appendChild(box);
+        list.appendChild(det);
+      });
     }
-    const c = $("struct-count"); if (c) c.textContent = "(" + keys.length + " of " + Object.keys(STRUCTURES).length + ")";
+    const c = $("struct-count");
+    if (c) c.textContent = query
+      ? "(" + keys.length + " of " + Object.keys(STRUCTURES).length + ")"
+      : "(" + Object.keys(STRUCTURES).length + " in " + Object.keys(Object.keys(STRUCTURES).reduce((a, k) => ((a[STRUCTURES[k].sys || "other"] = 1), a), {})).length + " groups)";
   }
   const SYS_CAT = { skin: "Skin", skeleton: "Skeleton", muscles: "Muscles", organs: "Organs", vessels: "Vessels", nerves: "Nerves" };
   /* v95: the status line is one line with one owner. Every new selection writes it, so the last
@@ -4268,6 +4402,9 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
     $("sc-ar").textContent = t.ar;
     $("sc-sys").textContent = "Layer: " + layerLabel(cat);
     $("sc-fn").textContent = t.fn;
+    /* v109: the source and licence of what is on screen, where the reader is looking at it. */
+    const srcLine = $("sc-src");
+    if (srcLine) srcLine.textContent = "Geometry: BodyParts3D (DBCLS), CC BY 4.0, adapted with MakeHuman (CC0). Rendering and text: RadiEye, \u00a9 Dr. Zahraa Jamal.";
     $("struct-card").classList.remove("hide");
     renderStructures($("struct-q") ? $("struct-q").value : "");
   }
@@ -4324,28 +4461,55 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
     new MutationObserver(upd).observe(row, { childList: true });
     upd();
   });
+  /* v109: the one place that writes the model's loading line. It names the file being fetched, the
+     percentage of the whole model that is on the device, and any layer that failed. */
+  const LAYER_WORD = { skin: "skin", skeleton: "skeleton", organs: "organs", vessels: "vessels", nerves: "nerves", muscles: "muscles", spine: "the fitted spine", "skin (plain)": "skin" };
+  function paintModelStatus() {
+    LOAD.onPaint = (pct, st) => {
+      vStatus.classList.add("loading");
+      vStatus.classList.remove("err");
+      vStatus.style.setProperty("--p", pct + "%");
+      const now = LAYER_WORD[st.file] || st.file || "the model";
+      vStatus.textContent = "Loading " + now + " · " + pct + "%" + (st.failed.length ? " · " + st.failed.length + " layer failed" : "");
+    };
+    paintLoad();
+  }
+  function finishModelStatus(rigOk) {
+    LOAD.onPaint = null;
+    vStatus.classList.remove("loading");
+    if (LOAD.failed.length) {
+      vStatus.classList.add("err");
+      vStatus.textContent = "The " + LOAD.failed.map((f) => LAYER_WORD[f] || f).join(" and ") + " did not load, so part of the body is missing. The rest of the app works.";
+      return;
+    }
+    vStatus.classList.remove("err");
+    vStatus.textContent = rigOk === false ? "Pose tools are not available for this model." : "Drag to rotate · pinch or scroll to zoom";
+    if (rigOk === false) vStatus.classList.add("err");
+  }
   async function loadViewerModel() {
     vStatus.textContent = "Loading model…"; vStatus.className = ""; vStatus.classList.remove("quiet");
     try {
-      loadCb = (p) => { vStatus.classList.add("loading"); vStatus.style.setProperty("--p", Math.round(p * 100) + "%"); vStatus.textContent = "Loading 3D model… " + Math.round(p * 100) + "%"; };
+      loadCb = null;
       window.viewer = viewer;
+      paintModelStatus();
       const info = await viewer.setModel(viewerGender, {
         onCounts: (counts) => buildLayerChips(counts),
         onReady: () => {
           // v88: the status line never claims the pose tools are missing. It said so on layer
           // isolation, which has nothing to do with posing; the warning now appears only when the
           // pose tools are actually opened (preparePose).
-          vStatus.classList.remove("loading");
-          vStatus.textContent = "Drag to rotate · pinch or scroll to zoom";
-          vStatus.classList.remove("err");
+          finishModelStatus(true);
         },
       });
-      loadCb = null;
-      vStatus.classList.remove("loading");
       buildLayerChips(info.counts);
-      if (info.streaming) { vStatus.textContent = "Drag to rotate · pinch or scroll to zoom · loading the inner layers…"; }
-      else { vStatus.textContent = info.rig ? "Drag to rotate · pinch or scroll to zoom" : "Pose tools are not available for this model."; if (!info.rig) vStatus.classList.add("err"); }
-    } catch (err) { loadCb = null; vStatus.classList.remove("loading"); vStatus.textContent = err.message; vStatus.classList.add("err"); }
+      if (info.streaming) { vStatus.classList.add("loading"); vStatus.textContent = "Loading the inner layers · " + Math.round(((LOAD.done + LOAD.pct) / Math.max(1, LOAD.total)) * 100) + "%"; }
+      else finishModelStatus(!!info.rig);
+    } catch (err) {
+      LOAD.onPaint = null;
+      vStatus.classList.remove("loading");
+      vStatus.textContent = (err && err.message) || "The model could not be loaded.";
+      vStatus.classList.add("err");
+    }
   }
   async function viewerStart() {
     if (!THREE) {
@@ -5026,10 +5190,10 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
   /* imaging modes */
   const IMG_MODES = [
     ["normal", "Normal", "The model's original anatomical colours, grouped by system."],
-    ["xray", "X-ray", "Bone absorbs most of the beam and looks bright; soft tissue is faint, like a projection radiograph."],
-    ["ct", "CT", "Slice density: bone is white, organs and muscles are shades of grey, skin is hidden."],
-    ["mri", "MRI", "Soft-tissue contrast: muscles and organs are bright and bone is dark, the opposite of X-ray."],
-    ["us", "Ultrasound", "Echo view: boundaries and bone surfaces show clearly; most soft tissue is faint."],
+    ["xray", "X-ray", "Bone absorbs most of the beam and looks bright; soft tissue is faint, like a projection radiograph. This is an estimate computed from the 3D model, not a radiograph."],
+    ["ct", "CT", "A CT-like look: flat grey density steps, bone white, skin hidden. This is an overlay on the 3D model, not a CT acquisition."],
+    ["mri", "MRI", "An MRI-like look: soft tissue bright and bone dark, the opposite of X-ray. This is an overlay on the 3D model, not an MRI acquisition."],
+    ["us", "Ultrasound", "An echo-like look: unlit cyan, bone surfaces bright and soft tissue faint, with the fan of the probe over it. This is an overlay on the 3D model, not an ultrasound acquisition."],
   ];
   const imgChips = $("img-chips");
   IMG_MODES.forEach(([m, label, text], i) => {

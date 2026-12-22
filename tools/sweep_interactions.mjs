@@ -43,9 +43,16 @@ const PAGE = `
     String(el.getAttribute('class') || '').slice(0, 40),
     ((el.getAttribute('aria-label') || el.textContent || el.value || '').trim().replace(/\\s+/g, ' ').slice(0, 48)),
     el.getAttribute('href') || ''].join('|');
-  const walk = () => { const seen = {}; return [...activeLayer().querySelectorAll(SEL)].filter(visible).map((el) => {
-    const b = baseKey(el); seen[b] = (seen[b] || 0) + 1;
-    return { el, key: b + '@' + seen[b], label: ((el.getAttribute('aria-label') || el.textContent || el.value || '').trim().replace(/\\s+/g, ' ').slice(0, 46)) }; }); };
+  /* v109: identity is the element's own position in the active layer's DOM, written onto it as
+     data-sw. Two elements with the same tag, class and text (the organ paths on the map, for one)
+     used to share a key built from that text, so a lookup by key could resolve the wrong one and an
+     overlapping region was reported as untestable instead of being tapped. */
+  const walk = () => { const all = [...activeLayer().querySelectorAll(SEL)];
+    all.forEach((el, i) => { if (el.getAttribute('data-sw') !== String(i)) el.setAttribute('data-sw', String(i)); });
+    return all.map((el, i) => ({ el, key: 'sw' + i,
+      label: ((el.getAttribute('aria-label') || el.textContent || el.value || '').trim().replace(/\\s+/g, ' ').slice(0, 46)) })).filter((x) => visible(x.el)); };
+  const byKey = (key) => { if (!/^sw\\d+$/.test(String(key))) return null;
+    const el = activeLayer().querySelector('[data-sw="' + String(key).slice(2) + '"]'); return el && visible(el) ? el : null; };
   const G = window.__sw = { longTasks: [], maxGap: 0, frames: 0, last: performance.now(),
     reset() { this.longTasks.length = 0; this.maxGap = 0; this.last = performance.now(); } };
   try { new PerformanceObserver((l) => l.getEntries().forEach((e) => G.longTasks.push(Math.round(e.duration)))).observe({ entryTypes: ['longtask'] }); } catch (e) {}
@@ -54,13 +61,33 @@ const PAGE = `
   window.addEventListener('error', (e) => { G.err = String((e && e.message) || 'error').slice(0, 160); });
   window.addEventListener('unhandledrejection', (e) => { G.rej = String((e && e.reason && (e.reason.message || e.reason)) || 'rejection').slice(0, 160); });
   window.__sweepList = () => walk().map((x, i) => ({ i, key: x.key, label: x.label, tag: x.el.tagName.toLowerCase(), href: x.el.getAttribute('href') || '' }));
-  window.__sweepScroll = (key) => { const w = walk().find((x) => x.key === key); if (!w) return 0; w.el.scrollIntoView({ block: 'center' }); return 1; };
-  window.__sweepPoint = (key) => { const w = walk().find((x) => x.key === key); if (!w) return null;
-    const b = w.el.getBoundingClientRect(); const x = b.left + b.width / 2, y = b.top + b.height / 2;
-    const t = document.elementFromPoint(x, y);
-    return { x, y, hit: !!(t && (t === w.el || w.el.contains(t))), top: t ? t.tagName + '.' + String(t.getAttribute && t.getAttribute('class') || '').slice(0, 20) : 'none',
+  window.__sweepScroll = (key) => { const el = byKey(key); if (!el) return 0; el.scrollIntoView({ block: 'center' }); return 1; };
+  /* v109: find a point where the element is actually the topmost thing, instead of giving up when
+     its centre is covered. Overlapping SVG organ regions on the map are concave, so the search walks
+     a grid over the element's box and keeps the first sample that hits it. */
+  window.__sweepPoint = (key) => { const el = byKey(key); if (!el) return null;
+    const b = el.getBoundingClientRect(); if (b.width < 4 || b.height < 4) return null;
+    const ok = (x, y) => { const t = document.elementFromPoint(x, y); return t && (t === el || el.contains(t)) ? t : null; };
+    const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+    let hit = ok(cx, cy), x = cx, y = cy;
+    if (!hit) {
+      for (const fy of [0.5, 0.35, 0.65, 0.2, 0.8]) for (const fx of [0.5, 0.3, 0.7, 0.15, 0.85]) {
+        const px = b.left + b.width * fx, py = b.top + b.height * fy;
+        const t = ok(px, py); if (t) { hit = t; x = px; y = py; break; }
+      }
+    }
+    if (!hit) { /* last resort: the element's own geometry point, still inside the viewport */
+      const pts = typeof el.getPointAtLength === 'function' ? (() => { try { const L = el.getTotalLength(); const p = el.getPointAtLength(L / 2); const m = el.getScreenCTM(); if (m) { const sp = new DOMPoint(p.x, p.y).matrixTransform(m); return [sp.x, sp.y]; } } catch (e) {} return null; })() : null;
+      if (pts) { const t = ok(pts[0], pts[1]); if (t) { hit = t; x = pts[0]; y = pts[1]; } }
+    }
+    const t = hit || document.elementFromPoint(x, y);
+    return { x, y, hit: !!hit, top: t ? t.tagName + '.' + String(t.getAttribute && t.getAttribute('class') || '').slice(0, 20) : 'none',
       rect: [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)] }; };
-  window.__sweepClick = (key) => { const w = walk().find((x) => x.key === key); if (!w) return 0; w.el.click(); return 1; };
+  /* A scripted click is the honest fallback for a region that is genuinely under another one: it
+     still runs the element's own handler. SVG elements have no .click(), so the event is dispatched. */
+  window.__sweepClick = (key) => { const el = byKey(key); if (!el) return 0;
+    try { if (typeof el.click === 'function') el.click(); else el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); return 1; }
+    catch (e) { return 0; } };
   window.__sweepLabel = (text) => { let d = document.getElementById('__sweepLabel');
     if (!d) { d = document.createElement('div'); d.id = '__sweepLabel';
       d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483647;pointer-events:none;background:rgba(0,0,0,.82);color:#7ff;font:600 11px/1.45 ui-monospace,monospace;padding:5px 7px;white-space:pre-wrap;max-height:46px;overflow:hidden';
@@ -131,6 +158,7 @@ try {
     if (!st0 || st0.__err || st0.layer !== screenName || st0.sheets > 0) await boot();
     const now = await ev(`window.__sweepList()`);
     const cur = now && !now.__err ? now.find((e) => e.key === item.key) : null;
+    /* the key is the element's DOM position, so a fresh load gives the same key back */
     const label = `${item.tag} "${item.label}"`;
     if (!cur) {
       const revealed = await ev(`window.__sweepReveal(${JSON.stringify(item.key)})`);
