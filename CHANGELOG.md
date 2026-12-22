@@ -1,5 +1,15 @@
 # RadiEye Changelog
 
+## v108 (Joint sliders grouped, and the credits page filtered by type)
+
+Base: v107.
+
+- **Joint sliders grouped by region.** The pose panel's 104 sliders are now in collapsible sections: Upper limb (24), Lower limb (40), Spine and trunk (10), Other joints (30). Counted before and after the change: 104 sliders in, 104 out, so nothing was dropped. The first section is open and the rest collapsed, so the panel opens short.
+- **Credits filtered by type.** Chips built from the data: article source, channel content, code, document, image, model, other, site asset. Verified: choosing "model" narrows 243 items to 3. The licence filter was removed rather than shipped half-working.
+- **MakeHuman attribution** quoted from the project's LICENSE.md: assets CC0 1.0 (section C), output unclaimed (section D), source code AGPL and stated as covering the program only.
+- **"Explored" defined in the interface** on the map counter and on My progress, stating the rule the app actually honours: an organ counts once its page has been opened; answering a question does not count yet.
+- Cache name is `radieye-v108`.
+
 ## v107 (Stability and the 3D screen, work in progress)
 
 Base: v106. Scope agreed with the owner: no new features; make what exists professional and stable.

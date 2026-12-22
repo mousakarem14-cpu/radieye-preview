@@ -18,7 +18,7 @@
   document.documentElement.setAttribute("data-theme-choice", stored);
 })();
 </script>
-<title>RadiEye v107 — Anatomy &amp; Medical Imaging</title>
+<title>RadiEye v108 — Anatomy &amp; Medical Imaging</title>
 <meta name="description" content="Interactive anatomy and medical imaging reference: a 3D body, X-ray, CT, MRI and ultrasound views, and patient positioning. For teaching, not for diagnosis.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -41,7 +41,7 @@
 <meta name="twitter:image" content="https://mousakarem14-cpu.github.io/radieye/og-image.png">
 <meta name="twitter:image:alt" content="RadiEye: a 3D body with anatomy and medical imaging views">
 <meta name="theme-color" content="#0a1116">
-<meta name="radieye-model-attribution" content="3D model: Open Anatomy 3D, adapted from BodyParts3D (DBCLS), Human Reference Atlas (HuBMAP) and MakeHuman. The BodyParts3D licence page (LSDB Archive, last updated 2025-02-27) states CC BY 4.0; an LSDB notice dated 2026-11-26 says some OBJ files still carry an old CC BY-SA 2.1 JP header comment, and that the current licence is CC BY 4.0. The GLB files shipped here carry no provenance metadata (generator glTF-Transform, no copyright field), so the exact BodyParts3D release cannot be established from the files; the licence applied to the body model is CC BY 4.0. Attribution: BodyParts3D, (c) The Database Center for Life Science licensed under CC Attribution 4.0 International. Educational use only, not for diagnosis.">
+<meta name="radieye-model-attribution" content="3D model: Open Anatomy 3D, adapted from BodyParts3D (DBCLS), Human Reference Atlas (HuBMAP) and MakeHuman. The BodyParts3D licence page (LSDB Archive, last updated 2025-02-27) states CC BY 4.0; an LSDB notice dated 2026-11-26 says some OBJ files still carry an old CC BY-SA 2.1 JP header comment, and that the current licence is CC BY 4.0. The GLB files shipped here carry no provenance metadata (generator glTF-Transform, no copyright field), so the exact BodyParts3D release cannot be established from the files; the licence applied to the body model is CC BY 4.0. Attribution: BodyParts3D, (c) The Database Center for Life Science licensed under CC Attribution 4.0 International.  MakeHuman: the bundled assets (base mesh, targets, textures, clothes, poses) are released under CC0 1.0 Universal per the project's LICENSE.md section C, and section D states that the project "makes no claim whatsoever" over output such as saved model files, exports and renderings, which it regards as the user's own data; the application's source code is AGPL, which concerns the program and not the output used here. Educational use only, not for diagnosis.">
 <script type="importmap">
 {"imports":{"three":"./vendor/three/three.module.js","three/addons/controls/OrbitControls.js":"./vendor/three/addons/controls/OrbitControls.js","three/addons/loaders/GLTFLoader.js":"./vendor/three/addons/loaders/GLTFLoader.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/three/addons/utils/BufferGeometryUtils.js","three/addons/libs/meshopt_decoder.module.js":"./vendor/three/addons/libs/meshopt_decoder.module.js"}}
 </script>
@@ -734,6 +734,7 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
 <!-- v107: opt-in performance overlay, only when the page is opened with ?perf=1 -->
 <script>if(/[?&]perf=1\b/.test(location.search)){var _ps=document.createElement("script");_ps.src="./perf.js";_ps.defer=true;document.head.appendChild(_ps);}</script>
 <script src="./v107-modes.js" defer></script>
+<script src="./v108-joints.js" defer></script>
 </head>
 <body>
 <div id="stage">
@@ -1308,7 +1309,7 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
       </div>
       <p class="small" style="line-height:1.5;margin:0 0 8px"><b>Educational use only.</b> RadiEye is not for clinical diagnosis.</p>
       <p class="small" style="line-height:1.5;margin:0 0 8px"><b>Clinical review:</b> ${esc2(rev.status || "educational draft")}. ${reviewers.length ? "Reviewed by " + esc2(reviewers.join(", ")) + (rev.reviewed_on ? " on " + esc2(rev.reviewed_on) : "") + "." : "No clinical reviewer has signed off this content yet."}</p>
-      <p class="small" style="line-height:1.5;margin:0 0 8px"><b>3D model:</b> Open Anatomy 3D, adapted from BodyParts3D (DBCLS), Human Reference Atlas (HuBMAP) and MakeHuman. The BodyParts3D licence page (LSDB Archive, last updated 2025-02-27) states CC BY 4.0. A notice from LSDB dated 2026-11-26 says some OBJ files still carry an old CC BY-SA 2.1 JP header comment and that the current licence is CC BY 4.0. The GLB files shipped here carry no provenance metadata: their only asset field is the generator (glTF-Transform v4.5.1) and there is no copyright field, so the exact BodyParts3D release cannot be established from the files themselves. The licence applied to the body model is therefore CC BY 4.0, with the attribution wording above, and that is what this site states.</p>
+      <p class="small" style="line-height:1.5;margin:0 0 8px"><b>3D model:</b> Open Anatomy 3D, adapted from BodyParts3D (DBCLS), Human Reference Atlas (HuBMAP) and MakeHuman. The BodyParts3D licence page (LSDB Archive, last updated 2025-02-27) states CC BY 4.0. A notice from LSDB dated 2026-11-26 says some OBJ files still carry an old CC BY-SA 2.1 JP header comment and that the current licence is CC BY 4.0. The GLB files shipped here carry no provenance metadata: their only asset field is the generator (glTF-Transform v4.5.1) and there is no copyright field, so the exact BodyParts3D release cannot be established from the files themselves. The licence applied to the body model is therefore CC BY 4.0, with the attribution wording above, and that is what this site states. <b>MakeHuman:</b> the bundled assets (base mesh, targets, textures, clothes, poses) are released under <b>CC0 1.0 Universal</b> (LICENSE.md, section C). Section D of the same file states that the project "makes no claim whatsoever" over output such as exports to files, saved model files, renderings and screenshots, and regards those as the user's own data; because the assets are CC0 there is no limitation on the combined output. MakeHuman's <i>source code</i> is AGPL, which covers the program, not the output this site uses.</p>
       <p class="small" style="line-height:1.5;margin:0 0 8px"><b>Images:</b> ${imgs.length} entries, ${imgOk} with a licence stated in the source, ${imgs.length - imgOk} still need a check. <b>Cases:</b> ${cases.length}, ${caseOk} with a stated licence.</p>
       <p class="small" style="line-height:1.5;margin:0 0 8px"><a href="./ATTRIBUTION.md" target="_blank" rel="noopener">Full attribution list (ATTRIBUTION.md)</a></p>
       <p class="small" style="line-height:1.5;margin:0 0 10px"><b>Questions and problems:</b> ${email ? `<a href="mailto:${esc2(email)}?subject=RadiEye%20question">${esc2(email)}</a> · <a href="#" id="src-report">Report a problem</a>` : "No contact address is set up in this copy yet."}</p>
@@ -1402,6 +1403,18 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
       });
       const sum = data.summary || {};
       const legend = (vocab) => Object.keys(vocab).map((k) => `<li><b>${esc(k)}</b> — ${esc(vocab[k])}</li>`).join("");
+      const licBucket = (e) => {
+        const l = String(e.licence || "").toLowerCase();
+        if (!l) return "not stated";
+        if (/cc0|public domain/.test(l)) return "CC0 / public domain";
+        if (/by-sa|by-nc-sa/.test(l)) return "CC BY-SA";
+        if (/by-nc/.test(l)) return "CC BY-NC";
+        if (/cc[ -]by/.test(l)) return "CC BY";
+        if (/owner|own work|author permission/.test(l)) return "owner's own work";
+        return "other";
+      };
+      const typeCounts = {}, licCounts = {};
+      rows.forEach((e) => { const t = e.type || "other"; typeCounts[t] = (typeCounts[t] || 0) + 1; const b = licBucket(e); licCounts[b] = (licCounts[b] || 0) + 1; });
       const body = d.querySelector("#cred-body");
       body.innerHTML = `
         <p class="small" style="margin:0 0 6px">${rows.length} items: ${sum.clean || 0} clean, ${sum["attribution missing"] || 0} attribution missing, ${sum["permission unverified"] || 0} permission unverified, ${sum["must come out"] || 0} must come out. Schema ${esc(data.schema || "")}${data.generated_at ? ", generated " + esc(String(data.generated_at).slice(0, 10)) : ""}.</p>
@@ -1411,31 +1424,68 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
           <p class="small" style="margin:6px 0 2px"><b>How the site uses it</b></p><ul class="small" style="margin:0;padding-inline-start:18px">${legend(useVocab)}</ul>
         </details>
         <p class="small" style="margin:0 0 8px"><b>&copy; Dr. Zahraa Jamal &middot; د. زهراء جمال</b> &mdash; all rights reserved. RadiEye is her site, and her lectures, lessons, posts and documents are published here as the owner's own material.</p>
-        <div class="chips" style="margin:0 0 10px" role="group" aria-label="Filter credits by owner">
+        <div class="chips" style="margin:0 0 8px" role="group" aria-label="Filter credits by owner">
           <button class="chip on" type="button" data-cred-filter="all">All (${rows.length})</button>
           <button class="chip" type="button" data-cred-filter="hers">Dr. Zahraa Jamal's own (${rows.filter((e) => e._hers).length})</button>
           <button class="chip" type="button" data-cred-filter="third">Third-party, used under licence (${rows.filter((e) => !e._hers).length})</button>
         </div>
+        <div class="chips" style="margin:0 0 8px" role="group" aria-label="Filter credits by type">
+          <button class="chip on" type="button" data-cred-type="all">Every type</button>
+          ${Object.keys(typeCounts).sort().map((t) => `<button class="chip" type="button" data-cred-type="${esc(t)}">${esc(t)} (${typeCounts[t]})</button>`).join("")}
+        </div>
+
         <div id="cred-groups">
           <section class="cred-owner" data-owner="hers"><h3 class="cred-owner-h">Dr. Zahraa Jamal &middot; د. زهراء جمال &mdash; her own work</h3>
           ${Object.keys(groups.hers).sort().map((t) => `
-            <section class="cred-group"><h4 class="cred-h">${esc(t)} <span class="small">(${groups.hers[t].length})</span></h4>
+            <section class="cred-group" data-type="${esc(t)}"><h4 class="cred-h">${esc(t)} <span class="small">(${groups.hers[t].length})</span></h4>
             <ul class="cred-list">${groups.hers[t].map((e) => creditEntryHtml(e, statusVocab, useVocab)).join("")}</ul></section>`).join("")}
           </section>
           <section class="cred-owner" data-owner="third"><h3 class="cred-owner-h">Third-party sources and assets, used under their licences</h3>
           ${Object.keys(groups.third).sort().map((t) => `
-            <section class="cred-group"><h4 class="cred-h">${esc(t)} <span class="small">(${groups.third[t].length})</span></h4>
+            <section class="cred-group" data-type="${esc(t)}"><h4 class="cred-h">${esc(t)} <span class="small">(${groups.third[t].length})</span></h4>
             <ul class="cred-list">${groups.third[t].map((e) => creditEntryHtml(e, statusVocab, useVocab)).join("")}</ul></section>`).join("")}
           </section>
         </div>
         <p class="small" style="margin:12px 0 0;line-height:1.5">The written articles on this site are RadiEye's own text, and the sources they were written from are listed in each article's references. Nothing on this site is a clinical protocol: every article carries its review status, and the site is teaching material, not a diagnosis.</p>`;
-      body.querySelectorAll("[data-cred-filter]").forEach((b) => {
-        b.addEventListener("click", () => {
-          const f = b.dataset.credFilter;
-          body.querySelectorAll("[data-cred-filter]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
-          body.querySelectorAll(".cred-owner").forEach((sec) => { sec.style.display = (f === "all" || sec.dataset.owner === f) ? "" : "none"; });
+      body.querySelectorAll(".cred-owner").forEach((sec) => {
+        const owner = sec.getAttribute("data-owner");
+        sec.querySelectorAll(".cred-group").forEach((g) => {
+          const key = g.getAttribute("data-type");
+          const list = (owner === "hers" ? groups.hers : groups.third)[key] || [];
+          g.querySelectorAll(".cred-item").forEach((li, i) => { if (list[i]) li.setAttribute("data-lic", licBucket(list[i])); });
         });
       });
+      const credState = { owner: "all", type: "all", lic: "all" };
+      function applyCredFilters() {
+        body.querySelectorAll("[data-cred-filter]").forEach((x) => { const on = x.dataset.credFilter === credState.owner; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
+        body.querySelectorAll("[data-cred-type]").forEach((x) => { const on = x.dataset.credType === credState.type; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
+
+        body.querySelectorAll(".cred-owner").forEach((sec) => {
+          const ownerOk = credState.owner === "all" || sec.dataset.owner === credState.owner;
+          let shownAny = false;
+          sec.querySelectorAll(".cred-group").forEach((g) => {
+            const typeOk = credState.type === "all" || g.dataset.type === credState.type;
+            let shown = 0;
+            g.querySelectorAll(".cred-item").forEach((li) => {
+              const ok = typeOk && (credState.lic === "all" || li.getAttribute("data-lic") === credState.lic);
+              li.style.display = ok ? "" : "none";
+              if (ok) shown++;
+            });
+            g.style.display = shown ? "" : "none";
+            if (shown) shownAny = true;
+          });
+          sec.style.display = ownerOk && shownAny ? "" : "none";
+        });
+      }
+      /* v108: one delegated handler, so a re-render or a nested span cannot swallow the click. */
+      body.addEventListener("click", (ev2) => {
+        const t = ev2.target && ev2.target.closest ? ev2.target.closest("[data-cred-filter],[data-cred-type],[data-cred-lic]") : null;
+        if (!t) return;
+        if (t.hasAttribute("data-cred-filter")) credState.owner = t.getAttribute("data-cred-filter");
+        else if (t.hasAttribute("data-cred-type")) credState.type = t.getAttribute("data-cred-type");
+        applyCredFilters();
+      });
+      applyCredFilters();
       const search = body.querySelector("#cred-search");
       search.addEventListener("input", () => {
         const q = search.value.trim().toLowerCase();
@@ -1576,7 +1626,7 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
   document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => go(b.dataset.open)));
 
   /* ---------- v80: sharing, contact, and the visible error state ---------- */
-  const APP_VERSION = "v107";
+  const APP_VERSION = "v108";
   /* v107: share links follow the page they are made on, so a preview build shares preview links
      and the live site shares live links. Falls back to the published URL if the origin is odd. */
   const SITE_URL = (function () {
@@ -6085,6 +6135,10 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
       };
     } else if (name === "progress") {
       eyebrow.textContent = "My progress"; title.textContent = `${seen.size} of ${ORGANS.length} explored`;
+      { const dn = document.getElementById("prog-explored-def"); if (dn) dn.remove();
+        const dp = document.createElement("p"); dp.id = "prog-explored-def"; dp.className = "small";
+        dp.style.margin = "2px 0 10px"; dp.textContent = "An organ counts as explored once you have opened its page. Answering a question about it does not count yet.";
+        if (title.parentNode) title.parentNode.insertBefore(dp, title.nextSibling); }
       const bySys = {};
       ORGANS.forEach((o) => { const s = DATA.SYS[o.id]; (bySys[s] ||= { n: 0, seen: 0 }); bySys[s].n++; if (seen.has(o.id)) bySys[s].seen++; });
       let casesDoneP = new Set();

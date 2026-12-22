@@ -66,7 +66,7 @@
     if (fc && !document.getElementById("f-count-note")) {
       var p = document.createElement("p");
       p.id = "f-count-note"; p.className = "small"; p.style.margin = "2px 0 8px";
-      p.textContent = "An organ is a whole organ (a brain, a kidney). A structure is any named part inside one, so the same body has more structures than organs.";
+      p.textContent = "An organ is a whole organ (a brain, a kidney); a structure is any named part inside one, so the same body has more structures than organs. An organ counts as explored once you have opened its page.";
       fc.parentNode.insertBefore(p, fc.nextSibling);
     }
 
