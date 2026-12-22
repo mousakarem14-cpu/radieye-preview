@@ -1,7 +1,9 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="en" translate="no" dir="ltr">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="googlebot" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <script>
 /* v107: the theme is applied before anything paints, so there is no flash of the wrong palette.
@@ -18,7 +20,7 @@
   document.documentElement.setAttribute("data-theme-choice", stored);
 })();
 </script>
-<title>RadiEye v109 — Anatomy &amp; Medical Imaging</title>
+<title>RadiEye v111 — Anatomy &amp; Medical Imaging</title>
 <meta name="description" content="Interactive anatomy and medical imaging reference: a 3D body, X-ray, CT, MRI and ultrasound views, and patient positioning. For teaching, not for diagnosis.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -122,7 +124,12 @@
   .map-stage[data-mod="ct"] .sil, .map-stage[data-mod="ct"] .limb { fill: #0d0d0d; stroke: #0d0d0d; }
   .map-stage[data-mod="mr"] .sil, .map-stage[data-mod="mr"] .limb { fill: #0f1c2e; stroke: #0f1c2e; }
   .map-stage[data-mod="us"] .sil, .map-stage[data-mod="us"] .limb { fill: #0b0b0b; stroke: #0b0b0b; }
-  .organ { cursor: pointer; fill-opacity: .55; stroke-opacity: 1; stroke-width: 1.2; transition: fill-opacity .3s, opacity .4s; animation: pulse 2.6s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 180ms); transform-box: fill-box; transform-origin: center; }
+  /* v110: the map screen is where the phone froze. Every one of the 86 organ paths carried
+     `animation: pulse 2.6s infinite`, which repaints 86 SVG paths on every frame; with the 50 labels
+     and the blurred panels over them that is what held a mid-range Android to 10-12 fps. The resting
+     state is now static and only the organ under the pointer pulses, so one element animates at most. */
+  .organ { cursor: pointer; fill-opacity: .55; stroke-opacity: .72; stroke-width: 1.2; transition: fill-opacity .3s, opacity .4s; transform-box: fill-box; transform-origin: center; }
+  .organ:hover, .organ:focus-visible { animation: pulse 2.6s ease-in-out infinite; }
   .organ:hover { fill-opacity: .6; }
   .organ:focus-visible { fill-opacity: .6; stroke: #e8f2f5; stroke-width: 3px; }
   .organ.seen { animation: none; fill-opacity: .14; }
@@ -261,13 +268,16 @@
   #viewer-host[data-mod="us"] #mod-layer { opacity: 1; background:
       radial-gradient(58% 52% at 50% 96%, rgba(127,224,230,.20) 0 42%, rgba(0,0,0,0) 74%),
       repeating-radial-gradient(circle at 50% 96%, rgba(220,255,255,.09) 0 1px, rgba(0,0,0,0) 1px 3px); }
-  #mod-tag { position: absolute; right: 8px; top: 8px; z-index: 6; pointer-events: none; font: 600 9.5px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .02em; color: #cfe9ee; background: rgba(6,14,17,.78); border: 1px solid rgba(255,255,255,.16); border-radius: 8px; padding: 3px 6px; max-width: 32%; text-align: right; }
+  #mod-tag { position: absolute; left: 8px; bottom: 8px; z-index: 6; pointer-events: none; font: 600 9.5px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .02em; color: #cfe9ee; background: rgba(6,14,17,.78); border: 1px solid rgba(255,255,255,.16); border-radius: 8px; padding: 3px 6px; max-width: 46%; }
   #mod-tag:empty { display: none; }
   /* v109: the model's creator and licence, on the model. It sits in the empty strip at the top of
      the plate and never over the anatomy. */
-  #plate-credit { position: absolute; left: 8px; top: 8px; z-index: 6; display: flex; align-items: center; gap: 4px; font: 500 8.5px/1.3 ui-sans-serif, system-ui, sans-serif; color: #a9c3cc; background: rgba(6,14,17,.78); border: 1px solid rgba(255,255,255,.13); border-radius: 8px; padding: 3px 6px; max-width: 58%; }
+  #plate-credit { position: absolute; right: 8px; bottom: 8px; z-index: 6; display: flex; align-items: center; gap: 4px; font: 500 8.5px/1.3 ui-sans-serif, system-ui, sans-serif; color: #a9c3cc; background: rgba(6,14,17,.78); border: 1px solid rgba(255,255,255,.13); border-radius: 8px; padding: 3px 6px; max-width: 50%; }
   #plate-credit button { all: unset; cursor: pointer; color: var(--acc); text-decoration: underline; font: inherit; }
   #plate-credit.hide { display: none; }
+  /* v110: the status pill and the X-ray badge sit above that bottom row */
+  #viewer-status { bottom: 38px; }
+  #re-xray-note { bottom: 68px !important; }
 
   .olabel { font-size: 7px; font-weight: 700; fill: #f2fbfa; stroke: #05191b; stroke-width: 2.4px; paint-order: stroke; opacity: 0; transition: opacity .35s; pointer-events: none; }
   .map-stage.labels .olabel { opacity: 1; }
@@ -365,6 +375,12 @@
 }
 .sheet-body, .panel, .chips { -webkit-overflow-scrolling: touch; }
   .anim-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+  /* v110: at 380 px a long chip ("Anatomical position") was wider than the panel and clipped on the
+     right, and in RTL the same row pushed off the other edge. Chips may now wrap their own text. */
+  #tab-pose, #tab-pose .vrow, #tab-pose .vlayers, #tab-pose .anim-row { min-width: 0; max-width: 100%; }
+  #tab-pose .chip { max-width: 100%; white-space: normal; text-align: center; height: auto; padding-block: 7px; }
+  #tab-pose .vlayers { padding: 6px 0 0; }
+  [dir="rtl"] #tab-pose .vrow, [dir="rtl"] #tab-pose .vlayers, [dir="rtl"] #tab-pose .anim-row { direction: rtl; }
   /* v64: on phones the selection bar sits in the top-left corner, clear of the feet */
   @media (max-width: 440px) {
     #sel-bar { top: 8px !important; bottom: auto !important; left: 8px !important; right: auto !important; max-width: 60% !important; flex-wrap: wrap; justify-content: flex-start !important; }
@@ -1650,7 +1666,7 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
   document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => go(b.dataset.open)));
 
   /* ---------- v80: sharing, contact, and the visible error state ---------- */
-  const APP_VERSION = "v109";
+  const APP_VERSION = "v111";
   /* v107: share links follow the page they are made on, so a preview build shares preview links
      and the live site shares live links. Falls back to the published URL if the origin is odd. */
   const SITE_URL = (function () {
@@ -2247,14 +2263,19 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
     }
     return g;
   }
+  /* v111: returns the index and leaves the distance in NEAREST_D. This runs once per muscle,
+     vessel and nerve vertex; the object it used to return was the largest single source of
+     garbage during the rig build (22% of the profile). */
+  let NEAREST_D = Infinity;
   function nearestSkinVertex(g, pw, x, y, z) {
     const cx = Math.floor(x / SKIN_CELL), cy = Math.floor(y / SKIN_CELL), cz = Math.floor(z / SKIN_CELL);
     let best = -1, bd = Infinity;
     for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
       const a = g.get((cx + dx) + "," + (cy + dy) + "," + (cz + dz)); if (!a) continue;
-      for (const k of a) { const ex = pw[3 * k] - x, ey = pw[3 * k + 1] - y, ez = pw[3 * k + 2] - z, d = ex * ex + ey * ey + ez * ez; if (d < bd) { bd = d; best = k; } }
+      for (let j = 0; j < a.length; j++) { const k = a[j]; const ex = pw[3 * k] - x, ey = pw[3 * k + 1] - y, ez = pw[3 * k + 2] - z, d = ex * ex + ey * ey + ez * ez; if (d < bd) { bd = d; best = k; } }
     }
-    return { k: best, d: Math.sqrt(bd) };
+    NEAREST_D = Math.sqrt(bd);
+    return best;
   }
   function buildBodySkin(nodes, c) {
     let skinRef = null;
@@ -2280,7 +2301,10 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
       const apx = p.x - s.a.x, apy = p.y - s.a.y, apz = p.z - s.a.z;
       let t = (apx * abx + apy * aby + apz * abz) / (abx * abx + aby * aby + abz * abz);
       t = t < 0 ? 0 : t > 1 ? 1 : t;
-      return Math.hypot(apx - t * abx, apy - t * aby, apz - t * abz);
+      /* v111: Math.hypot is an order of magnitude slower than sqrt of the sum of squares, and this
+         runs once per vertex per body segment (hundreds of thousands of calls per rig build). */
+      const dx = apx - t * abx, dy = apy - t * aby, dz = apz - t * abz;
+      return Math.sqrt(dx * dx + dy * dy + dz * dz);
     };
     nodes.filter((n) => n.obj.isMesh && SKINNED_CATS.has(n.obj.userData.cat) && !n.skin && n.obj.geometry.attributes.position)
       .sort((a, b) => (b.obj.userData.cat === "Skin") - (a.obj.userData.cat === "Skin")).forEach((mn) => {
@@ -2303,7 +2327,8 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
       segs.forEach((s, k) => { const a = buckets[k].sort((x, y) => x - y); s.r = a.length ? a[a.length >> 1] : 0; });
       const idx = new Uint8Array(n * SKIN_K), wt = new Float32Array(n * SKIN_K), e = 0.006, ord = new Array(ns), w = new Float32Array(ns);
       for (let i = 0; i < n; i++) {
-        for (let k = 0; k < ns; k++) { const s = Math.max(0, D[i * ns + k] - segs[k].r); w[k] = 1 / Math.pow(s + e, 6); ord[k] = k; }
+        /* v111: s^6 by multiplication; Math.pow in this loop was called once per vertex per segment. */
+        for (let k = 0; k < ns; k++) { const q = Math.max(0, D[i * ns + k] - segs[k].r) + e; const q2 = q * q, q3 = q2 * q; w[k] = 1 / (q3 * q3); ord[k] = k; }
         ord.sort((a, b) => w[b] - w[a]);
         let sum = 0; for (let j = 0; j < SKIN_K; j++) sum += w[ord[j]];
         for (let j = 0; j < SKIN_K; j++) { idx[i * SKIN_K + j] = ord[j]; wt[i * SKIN_K + j] = w[ord[j]] / sum; }
@@ -2316,8 +2341,8 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
         // Muscles, vessels and nerves take the weights of the nearest skin vertex, so they move with the skin over them.
         for (let i = 0; i < n; i++) {
           const q = nearestSkinVertex(skinRef.grid, skinRef.pw, pw[3 * i], pw[3 * i + 1], pw[3 * i + 2]);
-          if (q.k < 0 || q.d > 0.15) continue; // very far from any skin: keep their own segment weights
-          for (let j = 0; j < SKIN_K; j++) { idx[i * SKIN_K + j] = skinRef.idx[q.k * SKIN_K + j]; wt[i * SKIN_K + j] = skinRef.wt[q.k * SKIN_K + j]; }
+          if (q < 0 || NEAREST_D > 0.15) continue; // very far from any skin: keep their own segment weights
+          for (let j = 0; j < SKIN_K; j++) { idx[i * SKIN_K + j] = skinRef.idx[q * SKIN_K + j]; wt[i * SKIN_K + j] = skinRef.wt[q * SKIN_K + j]; }
         }
       }
       mn.bskin = { segs: segs.map((s) => ({ side: s.side, grp: s.grp })), idx, wt, pw, nw, Q, count: n };
@@ -2889,7 +2914,6 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
       matCache[key] = mat; return mat;
     }
     function applyMode(root) {
-      if (!cur) return;
       const LAYER_ORDER = { Organs: 1, Nerves: 2, Vessels: 2, Skeleton: 3, Muscles: 4, Skin: 5, Other: 1 };
       /* v109: the screen itself says which modality it is showing, and that it is an overlay. */
       const host = document.getElementById("viewer-host");
@@ -2900,6 +2924,9 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
          other modalities the plate states that modality instead of claiming an X-ray estimate. */
       const xrNote = document.getElementById("re-xray-note");
       if (xrNote) xrNote.style.display = mode === "xray" ? "" : "none";
+      /* v110: this block used to sit after `if (!cur) return`, so while the model was loading
+         nothing had set the X-ray warning and it showed on the Explore screen. */
+      if (!cur) return;
       /* v109: a chunk only needs its own meshes dressed. Traversing the whole body on every chunk
          created materials (and therefore shader programs) for meshes that already had them, which
          is where the stall after a layer landed came from. */
@@ -5457,23 +5484,33 @@ html[data-theme="night"] .mpanel { background: var(--bg2); }
   });
 
   // Draw the largest shapes first so small organs (heart, kidneys, adrenal) stay tappable on top of them.
-  ORGANS.map((o) => { const b = organEls[o.id].getBBox(); return { id: o.id, area: b.width * b.height }; })
+  /* v110: the boxes are measured once, here, and kept. The label pass used to measure every organ
+     again and append a node between measurements, which forces a fresh layout of the whole SVG on
+     every iteration; on a mid-range phone that is the multi-second stall on this screen. */
+  const organBox = {};
+  ORGANS.map((o) => { const b = organEls[o.id].getBBox(); organBox[o.id] = b; return { id: o.id, area: b.width * b.height }; })
     .sort((p, q) => q.area - p.area)
     .forEach((p) => organEls[p.id].els.forEach((el) => organsG.appendChild(el)));
   const mapStage = $("map-stage");
   const labelEls = {};
-  ORGANS.forEach((o) => {
-    const b = organEls[o.id].getBBox();
-    const t = document.createElementNS(SVG_NS, "text");
-    t.setAttribute("class", "olabel");
-    t.setAttribute("x", b.x + b.width / 2);
-    t.setAttribute("y", b.y + b.height / 2);
-    t.setAttribute("text-anchor", "middle");
-    t.setAttribute("dominant-baseline", "middle");
-    t.textContent = o.en;
-    $("body").appendChild(t);
-    labelEls[o.id] = t;
-  });
+  {
+    /* v110: built into a fragment and appended once, using the boxes already measured above. No
+       measurement happens between appends, so this is one layout instead of fifty. */
+    const frag = document.createDocumentFragment();
+    ORGANS.forEach((o) => {
+      const b = organBox[o.id] || organEls[o.id].getBBox();
+      const t = document.createElementNS(SVG_NS, "text");
+      t.setAttribute("class", "olabel");
+      t.setAttribute("x", b.x + b.width / 2);
+      t.setAttribute("y", b.y + b.height / 2);
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("dominant-baseline", "middle");
+      t.textContent = o.en;
+      frag.appendChild(t);
+      labelEls[o.id] = t;
+    });
+    $("body").appendChild(frag);
+  }
   const MODS = DATA.MODS;             // [["xr","X-ray"],...]
   const SCAN_NAMES = DATA.SCAN_NAMES;
   let activeMod = "sys", activeSys = "all", activeReg = "all", query = "";

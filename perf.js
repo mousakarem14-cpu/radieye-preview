@@ -3,6 +3,13 @@
    It never takes a tap: the panel is pointer-events:none. */
 (function () {
   "use strict";
+  /* v110: the overlay is opt-in. This is the second gate, inside the file itself: whatever loaded
+     it, and whatever a previous ?perf=1 visit left behind, nothing is shown without the flag. */
+  if (!/[?&]perf=1\b/.test(location.search)) {
+    var stale = document.getElementById("radieye-perf");
+    if (stale) stale.remove();
+    return;
+  }
   if (document.getElementById("radieye-perf")) return;
   var el = document.createElement("div");
   el.id = "radieye-perf";

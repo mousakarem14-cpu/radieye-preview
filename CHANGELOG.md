@@ -1,5 +1,72 @@
 # RadiEye Changelog
 
+## v111 (The pose rig: profiled, made cheaper, still blocking - chunking not done)
+
+Base: v110. No new features.
+
+- **The first opening of the Poses panel blocks the main thread for about 11 s at 2 CPU**, and that is a
+  section entry that freezes, which fits what the owner described. Measured with the CDP CPU profiler around
+  `viewer.preparePose()`: 12,514 ms before this build. The profile named the cost precisely -
+  `nearestSkinVertex` 24%, the per-vertex loop that fills the segment-distance table 20%, garbage collection
+  22%, `segD` 5%. So it is the body-skin weighting in buildRig, not the model parse and not the viewer.
+- **Two hot spots made cheaper, same result.** `Math.hypot` in the per-vertex segment distance became
+  `Math.sqrt` of the sum of squares; `Math.pow(s + e, 6)` in the weight loop became a multiplication chain;
+  and `nearestSkinVertex` no longer returns a fresh object per call (that object was the largest single
+  source of garbage), it leaves the distance in a module variable. Measured the same way: 11,498 ms. That is
+  8% off a blocking task, which is not the fix.
+- **The rig is not built on a structure pick, and never was.** I reported the opposite after the sweep; it
+  was wrong. `preparePose()` still had to build the rig from scratch after a pick in both v108 and v110,
+  which proves the pick never paid for it. The 1.0-3.6 s stalls the sweep recorded on the viewer screen are
+  the sweep's own reveal step, which clicks the Poses tab to find hidden elements and therefore builds the
+  rig. The chip under test was not the cause.
+- **The digit rig is unchanged and still verified.** Same test as v109: import `{"finger test":{"pose":
+  {"rF2a":45,"rF2b":60,"rF3a":45,"rF3b":60}}}`, isolate the right hand, stop the turntable. Index distal
+  phalanx 0.026 -> 0.037, middle phalanx 0.038 -> 0.047, the untouched little finger identical, reset exact
+  at (0,0,0), console clean.
+- **Still to do, and not claimed:** buildRig needs to be split across frames so the panel paints progress
+  while it builds. That means capturing the rest-space positions first, restoring the scene transform, and
+  then running the weighting in chunks, which is a real refactor of the function that just proved it works.
+  It did not fit in this pass.
+- Cache name is `radieye-v111`.
+
+## v110 (The map-screen stall, and five defects from the phone)
+
+Base: v109. Driven from a phone recording on Android (Mali-G57, 380 px, dpr 2): map screen 12 fps, worst
+gap since load 10,366 ms, heap 10 MB, quality already low/low, viewer 29-60 fps. Heap at 10 MB and the
+quality tier having no effect both point away from memory and away from the 3D renderer.
+
+- **The map screen was animating 53 SVG organ paths continuously.** `.organ` carried
+  `animation: pulse 2.6s ease-in-out infinite` (a stroke-opacity keyframe, staggered per element), so every
+  frame repainted all 53 paths, with 50 label nodes and blurred panels over them. Measured on this machine
+  at 1 CPU with the same page and the same viewport, alternating the rule on and off four times:
+  pulse ON 16.0 and 50.5 frames per 4 s (median 33.3 fps), pulse OFF 99.8 and 232.3 (median 166.0 fps).
+  The resting state is now static; only the organ under the pointer or focus pulses, so at most one element
+  animates instead of 53.
+- **The boot-time layout thrash on the map is gone.** The label pass measured every organ's box with
+  getBBox() and appended a node to the document between measurements, which forces a fresh layout of the
+  whole SVG on each iteration - 50 forced layouts in a row. The boxes are now measured once in the sort pass
+  that already needed them, the labels are built into a fragment and appended once. I could NOT reproduce a
+  10 s stall here, so I cannot show a before/after for that number; what I can show is that the pattern
+  capable of producing it is gone.
+- **The attribution and the modality label moved off the anatomy.** Both sat at the top of the plate, over
+  the head. They are now a bottom row: modality badge bottom-left, "Model: BodyParts3D (DBCLS) CC BY 4.0 -
+  MakeHuman CC0 - credits" bottom-right, with the status pill and the X-ray badge moved up to clear it.
+  Measured: credit box 398-428 px inside a plate that runs 106-437 px.
+- **The X-ray warning no longer shows while the model loads.** applyMode() wrote the modality badge and the
+  X-ray note after `if (!cur) return`, so before the model existed nothing set them and the note showed on
+  Explore. It now runs first. Measured: display none 250 ms after the viewer opens, block only in X-ray.
+- **The performance overlay is invisible without ?perf=1.** perf.js now refuses to build itself unless the
+  flag is in the URL and removes any element left behind by an earlier visit. Measured: no #radieye-perf on a
+  plain load.
+- **Browser auto-translation is blocked.** translate="no" on <html> plus the notranslate metas. The Arabic he
+  saw was Chrome's translation, not ours (Skin rendered as مظهر), which is also why the Poses panel looked
+  crowded: translated English labels became long Arabic strings.
+- **The Poses panel at 380 px.** Chips may now wrap their own text, the panel and its rows are capped at the
+  panel width, and the rows follow the page direction. Measured at 380 px: no button's own text is clipped
+  and the panel's scrollWidth equals its clientWidth (380). Our own Arabic is a name-beside-English toggle,
+  not an RTL switch, so there is no RTL page to check; that is stated rather than implied.
+- Cache name is `radieye-v110`.
+
 ## v109 (Stability pass: digits verified, loading, modalities, categories, licences, sweep keys)
 
 Base: v108. No new features. Every change below was driven in headless Chrome at 390x844 over http.
