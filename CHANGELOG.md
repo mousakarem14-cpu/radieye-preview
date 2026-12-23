@@ -1,4 +1,887 @@
+## v184 - 2026-12-23
+- **Structure only, no behaviour change.** CSS moves out of index.html into css/ as ten files (00-tokens, 01-base through 09-late), the Arabic dictionaries move to js/ar-dicts.js, the static lookup tables to js/tables.js, and a store foundation lands in js/store.js. Every new file is precached in sw.js under radieye-v184.
+- The split was done against the v183 tree, so the Arabic interface completion, the articles fix, the DICOM header fix, the Appearance selected-state fix and the licence lead-in are all carried.
+- js/store.js is a foundation only: it exposes get/set/subscribe/snapshot and mirrors the existing window hooks so the e2e tests keep working. Nothing reads from it yet.
+
+## v183 - 2026-12-23
+
+- The Arabic interface is complete. v180 shipped one slice (the 3D view and the organ layer); every
+  other screen was still English. This release translates the rest: the body map, the menu, the organ
+  card's chrome, the viewer's three tabs, the cases, ladders, positioning, physiology and topics
+  screens, the progress screen, the sheets, the local DICOM viewer, the error and empty states, the
+  status line and the accessibility text. 293 entries in one dictionary keyed by the English the app
+  renders, plus 37 shape rules for strings the app composes (counts, levels, organ names), so the
+  mechanism is the one v180 established and there is no second i18n path.
+- **What stays Latin, on purpose.** The 15 positioning projections and the 9 radiography pose presets
+  (Chest PA, Knee Lateral 25) stay as they are: they are the names students are examined on and the
+  names printed on the radiographs. Modality abbreviations, DICOM/ROI/WW/WL/FPS, Latin structure
+  names, source and author names, licence codes and the licence prose stay in the original too. No
+  content was translated: case findings, organ teaching text, quiz text and article text are a
+  separate pass and are untouched.
+- **The Articles section was broken on every cold load, and this fixes it.** loadLiveFeed read the
+  organ-lesson map with ORGANS, which is declared inside an earlier script and is not in scope in that
+  one. The call threw a ReferenceError, the surrounding catch swallowed it silently, and because the
+  articles are set after that loop they were never set at all: approved() stayed 0 for the whole
+  session, so the section rendered nothing. A one-shot retry guard then locked it out for the rest of
+  the visit, which is why it looked intermittent. The loop now reads window.RADIEYE_ORGANS and has its
+  own guard, the outer catch reports the fault instead of swallowing it, and the retry is a bounded
+  counter gated on the feed not being loaded. Proof: fresh context, cache disabled, Articles opened
+  from the menu 1.3 s after first paint, 80 approved articles rendered.
+- Two layout fixes that only showed in Arabic: the DICOM viewer's title broke into three lines and its
+  codec chip ran off the panel, and the selected card on the Appearance screen painted pale teal on
+  bright teal so its description was unreadable. Both fixed at the rule, not at the string.
+- Nothing else changed: no content, no model, no data. The tree is v182 plus this patch.
+
+## v182 - 2026-12-23
+
+- The spine is rebuilt from the Human Reference Atlas vertebrae. Geometry only: the rig, the poses,
+  the layers, the projections and every other mesh are untouched. 124,220 triangles in 48 parts
+  becomes 144,044 in 48 parts, and the file gets smaller, 817 KB to 587 KB (gzip 720 KB to 430 KB),
+  because the new meshes are properly welded. The spine screen loads faster with more detail on it:
+  measured in the app, spine attached at 2,377 ms on v180 and 2,324 ms here, and on a 6x CPU
+  throttle, 7,998 ms against 7,476 ms, with the model ready at 5,575 ms against 4,858 ms.
+- **Why the vertebrae changed.** The old spine was 2,588 triangles a vertebra, decimated from
+  BodyParts3D, and it read as a smooth block on the one screen the teaching hangs on. The HRA male
+  vertebrae are 320,442 triangles over 24 bones (C1 16,080, L5 4,046), modelled from the Visible
+  Human, with the foramina, the articular facets and the spinous and transverse processes actually
+  present. They are CC BY 4.0 (the repository's own LICENSE file), which is inside the model-asset
+  rule; Z-Anatomy and RSU stay excluded for share-alike and non-commercial.
+- **Per-bone allocation, not one ratio.** A flat 4x cut would have taken L3 from 3,272 triangles to
+  about 1,000, because the HRA lumbar bones are already low-poly at source (about 4.1k each). That is
+  exactly backwards: the lumbar column is where the disc cases teach. So the budget is allocated per
+  bone - the five lumbar vertebrae keep 85 to 98 percent of their source (3,566 to 4,078 triangles
+  each), the cervical and thoracic take about 20 percent (2,986 to 3,602 each) - and every one of the
+  24 bones ends up above the triangle count it has today. Total 79,988 triangles over the 24 bones.
+- **Fit.** One global similarity from the 24 matching bone centroids (scale 0.948, a 165 degree yaw
+  and a 2 degree tilt: the HRA model faces the other way), then each bone placed on today's bone
+  centroid with its own uniform scale so its envelope matches today's bone. Worst bounding-box centre
+  shift 6.6 mm on a 30 mm tall bone, most 1 to 3 mm, so the ribs, the cord and the discs keep their
+  articulation. Node names are unchanged (C1..C7, T1..T12, L1..L5), so selection, search, the case
+  highlights, seatSpine()'s +0.02 z shift and the three region groups all work as before.
+- **The sacrum and the 23 discs are untouched.** They carry the same geometry as v180: same vertex
+  and triangle counts in all 24 parts, and every point within 0.008 mm of where v180 has it. The
+  residue is re-quantization, because the file is recompressed and meshopt reorders the vertex buffer,
+  so a byte match is not available; measured as nearest-point distance, not assumed. They are still
+  BodyParts3D, and the disc herniation cases depend on them. The spine carries positions only, as before, so attachSpine() still computes the normals and
+  fixWinding() still checks the winding by signed volume.
+- No weight bake is involved: the spine is cat "Skeleton", which is not in SKINNED_CATS, so it never
+  enters buildBodySkin and never reads models/v86/weights-v172-*.json. Under a pose each vertebra is
+  moved rigidly by its region group, so this change cannot touch the shoulder.
+
+## v180 - 2026-12-23
+
+- Arabic interface, slice 1: the 3D view, the organ card and the organ sheet are Arabic, and
+  RADIEYE_CONFIG.arabicUI is on for the first time since v131. Cases, ladders and the article chrome
+  are still English and sit outside the containers this release touches, so they keep their own
+  direction; the boundary is the slice, not an accident.
+  - Direction and font are set on the containers the slice owns (#viewer, #tabbar, #organ), not on
+    <html>. Arabic font stack, line-height 1.8, letter-spacing 0, no text-transform on those
+    containers.
+  - Strings come from the v127 Arabic layer (Unified Medical Dictionary 2009 via arabterm, CC BY 4.0):
+    330 UI strings, the owner's 50 organ names, and the layer's organ aliases as search-only strings.
+    One sweep per container plus a MutationObserver keeps rebuilt panels, the name bar and the dock in
+    Arabic; a click also re-sweeps, because opening a panel is a class toggle and mutates nothing.
+  - The organ card carries his term as the label and the vocalised dictionary term beneath it with its
+    source named. 30 of 50 organs have a dictionary term; the other 20 say the dictionary has no single
+    entry rather than inventing one. The Latin name stays, as the medical term.
+  - The panel header "Controls" is a CSS pseudo-element, so it is translated by its own rule; no text
+    sweep can reach it.
+  - English teaching content is not translated: the organ summary, the case titles, findings, pearls,
+    captions, credits and quiz options stay English, are set as their own LTR blocks and carry an EN
+    tag, so the boundary between Arabic chrome and English content is visible rather than looking
+    unfinished. The card's credit line uses the layer's Arabic credit instead, with no EN tag.
+  - The organ sheet's prev/next chips and related-organ chips use the Arabic organ names, and the
+    counter reads "1 من 2" rather than a slash pair whose order bidi can flip.
+  - Search: the structure field matches Arabic organ names, the dictionary term and the aliases as
+    well as English.
+  - Still English inside the slice, by decision: modality names (X-ray, CT, MRI, Ultrasound, Contrast -
+    the layer's convention keeps modality names LTR), the Latin organ names, DICOM, and the sr-only
+    scene description.
+## v179 - 2026-12-23
+
+- Camera fit on an isolated structure: the case-to-model jump now lands on the organ instead of a
+  whole-body view with the organ as a speck on it. Two defects in the viewer's own fit path, both
+  in code that does not know about the selection:
+  - `fitPosed()` fits the whole body: it takes the scene's box without asking what is visible, and it
+    is scheduled from three places that ignore the selection - the load-complete refit, the sheet
+    toggle and every pose change. Landing after the jump, it pulled the camera back to body distance
+    (measured: 7.793 world units where the isolate fit had just solved 3.302) and left the lungs at
+    12% of the plate height. It now hands over to the isolated fit while something is isolated.
+  - `fitPosed()` also centres a posed body by moving the frustum with `camera.setViewOffset`, and
+    nothing ever cleared that offset. An isolate framed after it was measured and placed against a
+    shifted frustum and sat below the plate's centre. The isolate fit now clears a leftover offset
+    before it measures.
+  Measured after the fix at 390x844 (plate 388x816 CSS px): lungs 177x246 at the plate centre,
+  appendix 256x66, forearm 255x112 - each within 2% of the centre, each whole extent inside the
+  plate, the largest dimension at about 65% of the plate's short side, which is what the isolate
+  fit solves for. All 16 cases re-run from a cold start: 16/16 land on their organ with the same
+  framing, zero console errors. The organ-sheet isolate path is unchanged.
+## v178 - 2026-12-23
+
+- Case-to-model link: one control in the case view, "Show the <organ> in the 3D model", directly under the
+  finding it belongs to. It opens the 3D view on that organ, isolated, using the app's own selection (isolate
+  plus the name bar and status line) rather than a second highlight style. All 16 cases checked; each lands on
+  its own organ: lungs (x2) lung_l+lung_r+bronchi, brain (x3) brain+brainstem+cerebellum+pituitary, bowel
+  colon+small_intestine, pulmonary vessels pulmonary_vessels, stomach, appendix, gallbladder, hand bones
+  hand_l+hand_r, knee/leg patella_l/r+lower_leg_l/r, pancreas, kidneys kidney_l/r+ureter_l/r, scapula
+  scapula_l+scapula_r, forearm forearm_l+forearm_r. No case is left without a target.
+- Back path: the viewer's back button returns to the case the reader came from, reopened and scrolled to the
+  control, instead of the top of the cases list. A stale status line from an earlier jump can no longer
+  overwrite a newer one.
+## v177 - 2026-12-23
+
+- Modality ladders: a new section under Learn > Read, "Modality ladders - one case, several modalities".
+  Eight ladders, 19 images, each step named with its own modality and carrying what it shows, what it cannot
+  show, what students wrongly expect from it, and the author, licence (linked) and source on the card itself.
+  - Lumbar disc herniation, L5-S1 - X-ray, CT myelography, MRI. Step 2 is captioned CT myelography, not CT.
+  - Right spontaneous pneumothorax with apical blebs - X-ray, CT (CC BY 4.0).
+  - Right spontaneous pneumothorax with bilateral apical bullae - X-ray, CT.
+  - Pulmonary embolism with peripheral infarct (Hampton's hump) - X-ray, CT (lung window), CT pulmonary
+    angiography; the third step is a different patient and says "comparable case".
+  - Acute appendicitis - ultrasound, CT; both steps are a different patient and say "comparable case".
+  - Acute ischaemic stroke, left MCA - CT at presentation, CT follow-up, MRI (DWI and ADC); the third step is
+    a different patient and says "comparable case".
+  - Pneumoperitoneum from a perforated viscus - the app's existing Commons film as step 1 (not a second copy),
+    CT as step 2.
+  - Small bowel obstruction - X-ray, CT.
+  Caption rules applied: the modality is named on every step; ladders cropped out of a multi-panel source say
+  "cropped from a multi-panel source" and are never described as unedited; where the patient differs between
+  steps the card says "comparable case"; the licence on each step links to its licence_url.
+- Small bowel obstruction radiograph is served at 1000 px wide (149,793 bytes) instead of the 2,285 px original
+  (2,272,579 bytes).
+- Arabic menu label for the new entry, for the Arabic layer that follows.
+
+## v176 - 2026-12-23
+
+- Held out of the public build: tg-doc-1078 (Practical Anatomy, 11 lectures) and tg-doc-1379 (CT stroke case file).
+  Both carry licence "author permission (no written record on file)" in permissions.json and both were flagged there as
+  permission unverified. The stroke file is also a clinical case that needs patient-data review before publication.
+  The v175 change that set all 55 channel items to "owner's own work" swept these two in with the rest; they are not the
+  same case as a lecture or a lesson. Moved to content/pending.json with a hold reason, and permissions.json marks them
+  withheld. Restore only when the channel owner confirms in writing.
+- Articles: 80 approved, 2 pending. validate-feed.mjs OK.
+- Version bump to v176, service worker cache to radieye-v176.
+
+## v175 - 2026-12-23
+
+- Content: the 55 channel articles are the owner's own work, so they render. The article list goes from 27 to 82.
+  scripts/validate-feed.mjs passes.
+- Content: organLessons carries a lesson link for all 50 organs, taken from the delivered sources CSV. All 50 ids
+  match the app's own ORGANS ids and all 50 URLs are https. A served fetch of content/feed.json returns 82 articles
+  and 50 organLessons.
+- Known limit: the feed schema holds one lesson URL per organ and nothing else, so the Radiopaedia reference for each
+  organ and each of the 16 cases has nowhere to render. 13 of the 50 lesson links are the nearest complete lesson
+  rather than an exact match, and their Arabic caveats need a place on the card before the links can be called exact.
+- Version bump to v175, service worker cache to radieye-v175, so browsers holding v174 pick this up.
+
+## v174 - 2026-12-23
+
+- Weights: the skin over the anterior chest can no longer be arm-driven. Measured before the change, on the
+  female body at Arms up: of 772 skin vertices over the chest (y 0.90-1.30, z > 0.05), 462 carried arm
+  influence and 248 were arm-dominant, with mid-chest vertices sitting 72-80 percent on arm_upper. That is
+  what pulled the chest skin behind the ribcage, and the four white chest patches were the ribs showing
+  through it. The rule stops a shoulder-width below the shoulder line so the shoulder band still blends.
+- After, with the regenerated female bake: 2 of those 772 carry any arm influence (0.3 percent), 1 is
+  arm-dominant, mean arm share 26.01 -> 0.12 percent. Rib vertices in front of the skin at Arms up:
+  ribs_r_05 72 -> 4, ribs_r_06 78 -> 4, sternum 11 -> 1, every other plate 0.
+- The white chest patches are gone from the Arms up frame.
+- tools/bake-weights.mjs: the coverage assertion now runs on the baked pass only, where a bake is actually
+  loaded; in the live pass "no entry" is expected and is not a failure.
+- models/v86/weights-v172-female.json regenerated with the new rule.
+
+## v173 - 2026-12-23
+
+- Weights: hand and foot soft tissue (hand_muscles_l/r, foot_muscles_l/r) was being reported as a bake miss on
+  every load. It is weighted to two bone groups per vertex, not to the four segments a bake stores, so it has
+  no bake entry and never reads one. It is now registered as its own path instead of a fallback, and the
+  console is quiet again.
+- Weights: new `viewer.weightCoverage()` and a gate assertion built on it. Every deformable mesh in the scene
+  must be either in that body's bake or on the hand/foot group path; a scene mesh with no entry, or any mesh
+  on the runtime fallback, fails the bake. Measured on the female body with the bake in place: 38 baked,
+  4 on the group path, 0 missing, 0 on the fallback.
+
+## v172 - 2026-12-23
+
+- Weights: the loader now reads one baked file per body, `models/v86/weights-v172-<gender>.json`, and
+  rejects any entry whose vertex count does not match the live mesh. Before this, the female body matched
+  none of the entries and every one of her meshes silently ran on the runtime fallback - which is why the
+  male fix did nothing for her.
+- Weights: a miss is loud. A mesh with no baked entry logs a console error naming the mesh, the live count
+  and the bake's count, and increments `window.__weightFallback`.
+- Weights: a mesh whose own vertices are mostly leg or torso can no longer take arm influence, by distance
+  or by skin transfer. This is the female muscle curtain: gluteal_l took arm_lower and hand weights on 248
+  of 4,279 vertices, because with the arms hanging the outer hip sits inside the forearm's reach. The skin
+  is exempt (it is one mesh that covers the arms).
+- Female body at Arms up: gluteal_l/r, quadriceps_l/r and hamstrings_l/r arm-dominant share 5.80/4.75/2.33/
+  2.80/0.65/0.38 percent -> 0.00 on all six.
+- tools/bake-weights.mjs: per-gender output, `window.__WEIGHTS_LIVE` for the live pass, the zero-check names
+  taken from the meshes the rig reports (a missing name is a hard error), and the `--tolerance` NaN fixed -
+  it had silently disabled the fidelity comparison.
+- sw.js: models live in their own cache (`radieye-models-v1`) that survives a version bump, so a release no
+  longer throws away 22 MB of GLBs. Precache list and offline behaviour unchanged.
+- Removed `models/v86/weights-v148.json` and `weights-v171.json`, which the app no longer fetched.
+
+# v171 (not published; checked by an offline skinning simulation, not in a browser)
+
+- models/v86/weights-v171.json: arm weights of skin_1 only, smoothed over the shoulder and removed from the flank.
+  Other meshes are byte-identical to v148. The female skin is not covered. tools/bake-weights.mjs still writes
+  the v148 file and does not reproduce this change.
+- Layer chips refit the camera (the organ / top-button overlap is not verified as fixed).
+
+# v170 (not published, not tested in a browser)
+
+- Control centre: the active fill covers the whole tile, and the Poses group now appears.
+- A layer that is not loaded yet no longer shows as on, and its first tap loads it.
+
+# v169 (not published, not tested in a browser)
+
+- v169-panel.js: control centre (button on the 3D view, or K). Search, pinned controls, large targets. It only presses existing buttons.
+
+# v168 (not published, not tested in a browser)
+
+- viewer.refresh() no longer builds the pose rig while every joint is at rest, so models/v86/weights-v148.json
+  (5,177,426 bytes uncompressed) is not requested by a redraw alone. The rest preset no longer leaves the
+  "Preparing the pose tools" line up.
+- Not proven to be the cause of the ~35 s first load on Fast 3G. Measure before publishing.
+
+# v165
+
+Rollback of the v163 weights. The v163 re-bake narrowed the region lateral bound for the shoulder band,
+which relabelled the chest wall as arm: intercostals_l/r 37.69% / 35.55% arm-dominant and chest_muscles_l/r
+24.80% / 24.57%, against 0.00 / 0.00 and 11.73% in the shipped bake. The chest wall moves with the ribs, not
+the arm, so the re-bake was anatomically wrong.
+
+v165 restores the shipped bake (sha256 ee4aad6d8025dfe3a3c6595d833df9277748a8885a957631b90389edd8a24e79,
+5,177,426 bytes, 62 meshes) and the v162 viewer. The panel, presets, slider, Arabic labels and camera fit are
+unchanged from v162. The shoulder tear is still open and is the skin, not the deltoid.
+
+## v161 (refit on the sheet toggle; the shoulder-band experiments, measured and rejected)
+
+- The camera fit now runs when the Controls sheet opens or closes, not only when the pose changes. Measured
+  from the rendered pixels at 390x844 dpr 2, sheet closed, band 92-636: rest 104-628, Shoulder flexion at 90
+  degrees 116-610, at 180 degrees 110-627, and back at 0 degrees 104-628 - the return-to-zero frame is the rest
+  frame, so nothing drifts when the arm comes back down.
+- tools/bake-weights.mjs is in the tree: deterministic (two live runs give byte-identical payloads,
+  sha256 535a0907...), reproduces the shipped bake within 0.26 points on skin_1 and 0.00 everywhere else.
+- Shoulder-band experiments, all measured, none shipped. Per-mesh arm-dominance of the right deltoid:
+  shipped 13.14 (arm_upper 339, girdle 1424, thorax 817); with the girdle radius at 0.6x, 13.14
+  (arm 339, girdle 1005, thorax 1236 - the vertices moved to thorax, not to the arm); with the arm_upper
+  radius floored at 0.22, 13.14 (arm 339, girdle 1439, thorax 802 - no movement). Conclusion: the deltoid does
+  not take its weights from the segment radii at all. It takes them from the nearest skin vertex in its own
+  region (the v148 transfer), so the lever is the skin's binding in the deltoid band, and the region test that
+  labels those skin vertices torso is where the next attempt has to work.
+- models/v86/weights-v148.json is the shipped file, byte for byte: sha256 ee4aad6d... verified from inside the zip.
+
+## v160 (the bake generator, and the first shoulder attempt)
+
+- tools/bake-weights.mjs: the bake is reproducible from the repo alone. Self-contained (own static server and
+  headless Chrome over CDP), two passes - one reading the shipped bake, one blocking the fetch so the rig
+  computes its own weights - and it writes models/v86/weights-v148.json only when both agree within tolerance.
+  Verified: 62 meshes, worst difference 0.26 points on skin_1, everything else 0.00, gluteals/intercostals/chest
+  0.00 in both passes; two live runs produce byte-identical payloads (sha256 535a0907...).
+- First shoulder attempt: an arm_upper segment radius floor of 0.11 units. It changed the bake but did NOT move
+  the deltoid: deltoid_r 13.14 arm-dominant before and after, shoulder_muscles_r 1.30, rotator_cuff_r 16.10,
+  all identical. The floor is below the segment's median radius, so it is not a binding constraint on this rig.
+  The shipped weights are unchanged; the attempt is not in this build.
+
+## v159 (the camera fit, closed form)
+
+- fitPosed is closed form now: posed bounding box from the geometry after the pose, distance =
+  1.06 * max((h/2)/tan(fov/2), (w/2)/(tan(fov/2)*aspect)) * (canvasH/bandH), aim at the bbox centre, and the
+  band centred with camera.setViewOffset so the frustum moves and the camera does not. No ceiling, no
+  calibration nudges, and the projected-bbox instrument is no longer used to decide anything.
+- The band is measured from the chrome: top is the bottom of the status pill and the floating row, bottom is
+  the open sheet's top edge, or the dock's top edge less 48 px so the round sheet button and its shadow are
+  clear of the feet.
+- Measured from the rendered pixels at 390x844 dpr 2 (skin threshold r>95, r>b+22, g>b, g>55, r<245, bbox
+  divided by 2): sheet closed silhouette CSS y 104 to 632 (height 528) against a band of 92 to 640; sheet
+  open with Shoulder flexion at 90 degrees, CSS y 100.5 to 336 (height 235.5) against a band of 92 to 346.
+
+## v157 (the four panel defects, fixed against the live v156 build)
+
+- Selecting a joint that is still at zero applies a teaching angle - flexion 90, extension -30, abduction 45,
+  adduction 20, rotation 30, pronation -45, supination 45, deviation 15 - so a movement picked by name moves
+  the body and the slider shows the value. A joint that already has a value keeps it.
+- The angle slider is sticky at the bottom of the sheet and the adjusted-joint chip sits inside the same block,
+  so neither can be covered by the dock or the round sheet button. Joint list and chips carry 56 px right padding.
+- The camera refits on every pose change, slider drags included, into the band that is actually visible: below
+  the status pill and the secondary row, above the open sheet or the dock. The placement is calibrated by
+  measurement (draw, nudge the aim 0.05 world units, draw, take the gain and its sign) instead of assuming
+  pixels per world unit. Measured with the sheet open at 390x844: body top 90 / bottom 315 at 90 degrees and
+  top 96 / bottom 314 at 180 degrees, inside the band 92-346.
+- The camera aim is panY + framePanY; the previous build set both to the target, which doubled the offset and
+  is why the body sat off the plate. panY is now zeroed and framePanY carries the target.
+- The fit's distance ceiling is 30 instead of 12: fitting a body into the 254 px band above an open sheet
+  needs more than 12.
+
+## v156 (the Poses tab is a pose editor: presets first, one large joint slider)
+
+- The Poses tab opens on a grid of all 40 presets (2 columns, 42 CSS px tall each) instead of a strip of
+  chips above 104 sliders. The sliders still exist and still drive the pose; they are hidden, and the new
+  editor writes through them, so there is one code path.
+- The joint editor is one level in: pick a region (10), pick a joint, and one large slider (340 x 52 CSS px,
+  44 px thumb) drives it, with the joint's name in English and Arabic. Joints you have adjusted collect as
+  chips above the slider; each chip re-selects its joint and carries an x to remove it. Reset to anatomical
+  position is in both views.
+- The sheet scrolls (348 CSS px visible, 1071 CSS px of content) so all 40 presets are reachable.
+- The status line is one compact pill at the top left (188 CSS px wide at 390) and no longer runs under the
+  floating secondary row.
+- The camera fit now recomputes every mesh's bounding box before framing and returns true (it returned false
+  in the previous build). It also pans the body into the part of the plate the open sheet leaves visible
+  instead of moving the camera.
+- Known, not fixed: colour-only selection of the selected joint. The body skin is a single mesh bound to
+  every region, so the material tint hit all 62 matched meshes and turned the whole body teal. The call is
+  disabled until it is done per vertex.
+
 # RadiEye Changelog
+
+## v154 (a pose pressed while the rig is building now lands, and is painted)
+
+Base: v153.
+
+- **The pose is queued, not dropped.** Pressing a preset or moving a slider while the pose rig is still being
+  built stores the pose, says "Preparing the pose tools… your pose will apply when they are ready" in the
+  status line, and applies it when the rig lands.
+- **And it is painted.** The pose was written into the geometry but the canvas is only redrawn when the loop
+  is told it is dirty. With the baked weights the build finishes while the loop is idle, so a pose queued
+  during the build was applied to the mesh and never drawn: the model looked unposed while the bounding
+  boxes said otherwise. `markDirty()` now runs once the rig is ready.
+- Measured at 390x844: press "Arms up" at 200 ms with no rig (status reads "Preparing the pose tools… 15
+  percent"), settle, and the frame shows both arms raised with the muscle meshes following: skin_1 y extent
+  1.6 to 2.34, upper_arm_muscles_r 0.33-1.04 to 0.94-1.72. Rig build 1,486 ms.
+- Nothing else changed from v153.
+
+## v153 (the first pose loads its weights instead of computing them)
+
+Base: v152.
+
+- **The pose rig no longer computes skin weights on the phone.** Every vertex's four bone influences were
+  recomputed at runtime: a distance to all 18 bone segments, a sort, and a skin transfer, for the skin, 41
+  muscle meshes, 22 vessels, 2 nerves and the organs. They are now baked at build time into
+  `models/v86/weights-v148.json` (62 meshes, joint indices and quantised weights) and read instead.
+- **Measured on the same harness, same page, one variable: the rig build went from 9,326 ms to 1,622 ms**
+  (1,408 ms on a second run). The remaining cost is the rest-space position and normal transform per vertex,
+  which still has to run because the rig needs those to deform anything.
+- **Fallback kept**: if the file is missing or fails to load, the old computation runs unchanged, which is
+  why the 9,326 ms control still exists in the same build.
+- The debug-only arm-influence pass that walked every vertex of every skinned mesh has been removed; it
+  existed to answer the gluteal question, which v149 answered.
+- Geometry unchanged: the 90-degree right arm, skin off, flank band 616 red pixels against v149's 658, and
+  the shoulder band with skin on 0 against 0.
+- Known limitation carried forward: the deltoid follows the arm at 11.9 percent, and the first pose still
+  costs about 1.6 seconds rather than nothing.
+
+## v152 (Two labels that read as the same thing)
+
+Base: v151.
+
+- **"Quick review (10 Qs)" is now "10-question quiz"**, and the Arabic with it. It sat next to
+  "Review due" in the same menu and the two read as the same feature: one is spaced repetition, the
+  other is a random ten questions from the bank. The name now says which.
+- **"Guess the diagnosis" says "Needs a connection for new pictures"** instead of "for pictures".
+  Pictures already opened are cached and work offline, so the old line was wrong about the cases the
+  reader is most likely to have seen.
+- No other change.
+
+## v151 (Channel items link only, and the feed jobs go manual)
+
+Base: v150.
+
+- **The 32 Telegram items carry no reproduced text.** Each keeps its own title, a neutral summary,
+  and the owner's post by embed and link, with the author and the link under the title. Their
+  permission state is clean and `author permission` is now allowed as a licence **when the author is
+  named and the grant is recorded**, which it is for all 51 channel items. Restoring the excerpts
+  stays possible if the owner confirms in writing.
+- **The three publishing workflows are off their schedules.** `channels-sync`, `update_feed` and
+  `weekly-feed` all commit straight to `main` and publish, so a scheduled run could put content live
+  ahead of the source gate. All three keep `workflow_dispatch`. `validate-feed.yml` still runs on
+  pull requests and pushes.
+- **`back_muscles` stays without its MRI** and the card carries an intentional note instead of a
+  broken frame. The organ keeps its CT picture. The gap is listed in `content/IMAGE-INVENTORY.md`,
+  which `tools/image_inventory.py` writes.
+- **The gate is now 213 clean and 2 in the baseline.** The two remaining are the Practical Anatomy
+  PDF and the case file. The case file needs a specialist review, page by page, before publication.
+- **Still open:** the shoulder wing (week 3), the knee saturation (a lighting day), the first-pose
+  cost (bake or GPU skinning), and the visual harness baseline. None of them are in this build.
+- **Known, not changed:** `scripts/validate-feed.mjs` rejects items licensed `author permission`, 55
+  in total, and did so before these changes. The policy above is the decision; the validator has not
+  been taught it yet.
+
+## v149 decisions (test copy 4, not deployed)
+
+Version stays v149; `index.html` changed only by the empty-state note, so the service worker cache name is unchanged.
+
+- **Channel items now link only.** The 32 Telegram items no longer carry the reproduced Arabic excerpt. Their summary is a neutral line, and the site shows the owner's own post by embed and link, with author and link under the title. Their status is clean. Restoring the excerpts is possible if the owner's written confirmation arrives.
+- **back_muscles MRI.** The wrong MRI picture stays removed. The organ card shows an intentional note, and the gap is listed in `content/IMAGE-INVENTORY.md`. The organ still has one CT picture (axial abdomen, CC0, Mikael Häggström) that shows the paraspinal muscles in context; it was not touched. Say if you want that one removed too.
+- **Feed jobs are manual.** The schedules on `channels-sync.yml`, `update_feed.yml` and `weekly-feed.yml` are removed; `workflow_dispatch` stays. `validate-feed.yml` still runs on pull requests and pushes.
+- **Still blocked.** The two documents: the Practical Anatomy PDF (linked, not hosted) and the case file. The case file needs a specialist review, page by page, before any publication.
+- **Known, not changed.** `scripts/validate-feed.mjs` rejects every item whose licence reads "author permission", 55 in total, and it already did so before these changes. Allowing the owner's written licence needs a policy decision.
+- **Shoulder wing** is the week 3 rig task. The knee saturation is a lighting task on its own day.
+- **Image inventory:** `tools/image_inventory.py` writes `content/IMAGE-INVENTORY.md`.
+
+## v149 + source gate (test copy, not deployed)
+
+No change to the app: index.html, the service worker cache name and the models are unchanged.
+
+- **Source gate.** `tools/check_sources.py` reads `content/permissions.json` and fails CI on any entry whose status is `permission unverified`, `attribution missing` or `must come out`. The 43 entries already blocking when the gate was added are listed in `content/permissions-baseline.json`, so only new ones fail. Clearing an entry means removing its id from the baseline; the gate names ids that are now clean.
+- **CI.** New step after `audit_app.py`: `python3 tools/check_sources.py . --strict --baseline content/permissions-baseline.json`.
+- **Tested here.** Report mode, strict with baseline (pass), strict without baseline (fail, 43), a new blocking entry in a copy (fail), a cleared entry (pass with the cleanup note), and `tools/audit_app.py` (exit 0).
+- **Not tested here.** The browser suites (`e2e_smoke`, `e2e_transitions`) and the GLB check need Chromium and the network, neither of which was available when this copy was made.
+- **Image credits checked against the code.** The credit line for each image is rendered from `data.json` (author, licence name and deed link), so six of the nine image entries are now clean: liver, kidneys, lumbar_spine, aorta, stomach and trapezius. The author names are the ones in `data.json` and were not re-checked on Commons.
+- **back_muscles image removed.** That record pointed at the lower trapezius MRI file, whose caption and title describe paraspinal and latissimus muscles. The record and its permission entry are gone, so the organ shows no picture until a correct one is chosen.
+- **Two items cleared earlier.** disc-case-2 and disc-case-4: the case panel renders the author, the article and a CC BY 4.0 link, so the old 'CC BY 3.0' note was stale.
+- **Service worker cache** left at `radieye-v149`. `tools/audit_app.py` requires the CACHE name to carry the same number as the title and README, so the cache name can only change together with a version bump, which is the maintainer's call. The worker's network-first handling of `index.html` means the new data is still fetched when online.
+- **Known tool risk.** `tools/make_attribution.py` overwrites ATTRIBUTION.md and drops the hand-written 3D model sections (BodyParts3D provenance, MakeHuman licence). Do not run it until it keeps those sections.
+- **Still open.** The 32 channel items and two documents, pending the owner's written confirmation. The gate is at 34 baseline ids.
+- **Open, not in this copy.** The shoulder wing rig, the pose speed (bake or GPU skinning), the visual harness baseline, and the case-file PDF review. All need a browser or a person.
+
+## v149 (skin weights: a vertex's region comes from where it is)
+
+Base: v147 code, version strings moved to v149.
+
+- **A hip vertex no longer follows the arm.** Muscles, vessels and nerves take their weights from the skin
+  over them, and the skin vertex they were allowed to copy was chosen by body region. That region came from
+  the vertex's nearest bone, and in anatomical position the hanging hand passes closer to a buttock than the
+  medial leg line does, so buttock vertices were labelled "arm" and then faithfully kept on the arm. When the
+  arm went up they stretched into a sheet down the flank.
+- **The region now comes from the joint centres**: head above the neck point, arm outside a lateral bound
+  above the hip line, leg below the hip line, torso the rest. Measured, arm-dominant vertices before and
+  after: gluteal_r 806 to 0, gluteal_l 791 to 0, intercostals_l 33,730 to 0, intercostals_r 33,175 to 0,
+  iliopsoas, diaphragm and the thoracic and abdominal vessels to 0.
+- **The arm meshes keep their weights**: forearm 100 percent arm-dominant, upper arm 83.4, arm arteries 95.2,
+  arm veins 89.8, deltoid 11.9. The deltoid under-following the arm is a known limitation of this build.
+- Same 90-degree pose, same camera, a band over the shoulder and armpit: 314 red pixels in v147, 0 in this
+  build with the skin on; 1,041 against 784 with the skin off; and 269 pixels of body present in v147 are
+  absent here, against 1 the other way.
+- Nothing else changed: same dock, same strips, same plate heights, same rig, and the first pose still costs
+  about nine seconds.
+
+## v147 (dock inside the plate, panels as strips)
+
+Base: v146.
+
+- **The dock is back inside the plate with four primary items**: Layers, Poses, Imaging, DICOM, at 80x61 px
+  with 22 px icons and 12.5 px labels (v146 had six items at 9.5 px). Views and X-Ray left the dock because
+  their handlers already exist elsewhere: view presets are the Front / Side / Back chips and Reset view in
+  the tool row, and X-Ray is the Imaging tab's own mode. Positions and Injury moved from the dock to the
+  secondary row, so both v146 tools are still one tap away.
+- **The remaining controls are a muted secondary row under the dock**, 36 px tall, chips at 11 px. Four loud
+  primary items and one quiet row, instead of eleven chips at the same weight.
+- **Panels are strips in the viewer's own flow, not sheets over the model.** A strip sits under the plate,
+  capped at 180 CSS px, with a 30 px "Controls" band and the sheet body as the only scroller. The 34 percent
+  plate floor and the sheet are retired: nothing covers the model any more, so the floor is not needed.
+  Measured at 380x844, device pixel ratio 2: plate 1138 device px (67.4 percent) with nothing open, and
+  778 device px (46.1 percent) with a strip open. The strip cap is 180 and not 200 because 200 leaves the
+  plate at 44.0 percent, under the 45 percent floor.
+- **Pose controls stay in the strip**: the region chips, the joint groups and the presets are v146's own
+  controls, unchanged. Opening a joint group does not move the plate: 778 device px before and after.
+- **The scan slider is a strip under the body diagram, not a panel over it.** The diagram ends at 498 CSS px
+  and the strip starts at 532, so nothing is covered while the slider is dragged. It was a floating panel
+  whose top edge sat at 479 against a stage running to 686.
+- **Two map-screen fixes after the first review.** The two map pills were stacked on the same point (both
+  measured at top 84, left 26, so "Each point opens one organ" was drawn over "Colour by system"); the tag
+  keeps the top-left corner and the hint now takes its own line at top 46, left 14. The scan strip's organ
+  list was sliced at the strip's bottom edge; the strip scrolls, the list is clamped to three lines with an
+  ellipsis and the bottom edge fades, so no glyph is half-drawn.
+- Not changed: the shell, the boot behaviour, the black-plate redraw fix, the update bar, the rig and the
+  skinning, the joint matrices, and the full slider range (no clamping).
+
+## v138 (Sheet header band)
+
+Base: v137.
+
+- **The sheet is a column: a fixed band, then a scroll body.** The band does not scroll, Close is
+  centred in it at the right, and everything else moved into `#sheet-body` below it, so nothing in
+  the scroll area can render over the Close pill or be half-cut beneath it.
+- Measured at 380x844 in device pixels: sheet top 884, band bottom 975, Close pill 919 to 973 (inside
+  the band), scroll body starts at 975, tab bar top 1564, plate 573 (34% of 1688) — unchanged when the
+  sheet is scrolled to its end or the structures list is expanded.
+
+## v137 (Plate floor under the Layers sheet)
+
+Base: v136.
+
+- **The sheet has a cap and the plate has a floor.** The sheet's top edge stops at least 34% of the
+  viewport below the plate's top edge, and the sheet never exceeds 60% of the viewport. `--plate-top`
+  is written by `resize()` from the plate's own rect, so the cap is measured, not guessed.
+- Measured at 380x844: plate visible 287 CSS px (573 device px, 34.0%), sheet 332 CSS px (39.3%),
+  sheet bottom 774 px against a tab bar top of 782 px. Identical after scrolling the sheet to its end
+  and after expanding the structures list.
+- 60% and 34% cannot both hold on an 844 px viewport once the 155 px above the plate and the 62 px tab
+  bar are counted, so the plate floor wins, which is the order the review asked for.
+
+## v136 (Status strip, dock readiness, menu duplication, update bar)
+
+Base: v135 (live).
+
+- **The status line has its own strip.** It was a floating pill across the model. It is now a bar at
+  the foot of the plate, and `resize()` sizes the canvas to end above it, so nothing is drawn behind
+  it. Measured: canvas height = plate height minus the strip.
+- **Layers and Poses are disabled until the model is ready** (`#vdock[data-ready="false"]` at 38%
+  opacity, real `disabled` and `aria-disabled`), and the pose path no longer writes "Pose tools are
+  not available for this model" before the model is up; it says "Preparing the model…" instead.
+- **The sections menu no longer repeats the bottom bar.** Cases, My progress and 3D anatomy were in
+  both; they are gone from the menu, which now holds tools only.
+- **An in-app update bar.** When the service worker has a new version waiting, a bar above the tab
+  bar says so and reloads into it. `sw.js` gained a SKIP_WAITING message handler. The cache strategy
+  is unchanged, so offline behaviour is unaffected.
+
+## v134 (Black plate after the Layers sheet, blank first paint)
+
+Base: v133.
+
+- **The plate no longer goes black after the Layers sheet.** `resize()` called `renderer.setSize()`,
+  which clears the drawing buffer, and nothing marked the frame dirty, so the on-demand loop never
+  redrew. Measured on the plate's own pixels: 0.2716 non-dark before the sheet, 0.0103 after it,
+  and it stayed black. With `markDirty()` in the resize path it is 0.2716 before and after. The
+  canvas was never context-lost, never zero-sized and never detached, which is why nothing reported
+  an error.
+- **A boot shell paints while the document arrives.** The document is 735 KB; on Fast 3G with 4x CPU
+  throttling the response finished at 4022 ms and first contentful paint was 4836 ms, so the screen
+  was blank for about four seconds. The shell is the first element in the document, carries the app
+  name and a progress line in inline CSS, and removes itself once the document has parsed.
+
+## v133 (Legend row out of the tab order)
+
+Base: v132.
+
+- **#sys-legend is out of the sequential tab order** (`tabindex="-1"`). It is `aria-hidden="true"` and
+  scrolls horizontally, so Chrome made it a Tab stop that announced nothing. It stays scrollable by
+  pointer and by script. The map screen is now 5 Tab stops to the dock including the skip link.
+
+## v132 (Roving tabindex on the organ group, failure status line)
+
+Base: v131.
+
+- **The 53 organ points are one tab stop.** Tab enters the group on the first organ, arrow keys move
+  between organs, Home and End go to the first and last, and the tabindex moves with the focus so Tab
+  leaves the group from wherever the reader is. Enter and Space are unchanged. Measured on the map
+  screen: 5 tab stops to the dock (menu, credits, legend, organ group, dock) against 57 before.
+- **The failure panel clears the status line.** It used to keep showing "Loading skin · 29% · 2 layer
+  failed" behind the panel after the load had stopped. It now carries the failure message instead.
+
+## v131 (Accessibility: skip link, main landmark, described canvas, live reduced motion)
+
+Base: v130. **Preview, not for live.**
+
+- **Skip link and a real main landmark.** The first focusable element is "Skip to main content"; it
+  jumps to `#stage`, which now carries `role="main"` and `tabindex="-1"` so focus actually lands
+  there. Styled from the app's own tokens (`--bg2`, `--txt`, `--acc`), shown only while focused.
+- **An sr-only utility class** (`.sr-only`), used by the new live region.
+- **The 3D canvas is described.** three.js creates the canvas inside `#viewer`, so `role="img"` and an
+  `aria-label` are set where it is created, and a `#scene-live` `aria-live="polite"` element carries
+  the same sentence. It updates on four meaningful changes only - organ picked or cleared, view
+  changed, pose applied, layer toggled - and never on rotate, pan or zoom.
+- **The 53 map organ points are a labelled group.** `#organs` is `role="group"` with an aria-label.
+  `#body` changed from `role="img"` to `role="group"` because `role="img"` prunes its children from
+  the accessibility tree, which would have hidden both the group and the 53 buttons inside it.
+- **Reduced motion is live.** The media query was read once at module init, so changing the OS setting
+  while the page was open did nothing until a reload. A `change` listener now updates the flag the
+  auto-rotate check reads. The render loop is untouched, and there is no static-frame path.
+- **A total model failure says so instead of leaving an empty plate.** When nothing at all was drawn
+  (or the load threw), the plate is replaced by a panel with the still `screenshots/full-body-with-thyroid.png`,
+  the failure message and a Try again button that re-runs the existing load path. The partial-failure
+  path in `finishModelStatus` is untouched, the percentage is untouched, and no spinner was added.
+- **One JSON-LD block in the head.** `@type` is `WebApplication`, not `EducationalApplication`: that
+  name is a supported `applicationCategory` value, not a schema.org type, and `MedicalApplication` is
+  not a supported value at all (Google's list has `HealthApplication`). `inLanguage` is `["en"]`
+  because the Arabic interface is switched off in this build. `isAccessibleForFree` is true and the
+  description says "for teaching and not for diagnosis", matching the rest of the app.
+- **axe-core, wcag2a + wcag2aa, three screens.** The live v127 build reports 2 rules: `label` (critical,
+  `#scan-r` had no label) and `nested-interactive` (serious, `#body` was `role="img"` with 53 focusable
+  children). This build reports 0 on the intro, map and 3D screens. Two real findings were fixed here:
+  the scan slider got an aria-label, and the inactive tab-bar labels went from #5f7681 (3.95:1) to
+  #6b8492 (4.8:1) on #0a1217. The `nested-interactive` finding is what the `#body` role change fixes.
+- **Keyboard measurement.** On the map screen it takes 57 Tab presses to reach the dock, 53 of them
+  the organ points. Not changed in this build: a roving tabindex is the fix and it is proposed, not
+  implemented.
+- **Strings follow the language toggle.** They live in one `RADIEYE_A11Y` table with an `en` side and
+  an `ar` side; `arabicUI` is off in this build, so the English side is what is spoken, and the `ar`
+  keys are where the Arabic layer fills in. No second i18n mechanism was added.
+
+## v130 (Isolation fit from a target, opaque organ bar)
+
+Base: v129. **Preview, not for live.**
+
+- **The isolated structure is sized from the target, not a constant.** The old fit multiplied a fixed
+  pad (1.35) by the structure's projected span, which left the heart at 199 px in a 354 px-wide plate.
+  The distance is now solved directly: `d = largestScreenSpan * plateHeight / (2 * tan(fov/2) * target)`,
+  with the target at 65% of the plate's shorter side, then measured and corrected once if the
+  projection disagrees by more than 3%. A hard minimum of half the box's depth plus three near planes
+  keeps the camera out of the structure and no corner behind the near plane.
+  Measured on a 380 x 844 phone, plate 354 x 599 px: projected bounding box **234 px** against a
+  **230 px** target (65% of 354), distance 1.219, minimum 0.530, centre offset 0.000 / 0.000.
+- **The organ action bar is opaque.** `#sel-bar` is `#0b1519` at z-index 9, so the dock's buttons no
+  longer show through the bar that names the picked structure.
+- **A resize re-fits and re-centres an isolated set.** The fit runs from `refitCurrent()`, so closing
+  the sheet (plate 354 x 302 during the sheet, 354 x 599 after it) re-solves the distance instead of
+  keeping the number the small plate produced.
+- **The whole body keeps a wider default frame** (`padFactor` 1.85), so the dock strip covers the
+  feet rather than the body filling the plate edge to edge.
+
+## v129 (Redesign preview: organ bar, map fade, 71% sheet, tablet panel)
+
+Base: v128. **Preview, not for live.** Steps 1, 2, 3, 5 and 6 built; step 4 partly built.
+
+- **The plate is clean.** The credit line and the "3D model · not an image" badge moved into the Layers
+  sheet as a credit row at the bottom. The badge wording follows the modality (X-ray, CT, MRI,
+  ultrasound), so hiding it from the plate loses no disclaimer.
+- **The old mode row is hidden on a phone** (`#viewer.active .chips .vmode`), so it cannot appear at the
+  same time as the new navigation. Every control it held is reachable from the dock tabs, the sections
+  menu, Cases or Progress.
+- **One-row organ bar.** Picking a structure from the Layers list now shows the name, its layer, and
+  Open sheet, in one row above the dock; before, the structure was isolated with nothing naming it.
+- **Map fade instead of a hide.** With a system filter on, the other systems stay on the map at 15%
+  opacity, and their labels at 15% too. Measured: 53 organ points, 47 at 0.15 with Cardiovascular on.
+- **Sheet at 71%** of a phone screen with a grab handle, and the joint controls laid out as cells, two
+  to a row, each with its own value and its slider. The slider range is unchanged at -180..180.
+- **Done** closes the sheet by pressing the open dock tab. **Reset pose** is relabelled **Reset to
+  standing**; the behaviour is unchanged.
+- **Tablet:** above 900 px the sheet becomes a permanent right-hand panel, measured 330 px wide.
+- **Review pass on the five defects.** The map labels are a policy now, not an opacity: with a
+  filter on only the selected system's labels draw (5 of 50 on Cardiovascular), and any label that
+  would overlap one already placed is dropped (23 of 50 draw with no filter). The legend is one row
+  above the dock instead of two rows under it. The screen that is not showing no longer keeps its
+  layout, so the map's chips stop peeking out under the dock on the 3D screen. The organ bar's own
+  controls are drawn in full-contrast text over their own background instead of the muted grey. The
+  renderer was sized once before the plate had its final height (354x302 for a 354x679 plate); it now
+  follows the plate with a ResizeObserver and reframes when the aspect changes, and an isolated
+  structure is framed at 2.6x rather than 1.3x, which is why the heart reads as a heart from outside
+  instead of filling the plate with its inner surface. On a tablet the dock and the Map/3D switch were
+  styled only inside the phone media query and rendered as bare browser buttons in the plate's
+  top-left corner; both are styled at every width now, the plate stays clean of the credit and the
+  modality badge at every width, and the old tab row keeps only the language toggle.
+- **Last defect pass.** The band of clipped rounded shapes above the section bar was the plate and the
+  map's own dock running underneath it: both now end above the bar, so nothing is cut. The organ bar is
+  shown only while a structure is selected, which is why an untouched 3D screen has no bar. An isolated
+  structure is centred by projecting its box into screen space and moving the aim by the difference,
+  repeated until it is within 4% of the plate centre, rather than by guessing at a bias. The tablet's
+  right panel scrolls to the end of its last block (scrollHeight 690 against 605, and the credit's last
+  line fully inside the panel once scrolled), and the whole body is framed with the dock's strip as
+  margin so the feet are not hidden behind it.
+- Cache name is `radieye-v129`.
+
+## v128 (Redesign preview: the four destinations and the 3D dock)
+
+Base: v127. **Preview, not for live.** Steps 1 and 2 of the approved redesign only.
+
+- **Four destinations instead of screen modes.** A 62 px bar at the bottom: Body, Cases, Learn, Progress.
+  Body is the 3D screen, Cases is the existing cases section, Learn opens the sections menu, Progress is
+  the progress section. Explore, Imaging and Practice are no longer screen modes; the mode row is still
+  in the tree for the moment because the sheet that replaces it (step 4) is not built yet.
+- **The 3D screen: Map/3D switch and one floating dock.** A segmented Map/3D control under the top bar,
+  and a dock at the bottom of the plate with Layers, Poses, Views and X-Ray. The dock opens the same
+  panel tabs that the old rows did, and the rows it replaces are hidden on a phone rather than removed,
+  so no control has been dropped. X-Ray sets the imaging mode and opens the imaging tab.
+- **The plate grew to 644 px** of the 844 px viewport (from 509) because the two control rows are gone.
+  The hint line and the model credit sit above the dock.
+- Every dock and switch action calls the viewer's markDirty, so the on-demand loop from v125 still
+  draws: verified by opening Poses from the dock and watching the rig build and the plate update.
+- **Not built yet, and the reason this is a preview:** the 46 px top bar with "Body" and "Male · 50 organs"
+  (step 2's bar), the organ-selected row (step 3), the 71% sheet with the ten joint cells (step 4), the
+  map's three filter chips and 0.15 fade (step 5), and the tablet panel (step 6). The old mode row and
+  the old top bar are still on screen until those land.
+- Cache name is `radieye-v128`.
+
+## v127 (The lumbar spine stops showing through the back)
+
+Base: v126. No new features.
+
+- **The white blob on the back in Prone is gone.** A raycast at the blob showed L1, L2 and the L1-L2 disc
+  as the first hit at 5.7897 against the skin at 5.7955: the fitted spine sat about six thousandths of a
+  body unit proud of the skin surface at the lumbar midline. The direction and the distance were measured
+  with the 4,800-ray harness rather than guessed: moving the vertebra and disc meshes +0.02 along z took
+  the Prone bone-first rays from 8 to 0 (skin-first rays 766 -> 774), while -0.02 took them to 23.
+- The seat runs when the spine's layer chunk arrives, not when the model record is created: the first
+  two attempts applied it before the spine had streamed in and changed nothing, which the harness caught
+  (8 rays before and after, twice).
+- The level highlight keeps the front view. A lateral view reads better for a disc, but it is not stable
+  yet: the highlight's isolation and its status line are written before the turn lands, and the reader is
+  left looking at the ready hint instead of the level. Recorded here rather than shipped.
+- Cache name is `radieye-v127`.
+
+## v126 (A highlighted level fills the plate)
+
+Base: v125. No new features.
+
+- **The isolation frame no longer floors the camera at 0.8 body units.** That floor is right for a whole
+  body and wrong for an isolated vertebra: a lumbar level is about 0.03 units tall, so the fit asked for
+  a much nearer camera than the floor allowed and the level rendered as a small lump in an empty frame.
+  An isolated set may now come as close as 0.12, and its frame uses a tighter pad (1.1 rather than 1.35).
+  Measured on the L4-L5 case highlight at 380x844: the two vertebrae and the disc went from about a third
+  of the plate width to 600 of 667 px wide and 470 of 566 px tall, centred.
+- **A view turn reframes an isolated set once it lands.** A view change rotates the model, so a frame
+  measured before the turn points at where the structure used to be; the case highlight showed the level
+  sliding to the edge of the plate. The loop now measures again when the turn settles.
+- The level highlight sets a standing front view rather than inheriting whatever view the reader left.
+  A lateral view reads better anatomically but is not honest yet: the frame is measured before the turn
+  lands, and until that is solved the front view is what actually fills the plate.
+- Cache name is `radieye-v126`.
+
+## v125 (The loop draws only when something changed)
+
+Base: v124. No new features.
+
+- **The render loop is on demand.** It redrew the whole scene every frame whether or not anything had
+  changed. It now draws only when something moved (rotation, easing, zoom, pan, blend, a pending frame)
+  or when a mutator asked for a frame. Measured with the draw counter: 0 draws in 2.5 s while idle, 2
+  during 1.2 s of rotation, 3 on a layer toggle, 0 while the organ sheet is open over the model. Frames
+  still update: the same screenshots differ by 1,673 pixels after a rotation and 11,326 after a layer
+  toggle, so nothing is left stale.
+- **No backdrop blur on a phone.** Six places used it, all of them over or near the WebGL canvas. Below
+  768 px the blur is off and each surface has a solid background instead.
+- **Sliders and scrollbars on one colour** (#2dd4bf). The chip rows keep their hidden scrollbars.
+- **The header badges wrap and long titles ellipsise** above 480 px.
+- The user's package named five selectors that do not exist in this tree (.glass, .sheet,
+  .organ-sheet, .bottom-sheet, .anatomy-top-badges); those rules were dropped rather than pasted dead.
+- Cache name is `radieye-v125`.
+
+## v124 (Eleven region-level studies, and two empty cards that teach)
+
+Base: v123. No new features.
+
+- **Eleven region-level image entries added**, merged onto the live 64 rather than replacing it: 75 entries,
+  11 added, 0 removed, every other top-level key byte-identical. Lungs, lumbar spine, pelvis, diaphragm,
+  gluteal muscles, back muscles, pulmonary vessels, lumbar spine MRI, pelvis MRI, femur MRI and knee MRI.
+  `tools/build.py` ran afterwards, so `[OK] index.html inline DATA matches data.json` still passes.
+- **Three captions end with why the study was taken**, because those three show disease rather than normal
+  anatomy: pulmonary_vessels/CT (a CTPA taken for a suspected clot that found a saddle embolus),
+  pelvis/MRI (taken for pyomyositis, the bright collection in the left gluteus), femur/MRI (taken for
+  diabetic muscle infarction, the femoral shaft normal and incidental). The other eight captions are
+  unchanged.
+- **Two empty cards now name the examination that does show the organ.** knee_leg/CT and esophagus/CT
+  were empty for an anatomy reason, not a sourcing one, and read like missing files. They now say the
+  knee is examined by X-ray and MRI and the oesophagus by barium swallow, both of which the app has.
+  Verified in a browser: both cards show the new text and zero figures, and pulmonary_vessels/CT shows
+  its figure.
+- Cache name is `radieye-v124`.
+
+## v123 (The finger chips are reachable, and the model provenance is settled)
+
+Base: v122. No new features.
+
+- **The ten pose group chips wrap instead of scrolling invisibly.** #pose-tabs was flex-wrap: nowrap with
+  overflow-x: auto and no scrollbar, fade or arrow, so at 380x844 only 2 of the 10 chips were fully
+  visible and "Right fingers" - the finger controls the owner went looking for - sat off screen. The row
+  now wraps. Measured at 380x844: 2 of 10 chips fully visible before, 10 of 10 after, row height 42 ->
+  169 px, scrollWidth 993 -> 356 (no horizontal scroll left). #presets was checked too: all 46 chips are
+  already visible and it wraps, so it was left alone.
+- **BodyParts3D provenance settled in ATTRIBUTION.md**, from the content agent's comparison against
+  partof_BP3D_4.0_obj_99.zip: six vertebrae match the manifest's triangle and vertex counts exactly, and
+  FJ3176.obj as distributed today carries "Compatibility version : 4.0" with no CC BY-SA 2.1 Japan
+  string. The model is CC BY 4.0 with the LSDB attribution string, and the standing fix is recorded for
+  the next GLB build: write the attribution into asset.copyright and the archive name and date into
+  asset.extras. The geometry is not rebuilt.
+- Cache name is `radieye-v123`.
+
+## v122 (Two ultrasound entries, image list at 64)
+
+Base: v121. No new features.
+
+- **The two new ultrasound studies are in.** The content agent's data.json (64 entries) was merged onto the
+  live one (62) rather than replacing it, after checking it was a strict superset: 2 entries added, 0
+  removed, 0 reworded, and every other top-level key (ORGANS, CASES, EX, REVIEW, REGIONS, ...) byte-identical.
+  The two added entries are `aorta / US` ("Abdominal aorta in long axis on ultrasound", Wikimedia Commons,
+  CC BY-SA 4.0) and `kidneys / US` ("Kidney in long axis on ultrasound", Nevit Dilmen, CC BY-SA 3.0).
+- `tools/build.py` regenerated the inline DATA from data.json, so `[OK] index.html inline DATA matches
+  data.json` still passes and the audit stays clean.
+- Verified in the browser: the Kidney sheet now renders the Ultrasound figure with its source and licence
+  links (Nevit Dilmen · Wikimedia Commons (CC BY-SA 3.0), deed at
+  https://creativecommons.org/licenses/by-sa/3.0/), and the Aorta sheet carries its MRI, CT and US figures.
+- Cache name is `radieye-v122`.
+
+## v121 (Inline data rebuilt from data.json, two article paragraphs, provenance checked)
+
+Base: v120. No new features.
+
+- **The inline copy of the data is regenerated from data.json** with `tools/build.py`, the tool that
+  exists for exactly this and had not been run. `[OK] index.html inline DATA matches data.json` now
+  passes in `tools/audit_app.py` for the first time since v108; the FAIL line is gone. Every list the
+  app reads (ORGANS 50, CASES 16, IMAGES 62, EX 15) is now the one in data.json.
+- **Two article paragraphs reworded**, verbatim from the owner: eq-mammography's opening sentence and
+  eq-fluoroscopy's opening paragraph. Reference lists untouched. Verified by fetching content/feed.json
+  in the browser: 80 articles, both new sentences present.
+- **BodyParts3D provenance: checked, unresolved, credit left conservative.** No BodyParts3D OBJ files and
+  no download bundle are in the tree, and there is no git history to read, so the OBJ headers that would
+  settle the release are not available. The GLBs carry no licence record of their own: `asset` holds only
+  `generator: glTF-Transform v4.5.1`, with no `copyright` and no `extras`.
+  `models/v86/spine_manifest.json` lists each vertebra's source as a BodyParts3D part ID (C1 FJ3176,
+  C2 FJ3177, C3 FJ3161, ...) with its FMA ID, which proves the parts came from BodyParts3D OBJ files and
+  not an Anatomography export, but a part ID is stable across releases and does not date one.
+  ATTRIBUTION.md records this. Nothing rebuilt.
+- Cache name is `radieye-v121`.
+
+## v120 (Every image shows the licence it is used under)
+
+Base: v119. No new features.
+
+- **The licence link.** Each image caption showed the source and its page link but not the licence the
+  file is used under. The caption now ends with the licence name linked to its deed, in the same style
+  as the source link, and the link is left out when an entry has no deed to point at (three entries).
+  Verified on the Heart sheet: X-ray caption now reads "X-ray · Normal PA Chest Radiograph ... · Mikael
+  Häggström · Wikimedia Commons (CC0) · CC0", the last CC0 linking to
+  http://creativecommons.org/publicdomain/zero/1.0/deed.en; the CT caption links "CC0 1.0" to
+  https://creativecommons.org/publicdomain/zero/1.0/.
+- **The image list in the build is the live one.** The build's inline IMAGES list had 51 entries and no
+  licence fields; the live data.json has 62 with licence and licence_url (59 with a deed). Both the
+  inline list and data.json in this tree now carry the live 62, so the 11 new organ images are in and
+  every one of them renders its licence.
+- Still open from before: the inline DATA and data.json still disagree on CASES, which is the audit's
+  FAIL line, and that is the separate single-source item.
+- Cache name is `radieye-v120`.
+
+## v119 (The panel sits beside the plate on a wide screen)
+
+Base: v118. No new features.
+
+- **Desktop layout.** At 1280x800 the plate was a 1256x299 band with a 256 px panel under it, and the
+  model rendered 96 CSS px wide in a plate 1256 px wide: the width was there and unused. Above 900 px
+  the viewer is a two-column grid, top bar across the top, plate in the left column with the control
+  rows under it, tool panel in a 380 px right column. Measured at 1280x800: plate 876x531 (66.4% of the
+  viewport height, was 299 px and 37.4%), panel 678 px tall beside it, model 173x444 CSS px (was
+  96x249), 84% of the plate height and wholly inside it. Row boxes: top bar 0-72, plate 72-603, view
+  controls 611-695, mode row 701-745, all inside the 800 px viewport.
+- The phone layout is untouched: below 900 px the grid does not apply and the panel still starts
+  collapsed behind "Show tools".
+- Cache name is `radieye-v119`.
+
+## v118 (The plate owns the phone screen)
+
+Base: v117. No new features.
+
+- **The tool panel starts collapsed on a small screen.** At 380x844 the plate had 304 px of an 844 px
+  viewport (36.0%) while the panel under it took 205 px (24.3%) and the rest went to the top bar and the
+  control rows. Below 560 px the panel now starts collapsed behind the existing "Show tools" chip, one
+  tap away, and every control is still reachable in one tap. Measured: plate 304 -> 509 px, 36.0% ->
+  60.3% of the viewport; tapping "Show tools" restores the panel exactly as before (205 px, plate 304).
+- **The whole body is framed to the plate instead of a fixed camera distance.** The default frame was
+  targetDist = 6.2 regardless of the plate's shape, so a tall phone plate got the same distance as a
+  wide desktop one and the model sat small in the middle. The default and "Show all" frames now use the
+  same fit-to-plate-aspect measurement the isolation frame uses, with a little more air (factor 1.6).
+  Measured at 380x844: the model goes from 196x506 px to 332x852 px, 84% of the plate height, wholly
+  inside it.
+- Cache name is `radieye-v118`.
+
+## v117 (Leaving 3D stops opening a quiz, and Show all ends the isolation)
+
+Base: v116. No new features.
+
+- **Entering Practice no longer opens a random organ and presses Test yourself.** `v107-modes.js` clicked
+  `#sr-review` ("Review due") whenever the Practice mode was selected with a hidden panel, and that
+  handler opens a random organ and clicks "Test yourself" 180 ms later. Leaving the 3D screen therefore
+  landed the reader on an organ sheet they never asked for, with the question already expanded.
+  Reproduced on v116: tap Practice, press back, and the app lands on the organ layer with "Pancreas"
+  open. After the fix the same steps land on the map with no sheet.
+- **"Show all" ends an isolation and says so.** The control turned the layers back on under an
+  isolation that was still in force, which put the skin back over the muscle the reader had isolated,
+  left the status line reading "Isolated: Hamstrings (left)" under a whole body, and left the camera
+  where it was: the body came back cut off at the head. It now clears the isolation, restores the hint
+  line, resets the isolate button to "Isolate" and refits the camera. Measured on the plate (667x566
+  device px): before, the body filled 78.4% of the height with 8 px of gap at the top and 114 px at the
+  bottom, i.e. cut off; after, 89.0% with 60 px at the top and 2 px at the bottom, the whole body.
+- **An organ sheet opens at the top.** The sheet is one element, so opening another organ kept the
+  previous scroll position and the name and description stayed off screen.
+- Cache name is `radieye-v117`.
 
 ## v116 (The camera refits when the body turns)
 

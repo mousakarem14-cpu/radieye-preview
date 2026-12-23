@@ -3,8 +3,7 @@ name: Channels sync
 # v101: pull new items from the two public channels into content/feed.json.
 # Nothing secret: both sources are public pages.
 on:
-  schedule:
-    - cron: "0 6 * * *"      # daily, 06:00 UTC
+  # Scheduled runs removed 2026-12-23: feed jobs are manual until the source gate is clean.
   workflow_dispatch:          # and by hand, from the Actions tab
 
 permissions:

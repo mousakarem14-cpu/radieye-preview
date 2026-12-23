@@ -1,6 +1,150 @@
-# RadiEye v116: Anatomy & Medical Imaging
+# RadiEye v186: Anatomy & Medical Imaging
 
 Educational anatomy and radiology website. Not for diagnosis.
+
+## What changed in v154
+
+A pose pressed while the pose rig is still building is now queued and applied when the rig lands, and the
+canvas is marked dirty afterwards so the posed model is actually drawn. Before this, a press inside that
+window could leave the model looking unposed. Details in `CHANGELOG.md`.
+
+
+Educational anatomy and radiology website. Not for diagnosis.
+
+## What changed in v153
+
+The first pose used to compute every vertex's skin weights on the device. Those weights are now baked at
+build time and loaded, which took the rig build from 9,326 ms to 1,622 ms on the test harness. If the baked
+file is missing the old path still runs. Details in `CHANGELOG.md`.
+
+
+Educational anatomy and radiology website. Not for diagnosis.
+
+## What changed in v152
+
+**v152 renames one menu item and corrects one line of copy.** No functional change.
+
+
+**v151 is content and CI.** The channel items link to the owner's posts instead of reproducing them,
+the publishing workflows are manual, and the source gate is at 213 clean and 2 open. No rig, layout
+or performance change.
+
+
+Skin weights now take a vertex's body region from the joint centres instead of from its nearest bone, so a
+buttock vertex no longer follows the raised arm: 806 and 791 arm-dominant gluteal vertices became 0, and the
+same correction removed 33,730 and 33,175 from the two ribcage meshes. The arm meshes keep their weights.
+Known limitation: the deltoid follows the arm at 11.9 percent. Details in `CHANGELOG.md`.
+
+
+Educational anatomy and radiology website. Not for diagnosis.
+
+## What changed in v147
+
+The four primary controls (Layers, Poses, Imaging, DICOM) are back inside the 3D plate, the remaining
+controls are a muted row under it, and every panel opens as a strip below the plate instead of a sheet over
+the model. The plate measures 1138 device px at rest and 778 device px with a strip open at 380x844. The
+scan slider moved from a floating panel to a strip under the body diagram. Details in `CHANGELOG.md`.
+
+
+Educational anatomy and radiology website. Not for diagnosis.
+
+## What changed in v146
+
+Sourced from the build's own code comments; this entry records what shipped, not a claim that each item was independently measured.
+
+- The closed sheet now stays closed: the v138 flex rule outranked `.vpanel.collapsed`, so a collapsed tool panel could still display. Fixed for widths under 900px.
+- The map dock clears the fixed tab bar at every width, not only where the old media query applied.
+- The hint pill moves to the left edge under 440px instead of sitting over the model.
+- Learn becomes a full screen, the menu sheet runs full height, and every control answers a press.
+- A new "Positions and movement" sheet for imaging positions and joint movement.
+- Adds a lesion note, an angle tag, a tool grid, a low-power mode, and a "Guess the diagnosis" quiz.
+- Carries forward everything in v138.
+
+The two defects this build arrived with were corrected before deploy: the version strings disagreed (title and README said 138 while sw.js said 146) and `content/feed.json` held 80 articles against 82 live, missing `tg-doc-1260` and `yt-IN2GAuI9egQ`. Both were restored from the live tree before publishing.
+
+## What changed in v138
+
+The Layers sheet has a fixed header band that does not scroll, with Close centred in it, and its content in a separate scroll body below the band, so no control in the scroll area can overlap the Close pill. Everything in v137 is included, including the plate floor. Not for live. Details in `CHANGELOG.md`.
+
+## What changed in v137
+
+The Layers sheet may no longer eat the 3D plate. Its top edge stops at least 34% of the viewport below the top of the plate, so the plate keeps a usable floor at every scroll position, and the sheet never exceeds 60% of the viewport. Measured at 380x844: plate 287 CSS px (573 device px, 34%), sheet 332 CSS px, 8 px clear of the tab bar, unchanged when the sheet is scrolled to its end or the structures list is expanded. Everything in v136 is included. Not for live. Details in `CHANGELOG.md`.
+
+## What changed in v136
+
+On top of v135 (the live build with the user's own UX patch and both P0 fixes). Four items from the user's report: the status line has its own strip at the foot of the plate instead of floating across the model; Layers and Poses are visibly disabled until the model is ready and the pose message is no longer written before then; the sections menu no longer repeats the bottom bar's destinations; and a new version now offers an in-app Update bar instead of needing a hard refresh. Not for live. Details in `CHANGELOG.md`.
+
+## What changed in v134
+
+The black plate after the Layers sheet is fixed: resizing the plate clears the WebGL drawing buffer, and nothing marked the frame dirty, so the on-demand loop never redrew. A boot shell now paints as the document streams instead of leaving four seconds of blank screen. Everything in v133 is included. Not for live. Details in `CHANGELOG.md`.
+
+## What changed in v133
+
+The map's legend row is out of the tab order. It scrolls horizontally, so Chrome made it a Tab stop while it is aria-hidden, which is a stop that announces nothing. Everything in v132 (roving tabindex on the 53 organ points, the failure panel clearing the status line) is included. Not for live. Details in `CHANGELOG.md`.
+
+## What changed in v132
+
+Two follow-ups on v131. The 53 organ points are one tab stop with arrow-key movement inside the group, so the map screen goes from 57 tab stops to the dock down to 5. The total-failure panel now also clears the status line, so it no longer advertises progress behind a load that has stopped. Not for live. Details in `CHANGELOG.md`.
+
+## What changed in v131
+
+Accessibility: a skip link to a real main landmark, an sr-only utility, a described 3D canvas with a polite live region that updates only on meaningful state changes, a labelled group for the 53 map organ points, and a reduced-motion flag that now follows the OS setting while the page is open instead of being fixed at load. A total model-load failure now replaces the empty plate with a still, a message and a Try again button. One JSON-LD block describes the app as a free WebApplication in the EducationalApplication category. The organ fit and the opaque organ bar from v130 are unchanged. Not for live. Details in `CHANGELOG.md`.
+
+## What changed in v130
+
+Two fixes from the 20:37 review, on top of v129. An isolated structure is now sized from a measured target instead of a constant pad: its largest dimension is solved to span 65% of the plate's shorter side, with a hard minimum distance so nothing clips, and the resulting bounding box is measured in pixels. On a 354 x 599 px phone plate the heart measures 234 px against a 230 px target, centred to 0.000 in both axes. The organ action bar is opaque (`#0b1519`, z-index 9) instead of letting the dock show through. A resize now re-fits and re-centres an isolated set. Not for live. Details in `CHANGELOG.md`.
+
+## What changed in v129
+
+Preview of the approved redesign: steps 1, 2, 3, 5 and 6 of the six-step plan are built, step 4 is partly built. The four-destination navigation, the 3D screen with the Map/3D switch and the floating dock, the one-row organ bar, the map's 15% fade on the systems that are not selected, and the 330 px right panel above 900 px. The Poses sheet is 71% of a phone screen and its joint controls are cells in two columns, but the mini body and the per-joint search from step 4 are not built. The model credit and the "3D model · not an image" line now live in the Layers sheet, not on the plate. Not for live. Details in `CHANGELOG.md`.
+
+## What changed in v128
+
+Preview of the approved redesign, first two steps only: the four-destination navigation and the 3D screen's Map/3D switch and dock. Not for live until the remaining steps are built. Details in `CHANGELOG.md`.
+
+## What changed in v127
+
+The lumbar vertebra no longer shows through the skin in Prone: the fitted spine is drawn 0.02 forward, measured with the ray harness (bone-first rays 8 to 0). Details in `CHANGELOG.md`.
+
+## What changed in v126
+
+A case's level highlight now fills the plate instead of rendering as a small lump in an empty frame. Details in `CHANGELOG.md`.
+
+## What changed in v125
+
+The 3D loop draws only when something changes, the heavy blur is off on phones, sliders and scrollbars are unified on the teal, and the header badges wrap. Details in `CHANGELOG.md`.
+
+## What changed in v124
+
+Eleven region-level studies added (75 images), the three disease studies carry a line saying why they were taken, and two empty cards now name the examination that does show the organ. Details in `CHANGELOG.md`.
+
+## What changed in v123
+
+The pose group chips wrap on a phone so all ten are visible, and the BodyParts3D provenance is settled in `ATTRIBUTION.md`. Details in `CHANGELOG.md`.
+
+## What changed in v122
+
+Two ultrasound entries added: the abdominal aorta in long axis and the kidney in long axis, bringing the image list to 64. Details in `CHANGELOG.md`.
+
+## What changed in v121
+
+Two article paragraphs reworded, the inline copy of the data rebuilt from `data.json` so the audit passes, and the BodyParts3D provenance question answered as far as the files allow. Details in `CHANGELOG.md`.
+
+## What changed in v120
+
+Every image card now carries its licence, linked to the deed, and the 11 new organ images the content agent added are in the build. Details in `CHANGELOG.md`.
+
+## What changed in v119
+
+On a wide screen the tool panel sits beside the plate instead of under it, so the plate takes the full height and the model is nearly twice the size it was. Details in `CHANGELOG.md`.
+
+## What changed in v118
+
+On a phone the 3D plate now gets most of the screen: the tool panel starts collapsed behind "Show tools" and the whole body is framed to the plate instead of at a fixed distance. The plate goes from 36.0% of the viewport to 60.3%, and the model from 196x506 px to 332x852 px. Details in `CHANGELOG.md`.
+
+## What changed in v117
+
+Three fixes from the phone review: leaving the 3D screen no longer drops the reader into a quiz they did not ask for, "Show all" now ends an isolation and says so (and the camera goes back to the whole body), and an organ sheet opens at the top. Details in `CHANGELOG.md`.
 
 ## What changed in v116
 

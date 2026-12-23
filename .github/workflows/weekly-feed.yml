@@ -4,8 +4,7 @@ name: Weekly feed (pending articles only)
 # April to late October the run lands at 08:00 local time. Everything else about
 # the job is unchanged by that.
 on:
-  schedule:
-    - cron: "0 5 * * 1"
+  # Scheduled runs removed 2026-12-23: feed jobs are manual until the source gate is clean.
   workflow_dispatch:
 
 # These job-level permissions are all the job needs: push one branch, open one

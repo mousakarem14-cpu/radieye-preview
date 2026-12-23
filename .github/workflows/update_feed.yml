@@ -1,7 +1,6 @@
 name: Update RadiEye Draft Feed
 on:
-  schedule:
-    - cron: '0 6 * * 1' # Mondays 06:00 UTC
+  # Scheduled runs removed 2026-12-23: feed jobs are manual until the source gate is clean.
   workflow_dispatch:
 permissions:
   contents: write
