@@ -380,7 +380,7 @@ python3 -m http.server 8080
 - `models/`: two meshopt-compressed GLB models (about 16 MB together), loaded on demand.
 - `content/feed.json`: every article the site shows, including the 19 YouTube lectures and the 32 Telegram items imported in v101, each with its author, source and licence.
 - `scripts/sync-channels.mjs` and `.github/workflows/channels-sync.yml`: the daily pull from the author's YouTube and Telegram channels, with the review gate. `CHANNELS.md` explains it; `scripts/channels-queue.mjs` prints what is waiting.
-- `content/pending.json`: the review queue. Nothing in it is on the site.
+- The review queue: `../radieye-review-queue.json`, beside the repo and outside the deployed tree, so nothing in it is on the site.
 - `articles.js`: the Weekly articles section. It renders only approved items and drops anything without an Arabic summary, an `https` link or an allow-listed licence.
 - `scripts/`: the weekly feed job (`fetch-feed.mjs`, `pending-review.mjs`, `validate-feed.mjs`) and `sources/news.json` for hand-added agency news. See `WEEKLY-FEED.md`.
 - `BLEND.md`: the 3D-to-X-ray blend and the density probe, how the two render paths share one camera and one plate, and what the probe's numbers mean.
