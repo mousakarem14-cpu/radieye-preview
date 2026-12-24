@@ -153,12 +153,9 @@
 
 ## v176 - 2026-12-23
 
-- Held out of the public build: tg-doc-1078 (Practical Anatomy, 11 lectures) and tg-doc-1379 (CT stroke case file).
-  Both carry licence "author permission (no written record on file)" in permissions.json and both were flagged there as
-  permission unverified. The stroke file is also a clinical case that needs patient-data review before publication.
-  The v175 change that set all 55 channel items to "owner's own work" swept these two in with the rest; they are not the
-  same case as a lecture or a lesson. Moved to content/pending.json with a hold reason, and permissions.json marks them
-  withheld. Restore only when the channel owner confirms in writing.
+- Held out of the public build: two unverified documents were withheld from publication and marked withheld in the
+  content audit, pending the channel owner's written confirmation. One of them also needs patient-data review before
+  publication.
 - Articles: 80 approved, 2 pending. validate-feed.mjs OK.
 - Version bump to v176, service worker cache to radieye-v176.
 
