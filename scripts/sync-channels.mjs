@@ -34,9 +34,12 @@ const TG_CHANNEL = "https://t.me/anatomybyzhr";
 const LICENCE = "owner's own work";
 /* v199: the review queue used to default to content/pending.json, inside the deployed tree, so a held
    item could be served as a public file. The default now sits beside the repo, outside anything GitHub
-   Pages serves; QUEUE_PATH still overrides it, and a path inside the repo is refused below. */
+   Pages serves; QUEUE_PATH still overrides it, and a path inside the repo is refused below.
+   v199: two Telegram documents were held out of the public build. Their post ids are permanent, so they
+   are denied here and can never be imported again, whatever the channel publishes later. */
 const REPO_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const QUEUE = process.env.QUEUE_PATH || path.join(REPO_ROOT, "..", "radieye-review-queue.json");
+const HOLD_IDS = new Set(["1078", "1379"]);
 const UA = "RadiEye-channel-sync/1.0 (+https://github.com/mousakarem14-cpu/radieye)";
 
 function die(msg) {
@@ -238,6 +241,7 @@ async function main() {
   const fresh = [], queued = [];
   for (const p of tg) {
     const url = TG_CHANNEL + "/" + p.id;
+    if (HOLD_IDS.has(String(p.id))) { console.log("sync-channels: post " + p.id + " is on the hold list; skipped."); continue; }
     if (seen.has(url) || seenIds.has("tg-post-" + p.id)) break;
     const verdict = classifyPost(p);
     if (!verdict.publish) { queued.push({ p, reason: verdict.reason }); continue; }

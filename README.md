@@ -1,6 +1,23 @@
-# RadiEye v186: Anatomy & Medical Imaging
+# RadiEye v217: Anatomy & Medical Imaging
 
 Educational anatomy and radiology website. Not for diagnosis.
+
+## What this build is (v202)
+
+The final build of the v199 line: everything that was verified in v195 to v199, plus one addition and a
+clean-up pass.
+
+- **Find the organ** (new). A chip on the body map opens a short tap exercise: the panel names an organ and
+  the reader taps it on a plain outline of the body. Eight organs a round, the ones missed before come up
+  first, answers are marked in green, and the score is kept for the round. Works in both languages.
+- **Removed:** `css/10-obsidian.css`, an unused stylesheet that no page linked, and the comment that
+  pointed at it in `css/00-tokens.css`.
+- **Version strings** now agree everywhere: page title, `APP_VERSION`, the service worker cache
+  (`radieye-v202`), the manifest and this README. The v200 and v201 files that circulated as single files
+  said v201 in the title while the code still reported v199.
+- **Not changed:** design, layout, colours, Arabic typography, the model, the content, the licence wording.
+
+History for each earlier version is in `CHANGELOG.md`.
 
 ## What changed in v154
 
@@ -9,16 +26,12 @@ canvas is marked dirty afterwards so the posed model is actually drawn. Before t
 window could leave the model looking unposed. Details in `CHANGELOG.md`.
 
 
-Educational anatomy and radiology website. Not for diagnosis.
-
 ## What changed in v153
 
 The first pose used to compute every vertex's skin weights on the device. Those weights are now baked at
 build time and loaded, which took the rig build from 9,326 ms to 1,622 ms on the test harness. If the baked
 file is missing the old path still runs. Details in `CHANGELOG.md`.
 
-
-Educational anatomy and radiology website. Not for diagnosis.
 
 ## What changed in v152
 
@@ -36,8 +49,6 @@ same correction removed 33,730 and 33,175 from the two ribcage meshes. The arm m
 Known limitation: the deltoid follows the arm at 11.9 percent. Details in `CHANGELOG.md`.
 
 
-Educational anatomy and radiology website. Not for diagnosis.
-
 ## What changed in v147
 
 The four primary controls (Layers, Poses, Imaging, DICOM) are back inside the 3D plate, the remaining
@@ -45,8 +56,6 @@ controls are a muted row under it, and every panel opens as a strip below the pl
 the model. The plate measures 1138 device px at rest and 778 device px with a strip open at 380x844. The
 scan slider moved from a floating panel to a strip under the body diagram. Details in `CHANGELOG.md`.
 
-
-Educational anatomy and radiology website. Not for diagnosis.
 
 ## What changed in v146
 

@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://mousakarem14-cpu.github.io/radieye/sitemap.xml
