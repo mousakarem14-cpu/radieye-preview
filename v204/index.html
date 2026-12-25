@@ -14625,6 +14625,12 @@ window.showRadiEyeToast = function(msg) {
     try { var a = heroAnchor(id); want = (a && a.names) || []; } catch (e) { want = []; }
     var f = (d && d.names) || [];
     var namesOk = want.length > 0 && f.length > 0 && f.some(function (n) { return want.indexOf(n) >= 0; });
+    /* and the frame has to be the organ's own meshes when the model has them, not the chest that
+       heroAnchor falls back to for organs without a mesh */
+    var own = [];
+    try { own = heroParts(id) || []; } catch (e) { own = []; }
+    var ownThere = own.filter(function (n) { return f.indexOf(n) >= 0; });
+    if (own.length) namesOk = ownThere.length > 0;
     var distOk = heroFitDist > 0 && Math.abs(((d && d.targetDist) || 0) - heroFitDist) < 0.08;
     var on = !!id && id !== "whole" && id !== "whole_body";
     var ghostOk = true;
@@ -14801,6 +14807,12 @@ window.showRadiEyeToast = function(msg) {
        exist, made the frame log a target-not-found warning and fall back to the rib cage */
     var found = own.filter(function (n) { return a && a.structures && a.structures[n]; });
     if (parts.length) return { audit: a, parts: parts, names: found.length ? found : own };
+    /* the chest fallback below is for organs the model genuinely has no mesh for. It must not
+       catch a cold load, where the heart's own mesh is simply not in the scene yet: that is how
+       the frame ended up built from the rib cage on a real page and from the heart in my harness */
+    var modelHas = 0;
+    try { modelHas = v.meshNames ? (v.meshNames() || []).length : 0; } catch (e) { modelHas = 0; }
+    if (!modelHas) return null;
     /* the model has no mesh of its own for this organ (the lungs are painted on the chest),
        so the chest the app frames for the thorax is what the point can honestly mark */
     if (heroOrganRouteOn()) return null;
