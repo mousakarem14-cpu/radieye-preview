@@ -7394,6 +7394,8 @@ document.addEventListener("DOMContentLoaded", function () {
         });
         return out;
       },
+      /* read-only: lets the shell check that a ghost actually took, without changing the model */
+      getOpacity(cat) { return opac[cat] ?? 1; },
       setOpacity(cat, alpha) {
         opac[cat] = clamp(alpha, 0, 1);
         Object.keys(matCache).forEach((key) => {
@@ -14611,6 +14613,35 @@ window.showRadiEyeToast = function(msg) {
       v.setOpacity("Organs", 1);
     } catch (e) {}
   }
+  /* the check the fit alone used to do for itself: the frame must be this organ's, at the distance
+     this organ's fit produced, and the category opacity must really be the ghosted value. */
+  function heroLookOk() {
+    var id = heroKey.split("|")[0];
+    var d = window.__frameDbg;
+    var want = [];
+    try { var a = heroAnchor(id); want = (a && a.names) || []; } catch (e) { want = []; }
+    var f = (d && d.names) || [];
+    var namesOk = want.length > 0 && f.length > 0 && f.some(function (n) { return want.indexOf(n) >= 0; });
+    var distOk = heroFitDist > 0 && Math.abs(((d && d.targetDist) || 0) - heroFitDist) < 0.08;
+    var on = !!id && id !== "whole" && id !== "whole_body";
+    var ghostOk = true;
+    var v = window.viewer;
+    if (v && v.getOpacity) {
+      ghostOk = Math.abs(v.getOpacity("Bones") - (on ? 0.28 : 1)) < 0.02 &&
+                Math.abs(v.getOpacity("Skin") - (on ? 0.14 : 1)) < 0.02;
+    }
+    return namesOk && distOk && ghostOk;
+  }
+  function heroLook() {
+    var id = heroKey.split("|")[0];
+    var ok = false;
+    heroPad = 2.1; heroPadFix = 6;
+    try { ok = heroFit(); } catch (e) { ok = false; }
+    try { heroCut(id); } catch (e) {}
+    try { heroGhost(id); } catch (e) {}
+    if (ok) heroFitKey = heroKey + "@" + Math.round(window.innerHeight);
+    return ok;
+  }
   function heroRender() {
     var viewer = doc.getElementById("viewer");
     if (!viewer) return;
@@ -14646,9 +14677,7 @@ window.showRadiEyeToast = function(msg) {
       heroGhost(id);
       /* the opacity change makes the app restyle and refit, which pulls the camera back to the
          body; the region frame is re-applied after it so the organ stays the thing in the block */
-      heroFitKey = "";
-      heroPad = 2.1; heroPadFix = 6;
-      setTimeout(function () { try { heroFit(); } catch (e) {} try { heroCut(id); } catch (e) {} }, 220);
+      heroFitKey = ""; heroFitTryKey = ""; heroFitKeyAt = 0; heroFitLastTry = 0;
     }
     var imgSec = doc.getElementById("sh-sec-imaging");
     var imgEl = heroImg.querySelector("img");
@@ -14925,39 +14954,17 @@ window.showRadiEyeToast = function(msg) {
     /* frame the model into the card's 3D window: the organ must be visible in the top half */
     /* frame the camera on the organ itself: its own centre, its own size */
     var fitKey = heroKey + "@" + Math.round(window.innerHeight);
-    var curDist = (window.__frameDbg && window.__frameDbg.targetDist) || 0;
-    var fitStale = heroFitDist > 0 && Math.abs(curDist - heroFitDist) > 0.08;
-    /* a fit is only good if it was built from this organ's own meshes. On a cold page the extents
-       can still be the whole body, and pad 2.1 then zooms into the sternum: that is a fit that
-       "succeeded" once and never re-ran, which is why three organs shared one distance. */
-    var fNames = (window.__frameDbg && window.__frameDbg.names) || [];
-    var wantNames = [];
-    try { var anchNow = heroAnchor(heroKey.split("|")[0]); wantNames = (anchNow && anchNow.names) || []; } catch (e) { wantNames = []; }
-    var wrongFit = wantNames.length > 0 && fNames.length > 0 && !fNames.some(function (n) { return wantNames.indexOf(n) >= 0; });
-    /* A retry count is the wrong stop: on a cold phone load the model can still be settling when
-       the first fits run, and eight tries went by in six seconds and then the wrong frame stayed
-       for good. Correct instead for as long as the organ is still unframed, throttled to one try
-       per 900ms and bounded by time from the organ change, not by a count. */
+    /* ONE operation for the look of the block: frame, then cut, then ghost, then check that all
+       three actually took. They used to be applied separately and each landed once, early, against
+       a box that was still the whole body: the frame zoomed into the sternum, the plane sat in
+       front of it and cut nothing, and the ghost was wiped by the app's own restyle. Calling this
+       twice is harmless. It is called from this pass only, and again whenever the selection, the
+       extents or the box change, or whenever the check below fails. */
     var nowMs = Date.now();
     if (heroFitTryKey !== fitKey) { heroFitTryKey = fitKey; heroFitKeyAt = nowMs; heroFitLastTry = 0; }
-    /* the app restyles the model after a cold load and that resets the per-category opacity, so
-       a ghost applied once is gone by the time the block is on screen. Keep re-applying the look
-       for the first twelve seconds after an organ change, at most once a second. */
-    if (heroFitKeyAt && (nowMs - heroFitKeyAt) < 12000 && (nowMs - heroLookAt) > 1000) {
-      heroLookAt = nowMs;
-      try { heroCut(heroKey.split("|")[0]); heroGhost(heroKey.split("|")[0]); } catch (e) {}
-    }
-    var wantTry = (heroFitKey !== fitKey || fitStale || wrongFit);
-    if (wantTry && (nowMs - heroFitLastTry) > 900 && (nowMs - heroFitKeyAt) < 20000) {
+    if (!heroLookOk() && (nowMs - heroFitLastTry) > 900 && (nowMs - heroFitKeyAt) < 20000) {
       heroFitLastTry = nowMs;
-      if (heroPad = 2.1, heroPadFix = 6, heroFit()) {
-        heroFitKey = fitKey;
-        /* the cut and the ghosting were applied once, 220ms after the render, when the frame box
-           was still the whole body: the plane then sat in front of the sternum and cut nothing,
-           so the block showed a close-up of ribs instead of the organ. They are part of the frame
-           now and are re-applied whenever the frame is corrected, using the box the fit just made. */
-        try { heroCut(heroKey.split("|")[0]); heroGhost(heroKey.split("|")[0]); } catch (e) {}
-      }
+      heroLook();
     }
     var box = heroEl.getBoundingClientRect();
     var card = heroImg.getBoundingClientRect();
