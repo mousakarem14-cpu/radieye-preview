@@ -14623,6 +14623,9 @@ window.showRadiEyeToast = function(msg) {
      this organ's fit produced, and the category opacity must really be the ghosted value. */
   function heroLookOk() {
     var id = heroKey.split("|")[0];
+    /* the default view is the whole model and nothing is tapped: there is no organ to assert, and
+       the page must open on the whole body, so the shell leaves the app's own frame alone here */
+    if (!id) return true;
     var d = window.__frameDbg;
     var want = [];
     try { var a = heroAnchor(id); want = (a && a.names) || []; } catch (e) { want = []; }
@@ -14659,6 +14662,7 @@ window.showRadiEyeToast = function(msg) {
   }
   function heroLook() {
     var id = heroKey.split("|")[0];
+    if (!id) { try { heroGhost(""); heroCut(""); } catch (e) {} return true; }
     var ok = false;
     heroPad = 2.1; heroPadFix = 6;
     /* ghost first: the restyle makes the app refit, so the frame has to be the last thing set */
