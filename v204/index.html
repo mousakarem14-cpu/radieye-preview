@@ -14861,6 +14861,9 @@ window.showRadiEyeToast = function(msg) {
       }
       var yNow = cr.top + (1 - ny) / 2 * Hc;
       heroOff = Math.round(yNow - (wr.top + band / 2));
+      /* when the canvas is hidden its rect is all zeros and this came out NaN, which then went
+         straight into the leader-line path and threw an SVG error on every pass after a sheet close */
+      if (!isFinite(heroOff)) heroOff = 0;
       /* The card era needed the canvas scaled and slid to fake a window out of a thin strip. The
          model block is a real box now and the app's own frame puts the organ in it, so scaling the
          canvas again fought the fit: the heart ended up at scale 3.4 with the canvas at -466,-903
@@ -14968,6 +14971,13 @@ window.showRadiEyeToast = function(msg) {
 
     var end = [card.left - box.left + card.width / 2, card.top - box.top];
     var midY = (pt[1] + end[1]) / 2;
+    /* never write a leader line from a non-finite point: it is invisible anyway and Chrome throws */
+    if (!isFinite(pt[0]) || !isFinite(pt[1]) || !isFinite(end[0]) || !isFinite(end[1])) {
+      if (svg.innerHTML) svg.innerHTML = "";
+      label.style.display = "none";
+      return;
+    }
+    label.style.display = "";
     svg.setAttribute("viewBox", "0 0 " + Math.round(box.width) + " " + Math.round(box.height));
     svg.innerHTML =
       '<path d="M' + pt[0] + ' ' + pt[1] + ' C ' + pt[0] + ' ' + midY + ', ' + end[0] + ' ' + midY + ', ' + end[0] + ' ' + end[1] +
