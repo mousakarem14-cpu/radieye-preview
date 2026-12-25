@@ -14943,7 +14943,14 @@ window.showRadiEyeToast = function(msg) {
     var wantTry = (heroFitKey !== fitKey || fitStale || wrongFit);
     if (wantTry && (nowMs - heroFitLastTry) > 900 && (nowMs - heroFitKeyAt) < 20000) {
       heroFitLastTry = nowMs;
-      if (heroPad = 2.1, heroPadFix = 6, heroFit()) heroFitKey = fitKey;
+      if (heroPad = 2.1, heroPadFix = 6, heroFit()) {
+        heroFitKey = fitKey;
+        /* the cut and the ghosting were applied once, 220ms after the render, when the frame box
+           was still the whole body: the plane then sat in front of the sternum and cut nothing,
+           so the block showed a close-up of ribs instead of the organ. They are part of the frame
+           now and are re-applied whenever the frame is corrected, using the box the fit just made. */
+        try { heroCut(heroKey.split("|")[0]); heroGhost(heroKey.split("|")[0]); } catch (e) {}
+      }
     }
     var box = heroEl.getBoundingClientRect();
     var card = heroImg.getBoundingClientRect();
