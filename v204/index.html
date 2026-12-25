@@ -14556,7 +14556,7 @@ window.showRadiEyeToast = function(msg) {
 
 
   /* ---------- the hero: the model and the real image in one card ---------- */
-  var heroEl = null, heroImg = null, heroKey = "", heroFitKey = "", heroFitTryKey = "", heroFitTries = 0, heroFitDist = 0, heroOff = 0, heroPad = 2.1, heroPadFix = 6;
+  var heroEl = null, heroImg = null, heroKey = "", heroFitKey = "", heroFitTryKey = "", heroFitKeyAt = 0, heroFitLastTry = 0, heroFitDist = 0, heroOff = 0, heroPad = 2.1, heroPadFix = 6;
 
   function heroPickImage(id) {
     var list = (typeof DATA !== "undefined" && DATA && DATA.IMAGES) || (window.DATA && window.DATA.IMAGES) || [];
@@ -14934,9 +14934,17 @@ window.showRadiEyeToast = function(msg) {
     var wantNames = [];
     try { var anchNow = heroAnchor(heroKey.split("|")[0]); wantNames = (anchNow && anchNow.names) || []; } catch (e) { wantNames = []; }
     var wrongFit = wantNames.length > 0 && fNames.length > 0 && !fNames.some(function (n) { return wantNames.indexOf(n) >= 0; });
-    if (heroFitTryKey !== fitKey) { heroFitTryKey = fitKey; heroFitTries = 0; }
-    if ((heroFitKey !== fitKey || fitStale || wrongFit) && heroFitTries < 8 &&
-        (heroPad = 2.1, heroPadFix = 6, heroFit())) { heroFitKey = fitKey; heroFitTries++; }
+    /* A retry count is the wrong stop: on a cold phone load the model can still be settling when
+       the first fits run, and eight tries went by in six seconds and then the wrong frame stayed
+       for good. Correct instead for as long as the organ is still unframed, throttled to one try
+       per 900ms and bounded by time from the organ change, not by a count. */
+    var nowMs = Date.now();
+    if (heroFitTryKey !== fitKey) { heroFitTryKey = fitKey; heroFitKeyAt = nowMs; heroFitLastTry = 0; }
+    var wantTry = (heroFitKey !== fitKey || fitStale || wrongFit);
+    if (wantTry && (nowMs - heroFitLastTry) > 900 && (nowMs - heroFitKeyAt) < 20000) {
+      heroFitLastTry = nowMs;
+      if (heroPad = 2.1, heroPadFix = 6, heroFit()) heroFitKey = fitKey;
+    }
     var box = heroEl.getBoundingClientRect();
     var card = heroImg.getBoundingClientRect();
     if (!box.height || !card.height) return;
