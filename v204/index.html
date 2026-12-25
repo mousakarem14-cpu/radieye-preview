@@ -14708,7 +14708,12 @@ window.showRadiEyeToast = function(msg) {
   function heroWholeOk() {
     var d = window.__frameDbg;
     if (!d || !d.targetDist || !heroWholeKey) return false;
-    return (d.names || []).length > 8;
+    if ((d.names || []).length <= 8) return false;
+    /* the ghost is part of the default view, so it is checked here too: on a cold load the app
+       restyles the model after the first pass and the skin goes opaque again */
+    var v = window.viewer;
+    if (v && v.getOpacity) return Math.abs(v.getOpacity("Skin") - 0.14) < 0.02;
+    return true;
   }
   function heroWhole() {
     var v = window.viewer;
