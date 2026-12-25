@@ -14556,7 +14556,7 @@ window.showRadiEyeToast = function(msg) {
 
 
   /* ---------- the hero: the model and the real image in one card ---------- */
-  var heroEl = null, heroImg = null, heroKey = "", heroFitKey = "", heroOff = 0, heroPad = 2.1, heroPadFix = 6;
+  var heroEl = null, heroImg = null, heroKey = "", heroFitKey = "", heroFitTryKey = "", heroFitTries = 0, heroFitDist = 0, heroOff = 0, heroPad = 2.1, heroPadFix = 6;
 
   function heroPickImage(id) {
     var list = (typeof DATA !== "undefined" && DATA && DATA.IMAGES) || (window.DATA && window.DATA.IMAGES) || [];
@@ -14796,26 +14796,33 @@ window.showRadiEyeToast = function(msg) {
     cv.style.transform = shiftPx ? "translateY(-" + shiftPx + "px)" : "none";
   }
   function heroFit() {
+    window.__shDbg = window.__shDbg || { calls: 0, fails: [], links: 0, renders: 0, last: '' };
+    window.__shDbg.calls++;
     var v = window.viewer;
     var win = heroEl && heroEl.querySelector(".sh-hero-3d");
     var cv = doc.querySelector("#viewer-host canvas");
-    if (!v || !v.audit || !v.setProjection || !win || !cv) return false;
+    if (!v || !v.audit || !v.setProjection || !win || !cv) { window.__shDbg.fails.push("no-v-or-win"); return false; }
     var st = (doc.getElementById("viewer-status") || {}).textContent || "";
     /* the model reports itself with several lines ("Drag to rotate", "Pose tools are not available
        for this model"), and the old test only accepted the first, which silently blocked the fit
        on every model without a pose rig. Only the two states that mean "not up yet" stop it. */
-    if (!st || /Preparing|did not load/i.test(st)) return false;
+    if (!st || /Preparing|did not load/i.test(st)) { window.__shDbg.fails.push("status:" + st.slice(0, 30)); return false; }
     var anch = heroAnchor(heroKey.split("|")[0]);
-    if (!anch) return false;
+    if (!anch) { window.__shDbg.fails.push("no-anchor:" + heroKey); return false; }
     var a = anch.audit, parts = anch.parts;
     var wr = win.getBoundingClientRect(), cr = cv.getBoundingClientRect();
-    if (wr.height < 40 || cr.height < 40) return false;
+    if (wr.height < 40 || cr.height < 40) { window.__shDbg.fails.push("small:" + Math.round(wr.height) + "/" + Math.round(cr.height)); return false; }
     var H = cr.height, band = wr.height;
     /* the app's own frame, sized so the chest lands inside the card's window rather than the
        whole canvas: the pad is the window's share of the canvas, the box reaches to the lumbar
        spine so its centre sits at the window's centre. */
     var band = wr.height, Hc = cr.height;
     try { v.setProjection({ frame: { names: anch.names, pad: heroPad } }); } catch (e) { return false; }
+    /* remember the distance this fit produced: the app runs its own whole-body fit when the
+       3D screen opens, and without this the first organ a user taps stayed at body distance
+       because the key had not changed and the fit was never re-run */
+    heroFitDist = (window.__frameDbg && window.__frameDbg.targetDist) || 0;
+    window.__shDbg.lastFit = { key: heroKey.slice(0, 60), names: anch.names.slice(0, 6), n: anch.names.length, dist: +heroFitDist.toFixed(3), pad: heroPad };
     /* the camera eases, so the offset is measured once it has settled: read where the organ's
        own structures really project, then shift the canvas by the difference to the window */
     var settle = function () {
@@ -14903,6 +14910,9 @@ window.showRadiEyeToast = function(msg) {
     return true;
   }
   function heroLinks() {
+    window.__shDbg = window.__shDbg || { calls: 0, fails: [], links: 0, renders: 0, last: '' };
+    window.__shDbg.links++;
+    window.__shDbg.last = 'el=' + !!heroEl + ' img=' + !!heroImg + ' key=' + heroKey + ' fitKey=' + heroFitKey + ' fitDist=' + heroFitDist + ' cur=' + ((window.__frameDbg && window.__frameDbg.targetDist) || 0).toFixed(2);
     if (!heroEl || !heroImg) return;
     var svg = heroEl.querySelector("#sh-hero-link");
     if (!svg) return;
@@ -14915,7 +14925,18 @@ window.showRadiEyeToast = function(msg) {
     /* frame the model into the card's 3D window: the organ must be visible in the top half */
     /* frame the camera on the organ itself: its own centre, its own size */
     var fitKey = heroKey + "@" + Math.round(window.innerHeight);
-    if (heroFitKey !== fitKey && (heroPad = 2.1, heroPadFix = 6, heroFit())) heroFitKey = fitKey;
+    var curDist = (window.__frameDbg && window.__frameDbg.targetDist) || 0;
+    var fitStale = heroFitDist > 0 && Math.abs(curDist - heroFitDist) > 0.08;
+    /* a fit is only good if it was built from this organ's own meshes. On a cold page the extents
+       can still be the whole body, and pad 2.1 then zooms into the sternum: that is a fit that
+       "succeeded" once and never re-ran, which is why three organs shared one distance. */
+    var fNames = (window.__frameDbg && window.__frameDbg.names) || [];
+    var wantNames = [];
+    try { var anchNow = heroAnchor(heroKey.split("|")[0]); wantNames = (anchNow && anchNow.names) || []; } catch (e) { wantNames = []; }
+    var wrongFit = wantNames.length > 0 && fNames.length > 0 && !fNames.some(function (n) { return wantNames.indexOf(n) >= 0; });
+    if (heroFitTryKey !== fitKey) { heroFitTryKey = fitKey; heroFitTries = 0; }
+    if ((heroFitKey !== fitKey || fitStale || wrongFit) && heroFitTries < 8 &&
+        (heroPad = 2.1, heroPadFix = 6, heroFit())) { heroFitKey = fitKey; heroFitTries++; }
     var box = heroEl.getBoundingClientRect();
     var card = heroImg.getBoundingClientRect();
     if (!box.height || !card.height) return;
