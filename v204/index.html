@@ -5221,6 +5221,10 @@ document.addEventListener("DOMContentLoaded", function () {
         return n;
       };
     const hidden = new Set();
+    /* meshes taken out of the picture by name, independent of their layer: the organ view uses this
+       for the sternum, whose cut-open interior reads as a flat grey slab over the framed organ. It is
+       consulted by applyCats, so it survives a late chunk and a layer toggle, and it never refits. */
+    const meshOff = new Set();
     /* v131: one sentence describing the scene, for the canvas label and the live region. It is called
        only on meaningful state changes - organ picked or cleared, view changed, pose applied, layer
        toggled - never on rotate, pan or zoom, which would flood a screen reader. */
@@ -5354,6 +5358,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (o === cur.scene) return;
         const cat = o.userData.cat;
         const faded = (opac[cat] ?? 1) < 0.01;
+        const off = meshOff.size > 0 && !!o.name && meshOff.has(o.name.toLowerCase());
         if (isolatedSet) {
           if (!o.isMesh) { o.visible = true; return; }
           /* v91: match the mesh itself first, so a structure made of several meshes keeps all of
@@ -5362,10 +5367,10 @@ document.addEventListener("DOMContentLoaded", function () {
           if (!match) for (let p = o; p && p !== cur.scene; p = p.parent) {
             if (p.name && isolatedSet.has(p.name.toLowerCase())) { match = true; break; }
           }
-          o.visible = match && !faded;
+          o.visible = match && !faded && !off;
           return;
         }
-        let vis = !hidden.has(cat) && !faded;
+        let vis = !hidden.has(cat) && !faded && !off;
         if (mode !== "normal" && cat === "Skin" && IMAGING[mode].Skin[1] === 0) vis = false;
         o.visible = vis;
       });
@@ -7399,6 +7404,16 @@ document.addEventListener("DOMContentLoaded", function () {
       reset() { plateAspect = 0; beamDir = null; beamUp = null; applyPlate(); targetYaw = 0; targetDist = 6.2; tFramePanX = 0; tFramePanY = 0; tFramePanZ = 0; elev = orientMode === "stand" ? 0.033 : (orientMode === "fowler" ? 0.45 : 1.05); panX = 0; panY = 0; },
       setAuto(on, spd) { autoRot = on; autoSpd = spd || 0.35; },
       setVisible(cat, on) { if (on) hidden.delete(cat); else hidden.add(cat); applyCats(); frameForLayers(); announce(); },
+      /* take one mesh out of the picture (or put it back) without touching the camera: applyCats is the
+         only visibility writer, so nothing refits and a later chunk or layer toggle keeps the decision */
+      setMeshHidden(name, on) {
+        const k = String(name || "").toLowerCase();
+        if (!k) return 0;
+        if (on === false) meshOff.delete(k); else meshOff.add(k);
+        applyCats();
+        return 1;
+      },
+      meshHidden(name) { return meshOff.has(String(name || "").toLowerCase()); },
       /* v148 diagnostic: the uncategorised meshes, by name, so the render artefact can be identified. */
       meshBoxes() {
         const out = [];
@@ -14716,6 +14731,7 @@ window.showRadiEyeToast = function(msg) {
     return true;
   }
   function heroWhole() {
+    try { if (window.viewer && window.viewer.setMeshHidden) window.viewer.setMeshHidden("sternum", false); } catch (e6) {}
     var v = window.viewer;
     if (!v || !v.setProjection) return false;
     var r = heroHostToBlock();
@@ -14758,6 +14774,11 @@ window.showRadiEyeToast = function(msg) {
        the chest fallback: that acceptance is what let run 0 of three cold loads keep the rib cage. */
     if (own.length) namesOk = haveOwn.length > 0;
     var distOk = heroFitDist > 0 && Math.abs(((d && d.targetDist) || 0) - heroFitDist) < 0.08;
+    /* __frameDbg is written when a fit runs, not every frame: if the app refits after us it leaves the
+       record stale and the pass believes the organ frame is still up. __camLive is written every frame,
+       so it is the one that can tell us the camera has been taken away. */
+    var live = window.__camLive;
+    if (distOk && live && live.targetDist > 0) distOk = Math.abs(live.targetDist - heroFitDist) < 0.25;
     var on = !!id && id !== "whole" && id !== "whole_body";
     var ghostOk = true;
     var v = window.viewer;
@@ -14775,6 +14796,10 @@ window.showRadiEyeToast = function(msg) {
   var heroNeedKey = "";
   function heroEnsureOrgan(id) {
     if (!id || !window.__needSystem) return false;
+    /* the organ view takes the sternum out of the picture: the coronal cut opens it and its interior
+       reads as a flat grey slab over the framed organ. The viewer's own visibility pass owns that, and
+       it is set here, at selection, so the frame that follows is the only thing that writes the camera. */
+    try { if (window.viewer && window.viewer.setMeshHidden) window.viewer.setMeshHidden("sternum", true); } catch (e7) {}
     var key = id + "|" + heroKey;
     if (heroNeedKey === key) return false;
     heroNeedKey = key;
@@ -14816,6 +14841,8 @@ window.showRadiEyeToast = function(msg) {
       window.__shDbg = window.__shDbg || {};
       window.__shDbg.chunks = (window.__shDbg.chunks || 0) + 1;
       window.__shDbg.lastChunk = (e && e.detail && e.detail.sys) || "";
+      /* a chunk that lands after the look was taken re-adds its meshes visible: the sternum comes with
+         the skeleton chunk, so the organ view has to re-assert its cut and its hide on every chunk */
       heroLinks();
     });
   } catch (e) {}
