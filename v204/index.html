@@ -2244,6 +2244,10 @@ html[data-theme="dark"] #sh-hero .sh-sec .sh-ts-chip { background: #0F1B26 !impo
 #sh-hero .sh-sec-model #sh-blend { order: 2; }
 #sh-hero .sh-sec-model .sh-hero-3d { order: 1; }
 #sh-hero .sh-hero-tag.tag-real { top: 8px; right: 8px; left: auto; }
+/* the chip row is retired: the tools grid is the tools block */
+#sh-canvas-actions[data-sh-retired] { display: none !important; }
+/* callouts belong to the model block; they never float over other sections */
+#sh-callouts.sh-hide { display: none !important; }
 
 </style>
 </head>
@@ -15389,15 +15393,15 @@ window.showRadiEyeToast = function(msg) {
     if (blend && blend.parentElement !== secs.model) secs.model.appendChild(blend);
     if (img.parentElement !== secs.imaging) secs.imaging.appendChild(img);
     if (cap && cap.parentElement !== secs.imaging) secs.imaging.appendChild(cap);
-    if (acts && acts.parentElement !== secs.tools) secs.tools.appendChild(acts);
+    if (acts) acts.setAttribute("data-sh-retired", "1");
     if (!secs.desc.querySelector(".sh-sec-p")) {
       var o = organById(window.RADIEYE_CUR_ORGAN || "");
       var p = doc.createElement("p");
       p.className = "sh-sec-p";
       var txt = o && (o.sum_en || o.short_summary);
       p.textContent = txt ||
-        (LANG === "ar" ? "لا يوجد وصف محفوظ لهذه المنطقة في البيانات." :
-          "No description is stored for this region in the organ data.");
+        (LANG === "ar" ? "اختر عضواً من خريطة الجسم لتقرأ ملخصه." :
+          "Pick an organ on the body map to read its summary here.");
       secs.desc.appendChild(p);
     }
     /* these two carry inline positioning from the old card; clear it so they sit in flow */
@@ -15437,6 +15441,20 @@ window.showRadiEyeToast = function(msg) {
 
   /* the model section is a hole over the live canvas, so the clip has to follow the scroll */
   var heroScrollBound = false;
+  /* the organ callouts are drawn against the 3D canvas, so they only make sense while the
+     model block is the thing on screen: once it scrolls away they are hidden rather than
+     left pointing at the imaging or description blocks */
+  function syncCallouts(hero) {
+    var co = doc.getElementById("sh-callouts");
+    var model = doc.getElementById("sh-sec-model");
+    if (!co || !model) return;
+    var hr = hero.getBoundingClientRect(), mr = model.getBoundingClientRect();
+    var visible = mr.bottom > hr.top + 24 && mr.top < hr.bottom - 24;
+    if (visible) co.classList.remove("sh-hide");
+    else co.classList.add("sh-hide");
+  }
+  window.addEventListener("resize", function () { var h = doc.getElementById("sh-hero"); if (h) syncCallouts(h); });
+
   function bindHeroScroll() {
     var hero = doc.getElementById("sh-hero");
     if (!hero || heroScrollBound) return;
@@ -15447,8 +15465,10 @@ window.showRadiEyeToast = function(msg) {
         hero._raf = 0;
         heroPadFix = 0; heroFitKey = "";
         try { heroFit(); } catch (e) {}
+        syncCallouts(hero);
       });
     }, { passive: true });
+    syncCallouts(hero);
   }
   [800, 1800, 3200, 5000].forEach(function (ms) { setTimeout(bindHeroScroll, ms); });
 
