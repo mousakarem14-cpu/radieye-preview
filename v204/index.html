@@ -14621,11 +14621,34 @@ window.showRadiEyeToast = function(msg) {
   }
   /* the check the fit alone used to do for itself: the frame must be this organ's, at the distance
      this organ's fit produced, and the category opacity must really be the ghosted value. */
+  /* the page opens on the whole model: the full bounding box of everything in the scene, with a
+     margin, so the head and the feet are both inside the block before anything is tapped. */
+  var heroWholeKey = "";
+  function heroWholeNames() {
+    var v = window.viewer;
+    if (!v || !v.meshNames) return [];
+    try { return (v.meshNames() || []).slice(0, 400); } catch (e) { return []; }
+  }
+  function heroWholeOk() {
+    var d = window.__frameDbg;
+    if (!d || !d.targetDist || !heroWholeKey) return false;
+    var f = d.names || [];
+    return f.length > 8;
+  }
+  function heroWhole() {
+    var v = window.viewer;
+    if (!v || !v.setProjection) return false;
+    var names = heroWholeNames();
+    if (names.length < 8) return false;
+    try { v.setProjection({ frame: { names: names, pad: 1.18 } }); } catch (e) { return false; }
+    heroWholeKey = "whole@" + names.length;
+    return true;
+  }
   function heroLookOk() {
     var id = heroKey.split("|")[0];
     /* the default view is the whole model and nothing is tapped: there is no organ to assert, and
        the page must open on the whole body, so the shell leaves the app's own frame alone here */
-    if (!id) return true;
+    if (!id) return heroWholeOk();
     var d = window.__frameDbg;
     var want = [];
     try { var a = heroAnchor(id); want = (a && a.names) || []; } catch (e) { want = []; }
@@ -14663,7 +14686,7 @@ window.showRadiEyeToast = function(msg) {
   }
   function heroLook() {
     var id = heroKey.split("|")[0];
-    if (!id) { try { heroGhost(""); heroCut(""); } catch (e) {} return true; }
+    if (!id) { try { heroGhost(""); heroCut(""); } catch (e) {} return heroWhole(); }
     var ok = false;
     heroPad = 2.1; heroPadFix = 6;
     /* ghost first: the restyle makes the app refit, so the frame has to be the last thing set */
