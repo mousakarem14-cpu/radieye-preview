@@ -14607,6 +14607,8 @@ window.showRadiEyeToast = function(msg) {
   function heroGhost(id) {
     var v = window.viewer;
     if (!v || !v.setOpacity) return;
+    /* the whole body keeps the app's own look; only a selected organ is ghosted */
+    if (!id) return;
     var on = !!id && id !== "whole" && id !== "whole_body";
     var want = { Skin: on ? 0.14 : 1, Muscles: on ? 0.14 : 1, Fat: on ? 0.14 : 1, Bones: on ? 0.28 : 1, Organs: 1 };
     /* only set what differs: every setOpacity restyles the model and the app refits the camera
@@ -14640,7 +14642,14 @@ window.showRadiEyeToast = function(msg) {
     if (!v || !v.setProjection) return false;
     var names = heroWholeNames();
     if (names.length < 8) return false;
-    try { v.setProjection({ frame: { names: names, pad: 1.18 } }); } catch (e) { return false; }
+    /* the frame fits the canvas, but the block is a window into it: the pad has to carry the
+       ratio, or the body fits the canvas and the block crops the head and the feet */
+    var win = heroEl && heroEl.querySelector(".sh-hero-3d");
+    var cv = doc.querySelector("#viewer-host canvas");
+    var band = win ? win.getBoundingClientRect().height : 0;
+    var Hc = cv ? cv.getBoundingClientRect().height : 0;
+    var k = (band > 40 && Hc > 40) ? (Hc / band) : 1.7;
+    try { v.setProjection({ frame: { names: names, pad: 1.12 * k } }); } catch (e) { return false; }
     heroWholeKey = "whole@" + names.length;
     return true;
   }
