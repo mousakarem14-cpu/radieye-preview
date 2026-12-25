@@ -1,0 +1,66 @@
+name: RadiEye CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  audit-and-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run static audit & parity checks
+        run: python3 tools/audit_app.py
+
+      # Source gate: blocks any NEW item whose permission is unverified or whose attribution is missing.
+      # The 43 items already blocking when the gate was added are in content/permissions-baseline.json.
+      - name: Source gate (new unlicensed or unattributed items fail)
+        run: python3 tools/check_sources.py . --strict --baseline content/permissions-baseline.json
+
+      # v109: the body ships as six layer files per gender plus the fitted spine (v86 onwards).
+      # The old step still pointed at the pre-v86 single files, models/anatomy-male.glb and
+      # models/anatomy-female.glb, which no longer exist, so this step failed on every push.
+      # The assertion itself is unchanged: every organ name the viewer uses must be in the model.
+      - name: Verify 3D GLB model node names
+        run: |
+          for g in male female; do
+            node tools/check_model.mjs \
+              models/v86/$g-skin.glb models/v86/$g-skeleton.glb models/v86/$g-organs.glb \
+              models/v86/$g-vessels.glb models/v86/$g-nerves.glb models/v86/$g-muscles.glb \
+              models/v86/spine.glb
+          done
+
+      - name: Syntax-check test & codec scripts
+        run: |
+          node --check tools/e2e_smoke.mjs
+          node --check tools/e2e_transitions.mjs
+          node --check vendor/dicom/codec-loader.js
+
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Serve app and run E2E smoke + transition tests
+        run: |
+          python3 -m http.server 8000 &
+          SERVER_PID=$!
+          sleep 2
+          node tools/e2e_smoke.mjs http://localhost:8000/ --offline
+          node tools/e2e_transitions.mjs http://localhost:8000/
+          kill $SERVER_PID || true
