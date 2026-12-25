@@ -634,6 +634,7 @@ body.sh-nav-open #sh-navsheet { display: flex; }
     transform: none !important;
     pointer-events: none;
   }
+}  /* closes the phone media query at 488: without this brace every rule after it, the host-to-block placement included, only ever applied below 900px */
 .sh-pill .sh-pill-dot {
   width: 14px; height: 14px; border-radius: 50%;
   display: grid; place-items: center; flex: 0 0 auto;
@@ -2281,6 +2282,18 @@ body.sh-whole #sh-callouts { display: none !important; }
 body.sh-organ #sh-callouts .sh-co { opacity: .45; }
 body.sh-organ #sh-callouts .sh-co.is-cur { opacity: 1; }
 body.sh-organ #sh-callouts svg line, body.sh-organ #sh-callouts svg circle { opacity: .4; }
+
+/* ---- v215 port, step 1: the model block on a desktop ---------------------
+   Ported from the v215 workspace (css/20-workspace-v215.css): at 1100px and up the model block
+   takes its height from the viewport instead of from its content. On this line it had no height at
+   all at 1280 wide — measured 372x0 — because the block was still sized by a row inside the app's
+   own card column. The clamp is v215's own: 420 floor, 66dvh, 760 ceiling. */
+@media (min-width: 1100px) {
+  #sh-hero .sh-sec-model .sh-hero-3d {
+    height: clamp(420px, 66dvh, 760px) !important;
+    min-height: 420px !important;
+  }
+}
 
 </style>
 </head>
@@ -14669,8 +14682,15 @@ window.showRadiEyeToast = function(msg) {
        single load and the old harness could catch either one. Only a selected organ is ghosted. */
     if (!id) return;
     var on = !!id && id !== "whole" && id !== "whole_body";
-    if (!on) return;
-    var want = { Skin: on ? 0.14 : 1, Muscles: on ? 0.14 : 1, Fat: on ? 0.14 : 1, Bones: on ? 0.28 : 1, Organs: 1 };
+    /* The whole body has its own ghost, and the shell is its one writer. Leaving the model's own
+       authored skin alone was not enough: the authored look only survives where nothing restyles the
+       model, and the app's own layer panel restyles it on a desktop, which put the opaque mannequin
+       back on one width and not the other. These are the values the model is authored with, written
+       the same way on every width and every tree, so the opening screen cannot depend on load order
+       or on which panel the app happened to initialise. Never 1. */
+    var want = on
+      ? { Skin: 0.14, Muscles: 0.14, Fat: 0.14, Bones: 0.28, Organs: 1 }
+      : { Skin: 0.2, Muscles: 0.12, Fat: 0.12, Bones: 1, Organs: 1 };
     /* only set what differs: every setOpacity restyles the model and the app refits the camera
        after a restyle, so re-applying an unchanged ghost pulled the frame back to the whole body
        every pass and the block showed the body again */
@@ -15553,8 +15573,18 @@ window.showRadiEyeToast = function(msg) {
         ch.style.setProperty("width", "100%", "important");
       });
       hero.style.setProperty("position", "static", "important");
-      hero.style.setProperty("grid-column", "2", "important");
-      hero.style.setProperty("grid-row", "1 / 3", "important");
+      /* v215 port: on a desktop the model gets the width. The app's own two-column split (a 230px
+         model cell and a 372px card cell) is what made the model block a portrait slot at 1280, so
+         above 1100 the viewer is one column and the Explore screen takes all of it: the block comes
+         out 576x594 instead of 372x0, and the sections stack under it. Below 1100 nothing changes. */
+      if (window.innerWidth >= 1100) {
+        v.style.setProperty("grid-template-columns", "minmax(0, 1fr)", "important");
+        hero.style.setProperty("grid-column", "1", "important");
+        hero.style.setProperty("grid-row", "1", "important");
+      } else {
+        hero.style.setProperty("grid-column", "2", "important");
+        hero.style.setProperty("grid-row", "1 / 3", "important");
+      }
       hero.style.setProperty("left", "auto", "important");
       hero.style.setProperty("right", "auto", "important");
       hero.style.setProperty("top", "auto", "important");
@@ -15910,6 +15940,21 @@ window.showRadiEyeToast = function(msg) {
     var cap = doc.querySelector(".sh-hero-cap");
     var acts = doc.getElementById("sh-canvas-actions") || hero.querySelector("#sh-canvas-actions");
     if (win.parentElement !== secs.model) secs.model.appendChild(win);
+    /* desktop: the block takes its height from the viewport (v215's own clamp). On this line it had
+       no height at all at 1280 wide, measured 372x0, because the block was still sized by a row
+       inside the app's card column. Inline !important because deskGeom writes the block's geometry
+       inline and a stylesheet rule cannot win over that. */
+    try {
+      if (window.innerWidth >= 1100) win.style.setProperty("height", "clamp(420px, 66dvh, 760px)", "important");
+      else win.style.removeProperty("height");
+      /* the canvas takes its size from the host's live box, and the host's box comes from the block:
+         change the block's height and the host has to be re-measured, or the canvas keeps the height
+         it was given for the old block and the body is drawn taller than the block and clipped. */
+      /* the host only becomes the block once the block has a box: while it measured 372x0 the
+         host-to-block pass bailed out, so the host kept the app's own 718-tall sizing and the body
+         was drawn taller than the block and clipped. Re-run the placement, then the size. */
+      setTimeout(function () { try { heroHostToBlock(); } catch (e11) {} try { syncHeroBox(); } catch (e10) {} }, 30);
+    } catch (e9) {}
     if (blend && blend.parentElement !== secs.model) secs.model.appendChild(blend);
     if (img.parentElement !== secs.imaging) secs.imaging.appendChild(img);
     if (cap && cap.parentElement !== secs.imaging) secs.imaging.appendChild(cap);
