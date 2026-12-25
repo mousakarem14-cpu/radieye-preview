@@ -14768,11 +14768,37 @@ window.showRadiEyeToast = function(msg) {
     try { window.__shDbg = window.__shDbg || {}; window.__shDbg.ok = { namesOk: namesOk, distOk: distOk, ghostOk: ghostOk, want: want.slice(0, 4), f: f.slice(0, 4), ownInModel: ownInModel, fitDist: heroFitDist, cur: ((d && d.targetDist) || 0) }; } catch (e) {}
     return namesOk && distOk && ghostOk;
   }
+  /* The map tap opens the organ sheet but nothing has asked the model for the organ's meshes, so
+     on a cold load there is no heart in the scene to frame: the audit answers for the chest and the
+     frame is built from ribs. This asks for the system the way the app's own layer buttons do, and
+     runs the look again when it lands. */
+  var heroNeedKey = "";
+  function heroEnsureOrgan(id) {
+    if (!id || !window.__needSystem) return false;
+    var key = id + "|" + heroKey;
+    if (heroNeedKey === key) return false;
+    heroNeedKey = key;
+    try {
+      window.__needSystem("organs").then(function () {
+        heroFitKey = ""; heroFitTryKey = ""; heroFitKeyAt = 0; heroFitLastTry = 0; heroLookTries = 0;
+        heroLinks();
+      }).catch(function () {});
+    } catch (e) { return false; }
+    return true;
+  }
   function heroLook() {
     var id = heroKey.split("|")[0];
     /* the whole body is never cut and never ghosted by the shell: touching either on every pass
        kept the app re-framing, and a re-frame recomputes the capped distance and undoes the zoom */
     if (!id) return heroWhole();
+    /* no meshes for this organ yet: ask for them and wait, rather than framing the chest */
+    var own0 = [];
+    try { own0 = heroParts(id) || []; } catch (e) { own0 = []; }
+    var have = 0;
+    if (own0.length && window.viewer && window.viewer.audit) {
+      own0.forEach(function (n) { try { var q = window.viewer.audit([n]); if (q && q.structures && q.structures[n]) have++; } catch (e) {} });
+    }
+    if (own0.length && !have) { heroEnsureOrgan(id); return false; }
     var ok = false;
     heroPad = 2.1; heroPadFix = 6;
     /* ghost first: the restyle makes the app refit, so the frame has to be the last thing set */
