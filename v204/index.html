@@ -6398,7 +6398,9 @@ document.addEventListener("DOMContentLoaded", function () {
           }
         } catch (e) {}
       }
-      targetDist = clamp(extent * 2.6 * (pad || 1), (joint && joint.length === 2) ? 0.28 : bodyFloor, 6.5);
+      /* the 6.5 cap could not hold a whole standing body inside a phone block: the body needs about
+         9.8 at 390x700, and the zoom control already allows up to 12 */
+        targetDist = clamp(extent * 2.6 * (pad || 1), (joint && joint.length === 2) ? 0.28 : bodyFloor, 12);
       /* v89: the depth matters too, because a lying body runs along z. */
       tFramePanX = c.x; tFramePanY = c.y; tFramePanZ = c.z;
       lastFrameBox = { x: +c.x.toFixed(3), y: +c.y.toFixed(3), z: +c.z.toFixed(3), sx: +size.x.toFixed(3), sy: +size.y.toFixed(3), sz: +size.z.toFixed(3) };
@@ -6510,6 +6512,9 @@ document.addEventListener("DOMContentLoaded", function () {
         || Math.abs(framePanX - tFramePanX) > 1e-3 || Math.abs(framePanY - tFramePanY) > 1e-3 || Math.abs(framePanZ - tFramePanZ) > 1e-3
         || blendV !== blendTarget || projFramesLeft > 0 || needReframe;
       if (dirty || moving) { drawFrame(); dirty = false; }
+      /* live camera state for the shell: __camDbg above is only written on a fit, and a stale
+         distance made the shell believe the camera was where it had put it */
+      try { window.__camLive = { dist: +dist.toFixed(3), targetDist: +targetDist.toFixed(3), needReframe: !!needReframe }; } catch (e) {}
       raf = requestAnimationFrame(tick);
     };
 
@@ -14625,7 +14630,7 @@ window.showRadiEyeToast = function(msg) {
      this organ's fit produced, and the category opacity must really be the ghosted value. */
   /* the page opens on the whole model: the full bounding box of everything in the scene, with a
      margin, so the head and the feet are both inside the block before anything is tapped. */
-  var heroWholeKey = "";
+  var heroWholeKey = "", heroWholeDist = 0;
   function heroWholeNames() {
     var v = window.viewer;
     if (!v || !v.meshNames) return [];
@@ -14634,23 +14639,77 @@ window.showRadiEyeToast = function(msg) {
   function heroWholeOk() {
     var d = window.__frameDbg;
     if (!d || !d.targetDist || !heroWholeKey) return false;
-    var f = d.names || [];
-    return f.length > 8;
+    var win = heroEl && heroEl.querySelector(".sh-hero-3d");
+    var cv = doc.querySelector("#viewer-host canvas");
+    if (!win || !cv) return false;
+    var band = win.getBoundingClientRect().height, Hc = cv.getBoundingClientRect().height;
+    if (band < 40 || Hc < 40) return false;
+    /* the block changed size, or the box changed as chunks arrived: reframe */
+    var key = "whole@" + Math.round(band) + "x" + Math.round(Hc) + "@" + Math.round((d.size && d.size[1] ? d.size[1] : 0) * 100);
+    if (key !== heroWholeKey) return false;
+    /* measure the camera, not the frame: the frame's own number is capped at 6.5 and would say the
+       body fits when it does not */
+    var cd = (window.__camLive || {}).targetDist || (window.__camLive || {}).dist || 0;
+    if (!cd) return false;
+    return heroWholeDist > 0 && Math.abs(cd - heroWholeDist) < 0.03 * heroWholeDist;
   }
   function heroWhole() {
     var v = window.viewer;
-    if (!v || !v.setProjection) return false;
-    var names = heroWholeNames();
-    if (names.length < 8) return false;
-    /* the frame fits the canvas, but the block is a window into it: the pad has to carry the
-       ratio, or the body fits the canvas and the block crops the head and the feet */
+    if (!v) return false;
     var win = heroEl && heroEl.querySelector(".sh-hero-3d");
     var cv = doc.querySelector("#viewer-host canvas");
-    var band = win ? win.getBoundingClientRect().height : 0;
-    var Hc = cv ? cv.getBoundingClientRect().height : 0;
-    var k = (band > 40 && Hc > 40) ? (Hc / band) : 1.7;
-    try { v.setProjection({ frame: { names: names, pad: 1.12 * k } }); } catch (e) { return false; }
-    heroWholeKey = "whole@" + names.length;
+    if (!win || !cv) return false;
+    var band = win.getBoundingClientRect().height;
+    var Hc = cv.getBoundingClientRect().height;
+    if (band < 40 || Hc < 40) return false;
+    /* do not touch the frame: the app's own default already frames everything, and asking for a
+       frame again sets needReframe, which recomputes the distance and overwrites whatever I set.
+       Read the box the app produced, solve for the distance, and move only the distance. */
+    /* the model's own box, from the meshes themselves: the frame's number is only written when a
+       frame runs, and on a plain load there may not have been one */
+    var ex = [];
+    try { ex = v.meshExtents ? (v.meshExtents() || []) : []; } catch (e) { ex = []; }
+    if (!ex.length) return false;
+    var y0 = Infinity, y1 = -Infinity;
+    ex.forEach(function (e) { if (e && isFinite(e.y0)) y0 = Math.min(y0, e.y0); if (e && isFinite(e.y1)) y1 = Math.max(y1, e.y1); });
+    var boxH = y1 - y0;
+    if (!isFinite(boxH) || boxH <= 0) return false;
+    /* the target, not the eased value: the camera eases towards the target, so a factor taken from
+       the current distance while it is still moving overshoots on every pass */
+    var live = window.__camLive || {};
+    var cd = live.targetDist || live.dist || 0;
+    if (!cd) return false;
+    /* measure what is actually on screen instead of trusting a box: the visible mesh set at load is
+       a subset, and its union is not the body. The audit gives each structure's projected centre and
+       height in normalised device coordinates, so the body's real share of the viewport is one
+       subtraction, and the distance moves by exactly the ratio. Two passes converge. */
+    var target = 0.9 * band / Hc;
+    var names = (window.__frameDbg && (window.__frameDbg.names || []).length > 8) ? window.__frameDbg.names : ((v.meshNames && v.meshNames()) || []).slice(0, 200);
+    var a = null;
+    try { a = v.audit(names); } catch (e) { a = null; }
+    var lo = Infinity, hi = -Infinity;
+    if (a && a.structures) {
+      Object.keys(a.structures).forEach(function (k) {
+        var q = a.structures[k];
+        if (!q || !isFinite(q.ny)) return;
+        var h = isFinite(q.h) ? q.h : 0;
+        lo = Math.min(lo, q.ny - h / 2); hi = Math.max(hi, q.ny + h / 2);
+      });
+    }
+    var seen = (isFinite(lo) && isFinite(hi)) ? (hi - lo) / 2 : 0;
+    var factor = seen > 0 ? seen / target : 0;
+    if (!(factor > 0) || !isFinite(factor)) {
+      var fov = 35 * Math.PI / 180;
+      factor = (boxH / (2 * Math.tan(fov / 2) * target)) / cd;
+    }
+    if (Math.abs(factor - 1) > 0.04) {
+      try { if (v.zoom) v.zoom(factor); else return false; } catch (e) { return false; }
+    }
+    var need = cd;
+    heroWholeDist = need;
+    window.__shDbg = window.__shDbg || {};
+    window.__shDbg.whole = { boxH: +boxH.toFixed(3), band: Math.round(band), canvas: Math.round(Hc), need: +need.toFixed(2), from: +cd.toFixed(2), to: +(((window.__camLive || {}).dist) || 0).toFixed(2) };
+    heroWholeKey = "whole@" + Math.round(band) + "x" + Math.round(Hc) + "@" + Math.round(boxH * 100);
     return true;
   }
   function heroLookOk() {
@@ -14695,7 +14754,9 @@ window.showRadiEyeToast = function(msg) {
   }
   function heroLook() {
     var id = heroKey.split("|")[0];
-    if (!id) { try { heroGhost(""); heroCut(""); } catch (e) {} return heroWhole(); }
+    /* the whole body is never cut and never ghosted by the shell: touching either on every pass
+       kept the app re-framing, and a re-frame recomputes the capped distance and undoes the zoom */
+    if (!id) return heroWhole();
     var ok = false;
     heroPad = 2.1; heroPadFix = 6;
     /* ghost first: the restyle makes the app refit, so the frame has to be the last thing set */
@@ -15038,7 +15099,8 @@ window.showRadiEyeToast = function(msg) {
     /* stop on readiness, never on a timer: on a cold load the meshes can arrive after any window
        I pick, and a window that closes is how the block ended up showing the whole body while my
        own run showed the heart. The counter is only a runaway stop, not a readiness rule. */
-    if (!heroLookOk() && (nowMs - heroFitLastTry) > 700 && heroLookTries < 150) {
+    var noOrgan = !heroKey.split("|")[0];
+    if (!heroLookOk() && (nowMs - heroFitLastTry) > 700 && (noOrgan || heroLookTries < 150)) {
       heroFitLastTry = nowMs; heroLookTries++;
       heroLook();
     }
@@ -15059,12 +15121,29 @@ window.showRadiEyeToast = function(msg) {
       }
     }
     if (!heroKey.split("|")[0]) {
-      /* whole body: no label, no leader line, nothing to point at */
+      /* whole body: no label, no leader line, nothing to point at, and the canvas is centred on the
+         model's own centre rather than on an organ anchor. Without this the block showed the top of
+         the canvas and the legs sat below the block, under the controls. */
       svg.innerHTML = "";
       var lab0 = heroEl.querySelector(".sh-hero-organ");
       if (lab0) lab0.style.display = "none";
+      /* organ callouts do not belong on the whole-body view */
+      var call0 = doc.getElementById("sh-callouts");
+      if (call0) call0.style.display = "none";
+      heroCentreInBlock(0);
+      var hostW = doc.getElementById("viewer-host");
+      if (hostW) {
+        var hw = hostW.getBoundingClientRect();
+        var bw = heroEl.querySelector(".sh-hero-3d").getBoundingClientRect();
+        hostW.style.clipPath = "inset(" + Math.max(0, Math.round(bw.top - hw.top)) + "px " +
+          Math.max(0, Math.round(hw.right - bw.right)) + "px " +
+          Math.max(0, Math.round(hw.bottom - bw.bottom)) + "px " +
+          Math.max(0, Math.round(bw.left - hw.left)) + "px)";
+      }
       return;
     }
+    var callOn = doc.getElementById("sh-callouts");
+    if (callOn && callOn.style.display === "none") callOn.style.display = "";
     var label = heroEl.querySelector(".sh-hero-organ");
     if (!label) {
       label = doc.createElement("span");
