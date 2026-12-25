@@ -2275,6 +2275,13 @@ body.sh .layer#viewer.active > #viewer-host.sh-host-block {
 /* the whole-body view has nothing to point at: the callouts belong to a selected organ */
 body.sh-whole #sh-callouts { display: none !important; }
 
+/* On an organ view the pill of the organ in the frame is the one that carries weight. The others stay
+   as quiet context: with every pill at full contrast the eye went to the largest organ in view instead
+   of to the one the block is framing. Whole-body view is untouched (no pills there at all). */
+body.sh-organ #sh-callouts .sh-co { opacity: .45; }
+body.sh-organ #sh-callouts .sh-co.is-cur { opacity: 1; }
+body.sh-organ #sh-callouts svg line, body.sh-organ #sh-callouts svg circle { opacity: .4; }
+
 </style>
 </head>
 <body>
@@ -14213,6 +14220,12 @@ window.showRadiEyeToast = function(msg) {
         box.appendChild(node);
       }
       node.textContent = l.label;
+      /* the pill of the organ the block is framing is the one that carries weight; the rest are quiet
+         context, so the eye lands on the organ in the frame instead of on the largest organ in view */
+      try {
+        var curId = (heroKey || "").split("|")[0];
+        if (curId && l.id === curId) node.classList.add("is-cur"); else node.classList.remove("is-cur");
+      } catch (e8) {}
       node.style.left = l.x + "px";
       node.style.top = l.y + "px";
       node.style.maxWidth = l.w + "px";
@@ -15204,6 +15217,7 @@ window.showRadiEyeToast = function(msg) {
       var call0 = doc.getElementById("sh-callouts");
       if (call0) call0.style.display = "none";
       doc.body.classList.add("sh-whole");
+      doc.body.classList.remove("sh-organ");
       heroHostToBlock();
       /* the whole body keeps the look live has: skeleton readable through the body, not a plain
          opaque figure */
@@ -15211,6 +15225,7 @@ window.showRadiEyeToast = function(msg) {
       return;
     }
     doc.body.classList.remove("sh-whole");
+    doc.body.classList.add("sh-organ");
     var callOn = doc.getElementById("sh-callouts");
     if (callOn && callOn.style.display === "none") callOn.style.display = "";
     var label = heroEl.querySelector(".sh-hero-organ");
