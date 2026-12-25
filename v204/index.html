@@ -14629,10 +14629,18 @@ window.showRadiEyeToast = function(msg) {
        heroAnchor falls back to for organs without a mesh */
     var own = [];
     try { own = heroParts(id) || []; } catch (e) { own = []; }
-    var inModel = 0;
-    try { var mn = (window.viewer && window.viewer.meshNames) ? (window.viewer.meshNames() || []) : []; inModel = mn.length; } catch (e) { inModel = 0; }
+    /* ask the model itself whether it has this organ's meshes, one name at a time. meshNames()
+       came back empty on the cold loads that framed the rib cage, so it is not the availability
+       test; audit answering for the mesh is. */
     var haveOwn = own.filter(function (n) { return f.indexOf(n) >= 0; });
-    if (own.length && inModel) namesOk = haveOwn.length > 0;
+    var ownInModel = 0;
+    var vv = window.viewer;
+    if (vv && vv.audit) {
+      own.forEach(function (n) {
+        try { var aa = vv.audit([n]); if (aa && aa.structures && aa.structures[n]) ownInModel++; } catch (e) {}
+      });
+    }
+    if (own.length && ownInModel) namesOk = haveOwn.length > 0;
     var distOk = heroFitDist > 0 && Math.abs(((d && d.targetDist) || 0) - heroFitDist) < 0.08;
     var on = !!id && id !== "whole" && id !== "whole_body";
     var ghostOk = true;
