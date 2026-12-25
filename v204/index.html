@@ -14658,6 +14658,7 @@ window.showRadiEyeToast = function(msg) {
       ghostOk = Math.abs(v.getOpacity("Bones") - (on ? 0.28 : 1)) < 0.02 &&
                 Math.abs(v.getOpacity("Skin") - (on ? 0.14 : 1)) < 0.02;
     }
+    try { window.__shDbg = window.__shDbg || {}; window.__shDbg.ok = { namesOk: namesOk, distOk: distOk, ghostOk: ghostOk, want: want.slice(0, 4), f: f.slice(0, 4), ownInModel: ownInModel, fitDist: heroFitDist, cur: ((d && d.targetDist) || 0) }; } catch (e) {}
     return namesOk && distOk && ghostOk;
   }
   function heroLook() {
