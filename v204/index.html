@@ -14800,7 +14800,7 @@ window.showRadiEyeToast = function(msg) {
     }
     if (own0.length && !have) { heroEnsureOrgan(id); return false; }
     var ok = false;
-    heroPad = 0.75; heroPadFix = 6;
+    heroPad = 1.75; heroPadFix = 6;
     /* ghost first: the restyle makes the app refit, so the frame has to be the last thing set */
     try { heroGhost(id); } catch (e) {}
     try { ok = heroFit(); } catch (e) { ok = false; }
@@ -15745,7 +15745,7 @@ window.showRadiEyeToast = function(msg) {
        3D window above its own area and leaves the clip measuring a thin band. Start at the top. */
     var hero = doc.getElementById("sh-hero");
     if (hero && hero.scrollTop) hero.scrollTop = 0;
-    heroPad = 0.75; heroPadFix = 6; heroFitKey = "";
+    heroPad = 1.75; heroPadFix = 6; heroFitKey = "";
     try { heroFit(); } catch (e) {}
   }
   window.addEventListener("resize", function () { setTimeout(refitOnResize, 120); });
@@ -15895,7 +15895,7 @@ window.showRadiEyeToast = function(msg) {
     heroSections();
     var hero = doc.getElementById("sh-hero");
     if (hero) hero.scrollTop = 0;
-    heroPad = 0.75; heroPadFix = 6; heroFitKey = "";
+    heroPad = 1.75; heroPadFix = 6; heroFitKey = "";
     try { heroFit(); } catch (e) {}
   }
   [700, 1500, 2600, 4000, 6000].forEach(function (ms) { setTimeout(heroSectionsAndFit, ms); });
