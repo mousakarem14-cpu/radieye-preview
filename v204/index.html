@@ -15055,8 +15055,9 @@ window.showRadiEyeToast = function(msg) {
          canvas again fought the fit: the heart ended up at scale 3.4 with the canvas at -466,-903
          and the block showed a small blurry patch. The block is a plain window into the canvas:
          clip the host to the block's own rect and leave the canvas alone. */
-      /* the host is the block now, so the canvas is the block: the app's frame centres the organ
-         in it and there is nothing to clip or translate */
+      /* the host is the block, so the canvas is the block. Translating the canvas to centre the
+         organ left a black band under it, so the organ's centring has to come from the frame's own
+         pan, not from moving the canvas. That is the next job. */
       return;
       /* the pad alone leaves the chest short of the window on a short screen, so the canvas
          is scaled about the chest's own centre until the chest measures the window's height.
