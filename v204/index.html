@@ -14640,7 +14640,10 @@ window.showRadiEyeToast = function(msg) {
         try { var aa = vv.audit([n]); if (aa && aa.structures && aa.structures[n]) ownInModel++; } catch (e) {}
       });
     }
-    if (own.length && ownInModel) namesOk = haveOwn.length > 0;
+    /* If the organ has its own meshes in the app's data, the frame must be built from them, full
+       stop. Waiting for the model to publish them is the retry loop's job, not a reason to accept
+       the chest fallback: that acceptance is what let run 0 of three cold loads keep the rib cage. */
+    if (own.length) namesOk = haveOwn.length > 0;
     var distOk = heroFitDist > 0 && Math.abs(((d && d.targetDist) || 0) - heroFitDist) < 0.08;
     var on = !!id && id !== "whole" && id !== "whole_body";
     var ghostOk = true;
