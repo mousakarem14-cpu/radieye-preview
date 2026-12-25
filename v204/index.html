@@ -14556,7 +14556,7 @@ window.showRadiEyeToast = function(msg) {
 
 
   /* ---------- the hero: the model and the real image in one card ---------- */
-  var heroEl = null, heroImg = null, heroKey = "", heroFitKey = "", heroFitTryKey = "", heroFitKeyAt = 0, heroFitLastTry = 0, heroFitDist = 0, heroOff = 0, heroPad = 2.1, heroPadFix = 6;
+  var heroEl = null, heroImg = null, heroKey = "", heroFitKey = "", heroFitTryKey = "", heroFitKeyAt = 0, heroFitLastTry = 0, heroLookAt = 0, heroFitDist = 0, heroOff = 0, heroPad = 2.1, heroPadFix = 6;
 
   function heroPickImage(id) {
     var list = (typeof DATA !== "undefined" && DATA && DATA.IMAGES) || (window.DATA && window.DATA.IMAGES) || [];
@@ -14940,6 +14940,13 @@ window.showRadiEyeToast = function(msg) {
        per 900ms and bounded by time from the organ change, not by a count. */
     var nowMs = Date.now();
     if (heroFitTryKey !== fitKey) { heroFitTryKey = fitKey; heroFitKeyAt = nowMs; heroFitLastTry = 0; }
+    /* the app restyles the model after a cold load and that resets the per-category opacity, so
+       a ghost applied once is gone by the time the block is on screen. Keep re-applying the look
+       for the first twelve seconds after an organ change, at most once a second. */
+    if (heroFitKeyAt && (nowMs - heroFitKeyAt) < 12000 && (nowMs - heroLookAt) > 1000) {
+      heroLookAt = nowMs;
+      try { heroCut(heroKey.split("|")[0]); heroGhost(heroKey.split("|")[0]); } catch (e) {}
+    }
     var wantTry = (heroFitKey !== fitKey || fitStale || wrongFit);
     if (wantTry && (nowMs - heroFitLastTry) > 900 && (nowMs - heroFitKeyAt) < 20000) {
       heroFitLastTry = nowMs;
