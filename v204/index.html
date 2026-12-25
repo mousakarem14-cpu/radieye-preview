@@ -14605,12 +14605,15 @@ window.showRadiEyeToast = function(msg) {
     var v = window.viewer;
     if (!v || !v.setOpacity) return;
     var on = !!id && id !== "whole" && id !== "whole_body";
+    var want = { Skin: on ? 0.14 : 1, Muscles: on ? 0.14 : 1, Fat: on ? 0.14 : 1, Bones: on ? 0.28 : 1, Organs: 1 };
+    /* only set what differs: every setOpacity restyles the model and the app refits the camera
+       after a restyle, so re-applying an unchanged ghost pulled the frame back to the whole body
+       every pass and the block showed the body again */
     try {
-      v.setOpacity("Skin", on ? 0.14 : 1);
-      v.setOpacity("Muscles", on ? 0.14 : 1);
-      v.setOpacity("Fat", on ? 0.14 : 1);
-      v.setOpacity("Bones", on ? 0.28 : 1);
-      v.setOpacity("Organs", 1);
+      Object.keys(want).forEach(function (cat) {
+        if (v.getOpacity && Math.abs(v.getOpacity(cat) - want[cat]) < 0.02) return;
+        v.setOpacity(cat, want[cat]);
+      });
     } catch (e) {}
   }
   /* the check the fit alone used to do for itself: the frame must be this organ's, at the distance
@@ -14636,9 +14639,10 @@ window.showRadiEyeToast = function(msg) {
     var id = heroKey.split("|")[0];
     var ok = false;
     heroPad = 2.1; heroPadFix = 6;
+    /* ghost first: the restyle makes the app refit, so the frame has to be the last thing set */
+    try { heroGhost(id); } catch (e) {}
     try { ok = heroFit(); } catch (e) { ok = false; }
     try { heroCut(id); } catch (e) {}
-    try { heroGhost(id); } catch (e) {}
     if (ok) heroFitKey = heroKey + "@" + Math.round(window.innerHeight);
     return ok;
   }
