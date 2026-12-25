@@ -14653,63 +14653,48 @@ window.showRadiEyeToast = function(msg) {
     if (!cd) return false;
     return heroWholeDist > 0 && Math.abs(cd - heroWholeDist) < 0.03 * heroWholeDist;
   }
+  /* The viewer host is the block. With the canvas and the block the same box, the app's own fit is
+     correct by construction: no ratio, no crop, no trigonometry to correct a geometry that should
+     not exist. This used to be a 546 tall host behind a 280 tall window. */
+  function heroHostToBlock() {
+    var host = doc.getElementById("viewer-host");
+    var win = heroEl && heroEl.querySelector(".sh-hero-3d");
+    if (!host || !win) return null;
+    var r = win.getBoundingClientRect();
+    if (r.height < 40 || r.width < 40) return null;
+    var st = host.style;
+    st.position = "fixed";
+    st.left = Math.round(r.left) + "px";
+    st.top = Math.round(r.top) + "px";
+    st.width = Math.round(r.width) + "px";
+    st.height = Math.round(r.height) + "px";
+    st.margin = "0";
+    st.clipPath = "none";
+    st.zIndex = "1";
+    return r;
+  }
+  var heroWholeKey = "";
+  function heroWholeNames() {
+    var v = window.viewer;
+    if (!v || !v.meshNames) return [];
+    try { return (v.meshNames() || []).slice(0, 400); } catch (e) { return []; }
+  }
+  function heroWholeOk() {
+    var d = window.__frameDbg;
+    if (!d || !d.targetDist || !heroWholeKey) return false;
+    return (d.names || []).length > 8;
+  }
   function heroWhole() {
     var v = window.viewer;
-    if (!v) return false;
-    var win = heroEl && heroEl.querySelector(".sh-hero-3d");
-    var cv = doc.querySelector("#viewer-host canvas");
-    if (!win || !cv) return false;
-    var band = win.getBoundingClientRect().height;
-    var Hc = cv.getBoundingClientRect().height;
-    if (band < 40 || Hc < 40) return false;
-    /* do not touch the frame: the app's own default already frames everything, and asking for a
-       frame again sets needReframe, which recomputes the distance and overwrites whatever I set.
-       Read the box the app produced, solve for the distance, and move only the distance. */
-    /* the model's own box, from the meshes themselves: the frame's number is only written when a
-       frame runs, and on a plain load there may not have been one */
-    var ex = [];
-    try { ex = v.meshExtents ? (v.meshExtents() || []) : []; } catch (e) { ex = []; }
-    if (!ex.length) return false;
-    var y0 = Infinity, y1 = -Infinity;
-    ex.forEach(function (e) { if (e && isFinite(e.y0)) y0 = Math.min(y0, e.y0); if (e && isFinite(e.y1)) y1 = Math.max(y1, e.y1); });
-    var boxH = y1 - y0;
-    if (!isFinite(boxH) || boxH <= 0) return false;
-    /* the target, not the eased value: the camera eases towards the target, so a factor taken from
-       the current distance while it is still moving overshoots on every pass */
-    var live = window.__camLive || {};
-    var cd = live.targetDist || live.dist || 0;
-    if (!cd) return false;
-    /* measure what is actually on screen instead of trusting a box: the visible mesh set at load is
-       a subset, and its union is not the body. The audit gives each structure's projected centre and
-       height in normalised device coordinates, so the body's real share of the viewport is one
-       subtraction, and the distance moves by exactly the ratio. Two passes converge. */
-    var target = 0.9 * band / Hc;
-    var names = (window.__frameDbg && (window.__frameDbg.names || []).length > 8) ? window.__frameDbg.names : ((v.meshNames && v.meshNames()) || []).slice(0, 200);
-    var a = null;
-    try { a = v.audit(names); } catch (e) { a = null; }
-    var lo = Infinity, hi = -Infinity;
-    if (a && a.structures) {
-      Object.keys(a.structures).forEach(function (k) {
-        var q = a.structures[k];
-        if (!q || !isFinite(q.ny)) return;
-        var h = isFinite(q.h) ? q.h : 0;
-        lo = Math.min(lo, q.ny - h / 2); hi = Math.max(hi, q.ny + h / 2);
-      });
-    }
-    var seen = (isFinite(lo) && isFinite(hi)) ? (hi - lo) / 2 : 0;
-    var factor = seen > 0 ? seen / target : 0;
-    if (!(factor > 0) || !isFinite(factor)) {
-      var fov = 35 * Math.PI / 180;
-      factor = (boxH / (2 * Math.tan(fov / 2) * target)) / cd;
-    }
-    if (Math.abs(factor - 1) > 0.04) {
-      try { if (v.zoom) v.zoom(factor); else return false; } catch (e) { return false; }
-    }
-    var need = cd;
-    heroWholeDist = need;
+    if (!v || !v.setProjection) return false;
+    var r = heroHostToBlock();
+    if (!r) return false;
+    var names = heroWholeNames();
+    if (!names.length) return false;
+    try { v.setProjection({ frame: { names: names, pad: 1.14 } }); } catch (e) { return false; }
+    heroWholeKey = "whole@" + Math.round(r.width) + "x" + Math.round(r.height) + "@" + names.length;
     window.__shDbg = window.__shDbg || {};
-    window.__shDbg.whole = { boxH: +boxH.toFixed(3), band: Math.round(band), canvas: Math.round(Hc), need: +need.toFixed(2), from: +cd.toFixed(2), to: +(((window.__camLive || {}).dist) || 0).toFixed(2) };
-    heroWholeKey = "whole@" + Math.round(band) + "x" + Math.round(Hc) + "@" + Math.round(boxH * 100);
+    window.__shDbg.whole = { host: [Math.round(r.width), Math.round(r.height)], names: names.length, dist: +(((window.__camLive || {}).targetDist) || 0).toFixed(2) };
     return true;
   }
   function heroLookOk() {
@@ -15039,16 +15024,8 @@ window.showRadiEyeToast = function(msg) {
          canvas again fought the fit: the heart ended up at scale 3.4 with the canvas at -466,-903
          and the block showed a small blurry patch. The block is a plain window into the canvas:
          clip the host to the block's own rect and leave the canvas alone. */
-      /* centre the organ in the block, not in the canvas (see heroCentreInBlock) */
-      heroCentreInBlock(ny);
-      var hostClip = doc.getElementById("viewer-host");
-      if (hostClip) {
-        var hr2 = hostClip.getBoundingClientRect();
-        hostClip.style.clipPath = "inset(" + Math.max(0, Math.round(wr.top - hr2.top)) + "px " +
-          Math.max(0, Math.round(hr2.right - wr.right)) + "px " +
-          Math.max(0, Math.round(hr2.bottom - wr.bottom)) + "px " +
-          Math.max(0, Math.round(wr.left - hr2.left)) + "px)";
-      }
+      /* the host is the block now, so the canvas is the block: the app's frame centres the organ
+         in it and there is nothing to clip or translate */
       return;
       /* the pad alone leaves the chest short of the window on a short screen, so the canvas
          is scaled about the chest's own centre until the chest measures the window's height.
@@ -15130,16 +15107,10 @@ window.showRadiEyeToast = function(msg) {
       /* organ callouts do not belong on the whole-body view */
       var call0 = doc.getElementById("sh-callouts");
       if (call0) call0.style.display = "none";
-      heroCentreInBlock(0);
-      var hostW = doc.getElementById("viewer-host");
-      if (hostW) {
-        var hw = hostW.getBoundingClientRect();
-        var bw = heroEl.querySelector(".sh-hero-3d").getBoundingClientRect();
-        hostW.style.clipPath = "inset(" + Math.max(0, Math.round(bw.top - hw.top)) + "px " +
-          Math.max(0, Math.round(hw.right - bw.right)) + "px " +
-          Math.max(0, Math.round(hw.bottom - bw.bottom)) + "px " +
-          Math.max(0, Math.round(bw.left - hw.left)) + "px)";
-      }
+      heroHostToBlock();
+      /* the whole body keeps the look live has: skeleton readable through the body, not a plain
+         opaque figure */
+      try { heroGhost("whole"); } catch (e) {}
       return;
     }
     var callOn = doc.getElementById("sh-callouts");
@@ -15878,7 +15849,9 @@ window.showRadiEyeToast = function(msg) {
     var model = doc.getElementById("sh-sec-model");
     if (!co || !model) return;
     var hr = hero.getBoundingClientRect(), mr = model.getBoundingClientRect();
-    var visible = mr.bottom > hr.top + 24 && mr.top < hr.bottom - 24;
+    /* no organ selected means no callouts: they point at organs that are not in focus */
+    var visible = !!((window.RADIEYE_CUR_ORGAN || "")) && mr.bottom > hr.top + 24 && mr.top < hr.bottom - 24;
+    if (!(window.RADIEYE_CUR_ORGAN || "")) visible = false;
     if (visible) co.classList.remove("sh-hide");
     else co.classList.add("sh-hide");
   }
