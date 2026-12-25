@@ -4863,6 +4863,9 @@ document.addEventListener("DOMContentLoaded", function () {
     rec.scene.add(gltfScene);
     rec.systems.add(sys);
     if (rec.onChunk) rec.onChunk(sys, gltfScene);
+    /* the shell listens for this instead of polling: the meshes exist from here on, so a frame
+       built before this point was built without them */
+    try { window.dispatchEvent(new CustomEvent("radieye:model-chunk", { detail: { sys: sys, name: name || "" } })); } catch (e) {}
   }
 
   /* v91: the spine arrives as 48 fitted nodes (C1..C7, T1..T12, L1..L5, sacrum, and 23 discs) in the
@@ -14665,6 +14668,17 @@ window.showRadiEyeToast = function(msg) {
     if (ok) heroFitKey = heroKey + "@" + Math.round(window.innerHeight);
     return ok;
   }
+  /* readiness is told, not timed: every time a model chunk lands, drop the cached look so the
+     next pass runs heroLook with the meshes that just arrived. */
+  try {
+    window.addEventListener("radieye:model-chunk", function (e) {
+      heroFitKey = ""; heroFitTryKey = ""; heroFitKeyAt = 0; heroFitLastTry = 0; heroLookTries = 0;
+      window.__shDbg = window.__shDbg || {};
+      window.__shDbg.chunks = (window.__shDbg.chunks || 0) + 1;
+      window.__shDbg.lastChunk = (e && e.detail && e.detail.sys) || "";
+      heroLinks();
+    });
+  } catch (e) {}
   function heroRender() {
     var viewer = doc.getElementById("viewer");
     if (!viewer) return;
