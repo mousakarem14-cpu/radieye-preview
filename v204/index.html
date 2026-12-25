@@ -2248,6 +2248,11 @@ html[data-theme="dark"] #sh-hero .sh-sec .sh-ts-chip { background: #0F1B26 !impo
 #sh-canvas-actions[data-sh-retired] { display: none !important; }
 /* callouts belong to the model block; they never float over other sections */
 #sh-callouts.sh-hide { display: none !important; }
+/* the Lab's status strip is not part of the model block */
+body.sh-hero-on #viewer-status { display: none !important; }
+#sh-hero .sh-sec-empty { display: none !important; }
+/* the "real scan" pill reads as a label, not as part of the picture */
+#sh-hero .sh-hero-tag.tag-real { top: auto; bottom: 8px; right: 8px; background: rgba(14,26,38,.82); color: #E8EEF4; border-color: rgba(255,255,255,.22); }
 
 </style>
 </head>
@@ -6309,6 +6314,12 @@ document.addEventListener("DOMContentLoaded", function () {
     // v89: zoom and centre on the region a projection covers, by mesh name.
     function frameNames(names, joint, pad) {
       if (!cur) return false;
+      /* A region frame owns the whole frustum. fitPosed centres a posed body by shifting the
+         projection with camera.setViewOffset and nothing cleared it afterwards, so every later
+         region frame was measured and placed against a frustum that was still 91px off. That is
+         the constant offset that put every organ at the same normalised y whatever its size and
+         whatever the distance. Clear it here, the way the isolate fit already does. */
+      if (camera.view && camera.view.enabled) { camera.clearViewOffset(); camera.updateProjectionMatrix(); }
       /* The model sits under the orientation and pivot groups, so the matrices have to be refreshed
          from the top of the tree: a lying body has different world bounds from a standing one. */
       let root = cur.scene; while (root.parent) root = root.parent;
@@ -6368,10 +6379,29 @@ document.addEventListener("DOMContentLoaded", function () {
       /* v95: a joint close-up is a small target, so the joint frames are allowed nearer than a
          whole-region frame. Without this the floor held every joint at 0.7 and a 0.14-unit joint
          filled a sixth of the canvas. */
-      targetDist = clamp(extent * 2.6 * (pad || 1), (joint && joint.length === 2) ? 0.28 : ((pad && pad < 1) ? 0.32 : 0.7), 6.5);
+      /* the camera cannot be nearer to the target than the body's own surface, otherwise a small
+         organ pulls it inside the chest and the ribs fill the frame. The floor is derived from the
+         visible body box along the view axis, not from a constant. Joints are on the surface, so
+         they keep their own lower floor. */
+      let bodyFloor = 0.7;
+      if (!(joint && joint.length === 2)) {
+        try {
+          const bb = new THREE.Box3(); let anyB = false;
+          cur.scene.traverse((o) => { if (o.isMesh && effectivelyVisible(o)) { bb.expandByObject(o); anyB = true; } });
+          if (anyB && !bb.isEmpty()) {
+            const bs = bb.getSize(new THREE.Vector3());
+            const halfDepth = Math.abs(bs.z * Math.cos(elev)) / 2 + Math.abs(bs.y * Math.sin(elev)) / 2;
+            bodyFloor = Math.max((pad && pad < 1) ? 0.32 : 0.45, halfDepth * 1.15 + camera.near * 3);
+          }
+        } catch (e) {}
+      }
+      targetDist = clamp(extent * 2.6 * (pad || 1), (joint && joint.length === 2) ? 0.28 : bodyFloor, 6.5);
       /* v89: the depth matters too, because a lying body runs along z. */
       tFramePanX = c.x; tFramePanY = c.y; tFramePanZ = c.z;
       lastFrameBox = { x: +c.x.toFixed(3), y: +c.y.toFixed(3), z: +c.z.toFixed(3), sx: +size.x.toFixed(3), sy: +size.y.toFixed(3), sz: +size.z.toFixed(3) };
+      window.__frameDbg = { names: (names || []).slice(), missing: missing.slice(), c: [+c.x.toFixed(3), +c.y.toFixed(3), +c.z.toFixed(3)],
+        size: [+size.x.toFixed(3), +size.y.toFixed(3), +size.z.toFixed(3)], extent: +extent.toFixed(3), targetDist: +targetDist.toFixed(3),
+        pad: pad === undefined ? null : pad, viewOffset: (camera.view && camera.view.enabled) ? camera.view.offsetY : null };
       return true;
     }
     function drawFrame() {
@@ -6454,6 +6484,9 @@ document.addEventListener("DOMContentLoaded", function () {
       else if (orientMode === "prone") camera.up.set(0, 0, 1);
       else camera.up.set(0, 1, 0);
       camera.lookAt(cx, cy, cz);
+      window.__camDbg = { pos: camera.position.toArray().map(v => +v.toFixed(3)), target: [+cx.toFixed(3), +cy.toFixed(3), +cz.toFixed(3)],
+        dist: +dist.toFixed(3), elev: +elev.toFixed(3), yaw: +yaw.toFixed(3),
+        viewOffset: (camera.view && camera.view.enabled) ? camera.view.offsetY : null, viewH: (camera.view && camera.view.enabled) ? camera.view.height : null };
       /* yaw turns the model, not the camera, so a beam-defined view needs it at zero or the pan
          target and the camera disagree and the subject sits off-centre */
       pivot.rotation.y = beamDir ? 0 : yaw;
@@ -14523,7 +14556,7 @@ window.showRadiEyeToast = function(msg) {
 
 
   /* ---------- the hero: the model and the real image in one card ---------- */
-  var heroEl = null, heroImg = null, heroKey = "", heroFitKey = "", heroOff = 0, heroPad = 1.34, heroPadFix = 0;
+  var heroEl = null, heroImg = null, heroKey = "", heroFitKey = "", heroOff = 0, heroPad = 2.1, heroPadFix = 6;
 
   function heroPickImage(id) {
     var list = (typeof DATA !== "undefined" && DATA && DATA.IMAGES) || (window.DATA && window.DATA.IMAGES) || [];
@@ -14547,6 +14580,37 @@ window.showRadiEyeToast = function(msg) {
     return o ? (LANG === "ar" && o.ar ? o.ar : o.en) : id;
   }
 
+  var heroGhostKey = "";
+  var heroImgFailed = "";
+  /* The organ sits behind its own anterior wall: skin, muscle and a sternum. Ghosting alone does
+     not open that, so the near wall comes off with the app's own cut plane. Coronal is the
+     anterior-posterior normal in this viewer (sagittal is X, axial is Y, coronal is Z), the plane
+     is kept where n.x + c >= 0, so a constant in front of the organ's near face keeps the body and
+     removes the wall. It is re-derived on every selection change, and set far away for the whole
+     body so a body is never left opened. */
+  function heroCut(id) {
+    var v = window.viewer;
+    if (!v || !v.setCut || !v.setCutAxis) return;
+    var d = window.__frameDbg;
+    var on = !!id && id !== "whole" && id !== "whole_body";
+    try {
+      if (!on || !d || !d.c || !d.size) { v.setCut(999); return; }
+      v.setCutAxis("coronal");
+      v.setCut(d.c[2] + d.size[2] / 2);
+    } catch (e) {}
+  }
+  function heroGhost(id) {
+    var v = window.viewer;
+    if (!v || !v.setOpacity) return;
+    var on = !!id && id !== "whole" && id !== "whole_body";
+    try {
+      v.setOpacity("Skin", on ? 0.14 : 1);
+      v.setOpacity("Muscles", on ? 0.14 : 1);
+      v.setOpacity("Fat", on ? 0.14 : 1);
+      v.setOpacity("Bones", on ? 0.28 : 1);
+      v.setOpacity("Organs", 1);
+    } catch (e) {}
+  }
   function heroRender() {
     var viewer = doc.getElementById("viewer");
     if (!viewer) return;
@@ -14569,6 +14633,30 @@ window.showRadiEyeToast = function(msg) {
     }
     var id = window.RADIEYE_CUR_ORGAN || "";
     var pick = id ? heroPickImage(id) : null;
+    /* the model block and the imaging block are different surfaces: the model follows the organ
+       he selected, the imaging block only shows a scan that really is that organ's. A scan of the
+       chest is not a picture of the heart, and a caption over an empty frame is worse than none. */
+    if (pick && pick.organ && id && pick.organ !== id) pick = null;
+    /* ghosting: the selected organ has to be visible through the body it sits in. Bones stay a
+       faint cage so he can tell where he is, skin/muscle/fat drop further, organs stay solid.
+       The model exposes opacity per category, so this is the model's own path, not a stand-in. */
+    var gkey = "ghost:" + id;
+    if (heroGhostKey !== gkey) {
+      heroGhostKey = gkey;
+      heroGhost(id);
+      /* the opacity change makes the app restyle and refit, which pulls the camera back to the
+         body; the region frame is re-applied after it so the organ stays the thing in the block */
+      heroFitKey = "";
+      heroPad = 2.1; heroPadFix = 6;
+      setTimeout(function () { try { heroFit(); } catch (e) {} try { heroCut(id); } catch (e) {} }, 220);
+    }
+    var imgSec = doc.getElementById("sh-sec-imaging");
+    var imgEl = heroImg.querySelector("img");
+    /* the section shows only when a picture is really there: a caption over an empty frame is a
+       promise we cannot keep. The old gate also waited for a "drag|rotate" status line, which a
+       model with no pose rig never prints, so the image was never even requested. */
+    var shown = !!(pick && imgEl && imgEl.getAttribute("src") && imgEl.naturalWidth > 0 && heroImgFailed !== pick.src);
+    if (imgSec) imgSec.classList.toggle("sh-sec-empty", !shown);
     if (!pick) {
       /* nothing chosen yet: lead with an organ that has a real image to show */
       var all = ((typeof DATA !== "undefined" && DATA && DATA.IMAGES) || []).filter(function (m) { return m && m.organ && m.src; });
@@ -14598,6 +14686,18 @@ window.showRadiEyeToast = function(msg) {
         var want = pick.src;
         var put = function () {
           if (img.getAttribute("data-want") !== want) return;
+          /* a caption over an empty frame promises a picture we do not have: if the file fails,
+             the frame and the caption both go, and the section says so plainly instead */
+          img.onerror = function () {
+            heroImgFailed = want;
+            var sec = doc.getElementById("sh-sec-imaging");
+            if (sec) { sec.classList.add("sh-sec-empty"); }
+          };
+          img.onload = function () {
+            heroImgFailed = "";
+            var sec = doc.getElementById("sh-sec-imaging");
+            if (sec) { sec.classList.remove("sh-sec-empty"); }
+          };
           img.src = want;
           heroImg.classList.remove("waiting");
         };
@@ -14609,11 +14709,11 @@ window.showRadiEyeToast = function(msg) {
         };
         var v = doc.getElementById("viewer");
         var st = doc.getElementById("viewer-status");
-        if (v && v.classList.contains("active") && st && /drag|rotate/i.test(st.textContent || "")) begin();
+        if (v && v.classList.contains("active") && st && !/Preparing|did not load/i.test(st.textContent || "")) begin();
         else {
           var iv = setInterval(function () {
             var s2 = doc.getElementById("viewer-status");
-            if (s2 && /drag|rotate/i.test(s2.textContent || "")) { clearInterval(iv); begin(); }
+            if (s2 && s2.textContent && !/Preparing|did not load/i.test(s2.textContent)) { clearInterval(iv); begin(); }
           }, 250);
           setTimeout(function () { clearInterval(iv); begin(); }, 6000);
         }
@@ -14664,7 +14764,10 @@ window.showRadiEyeToast = function(msg) {
       return (res && res.structures) ? names.map(function (n) { return res.structures[n]; }).filter(Boolean) : [];
     };
     var parts = pick(own, a);
-    if (parts.length) return { audit: a, parts: parts, names: own };
+    /* only the names the model really has: asking the fit for heart_l and heart_r, which do not
+       exist, made the frame log a target-not-found warning and fall back to the rib cage */
+    var found = own.filter(function (n) { return a && a.structures && a.structures[n]; });
+    if (parts.length) return { audit: a, parts: parts, names: found.length ? found : own };
     /* the model has no mesh of its own for this organ (the lungs are painted on the chest),
        so the chest the app frames for the thorax is what the point can honestly mark */
     if (heroOrganRouteOn()) return null;
@@ -14675,13 +14778,33 @@ window.showRadiEyeToast = function(msg) {
     var cp = pick(chest, b2);
     return cp.length ? { audit: b2, parts: cp, names: chest } : null;
   }
+  /* The block sits above the canvas centre, so a fit that centres in the canvas leaves the organ
+     low. A pure translate, no scale: the scale was what made the blurry patch. It is re-applied
+     from a fresh measurement on every pass, because the camera eases after the fit and a shift
+     computed once from the pre-ease position pushed the canvas off the block. */
+  function heroCentreInBlock(ny) {
+    var cv = doc.querySelector("#viewer-host canvas");
+    var win = heroEl && heroEl.querySelector(".sh-hero-3d");
+    if (!cv || !win || !isFinite(ny)) return;
+    var wr = win.getBoundingClientRect(), cr = cv.getBoundingClientRect();
+    var Hc = cr.height;
+    if (Hc < 40) return;
+    var organScreenY = cr.top + (1 - ny) / 2 * Hc;
+    var blockCentreY = wr.top + wr.height / 2;
+    var shiftPx = Math.round(organScreenY - blockCentreY);
+    cv.style.transformOrigin = "";
+    cv.style.transform = shiftPx ? "translateY(-" + shiftPx + "px)" : "none";
+  }
   function heroFit() {
     var v = window.viewer;
     var win = heroEl && heroEl.querySelector(".sh-hero-3d");
     var cv = doc.querySelector("#viewer-host canvas");
     if (!v || !v.audit || !v.setProjection || !win || !cv) return false;
     var st = (doc.getElementById("viewer-status") || {}).textContent || "";
-    if (!/ready|loaded|Drag to rotate/i.test(st)) return false;
+    /* the model reports itself with several lines ("Drag to rotate", "Pose tools are not available
+       for this model"), and the old test only accepted the first, which silently blocked the fit
+       on every model without a pose rig. Only the two states that mean "not up yet" stop it. */
+    if (!st || /Preparing|did not load/i.test(st)) return false;
     var anch = heroAnchor(heroKey.split("|")[0]);
     if (!anch) return false;
     var a = anch.audit, parts = anch.parts;
@@ -14738,6 +14861,22 @@ window.showRadiEyeToast = function(msg) {
       }
       var yNow = cr.top + (1 - ny) / 2 * Hc;
       heroOff = Math.round(yNow - (wr.top + band / 2));
+      /* The card era needed the canvas scaled and slid to fake a window out of a thin strip. The
+         model block is a real box now and the app's own frame puts the organ in it, so scaling the
+         canvas again fought the fit: the heart ended up at scale 3.4 with the canvas at -466,-903
+         and the block showed a small blurry patch. The block is a plain window into the canvas:
+         clip the host to the block's own rect and leave the canvas alone. */
+      /* centre the organ in the block, not in the canvas (see heroCentreInBlock) */
+      heroCentreInBlock(ny);
+      var hostClip = doc.getElementById("viewer-host");
+      if (hostClip) {
+        var hr2 = hostClip.getBoundingClientRect();
+        hostClip.style.clipPath = "inset(" + Math.max(0, Math.round(wr.top - hr2.top)) + "px " +
+          Math.max(0, Math.round(hr2.right - wr.right)) + "px " +
+          Math.max(0, Math.round(hr2.bottom - wr.bottom)) + "px " +
+          Math.max(0, Math.round(wr.left - hr2.left)) + "px)";
+      }
+      return;
       /* the pad alone leaves the chest short of the window on a short screen, so the canvas
          is scaled about the chest's own centre until the chest measures the window's height.
          One composited transform, no per-frame work. */
@@ -14773,7 +14912,7 @@ window.showRadiEyeToast = function(msg) {
     /* frame the model into the card's 3D window: the organ must be visible in the top half */
     /* frame the camera on the organ itself: its own centre, its own size */
     var fitKey = heroKey + "@" + Math.round(window.innerHeight);
-    if (heroFitKey !== fitKey && (heroPad = 1.34, heroPadFix = 0, heroFit())) heroFitKey = fitKey;
+    if (heroFitKey !== fitKey && (heroPad = 2.1, heroPadFix = 6, heroFit())) heroFitKey = fitKey;
     var box = heroEl.getBoundingClientRect();
     var card = heroImg.getBoundingClientRect();
     if (!box.height || !card.height) return;
@@ -14809,6 +14948,7 @@ window.showRadiEyeToast = function(msg) {
         var nx = 0, ny = 0;
         hParts.forEach(function (p2) { nx += p2.nx; ny += p2.ny; });
         nx /= hParts.length; ny /= hParts.length;
+        heroCentreInBlock(ny);
         var hr = host.getBoundingClientRect();
         pt = [
           hr.left - box.left + (nx + 1) / 2 * hr.width,
@@ -14818,7 +14958,12 @@ window.showRadiEyeToast = function(msg) {
     } catch (e) { pt = null; }
     if (!pt) pt = [box.width / 2, box.height * 0.32];
     /* keep the anchor inside the model area, above the card */
-    pt[1] = Math.min(pt[1], card.top - box.top - 24);
+    /* the label has to stay inside the model block: the card rect used to do this clamp, and the
+       card is now the imaging block far below, so the clamp did nothing and the label ran under
+       the controls panel */
+    var blockRect = doc.querySelector("#sh-sec-model .sh-hero-3d");
+    var limitY = blockRect ? (blockRect.bottom - box.top - 26) : (card.top - box.top - 24);
+    pt[1] = Math.min(pt[1], limitY);
     pt[0] = Math.max(24, Math.min(box.width - 24, pt[0]));
 
     var end = [card.left - box.left + card.width / 2, card.top - box.top];
@@ -14838,7 +14983,9 @@ window.showRadiEyeToast = function(msg) {
     var last = "";
     setInterval(function () {
       var v = doc.getElementById("viewer");
-      if (!v || !v.classList.contains("active")) return;
+      var on = !!(v && v.classList.contains("active"));
+      doc.body.classList.toggle("sh-hero-on", on);
+      if (!on) return;
       var id = (window.RADIEYE_CUR_ORGAN || "") + "|" + (((typeof DATA !== "undefined" && DATA && DATA.IMAGES) || []).length);
       if (id !== last) { last = id; heroRender(); } else { heroLinks(); }
     }, 700);
@@ -15342,10 +15489,66 @@ window.showRadiEyeToast = function(msg) {
        3D window above its own area and leaves the clip measuring a thin band. Start at the top. */
     var hero = doc.getElementById("sh-hero");
     if (hero && hero.scrollTop) hero.scrollTop = 0;
-    heroPad = 1.34; heroPadFix = 0; heroFitKey = "";
+    heroPad = 2.1; heroPadFix = 6; heroFitKey = "";
     try { heroFit(); } catch (e) {}
   }
   window.addEventListener("resize", function () { setTimeout(refitOnResize, 120); });
+  /* The canvas must take its geometry from the model block's live box, not from a measurement
+     taken once at startup. Anything that moves the block after that measurement - an image
+     loading and shifting the layout, a tab change, the theme switching, the block becoming
+     visible - used to leave the canvas sized and placed from the stale box, and the block then
+     showed empty background while the model was drawn somewhere off it. */
+  var heroBoxObs = null;
+  function syncHeroBox() {
+    /* the renderer keeps whatever size it was last given, and a viewport or layout change that
+       lands between measurements leaves the canvas sized and placed from the old box: at 360x640
+       it measured 392x466 at -16,-13 while the block was 344x256 at 8,112. Size it from the host's
+       live box and let the app redraw at that size. */
+    try {
+      var host = doc.getElementById("viewer-host");
+      var cv = host && host.querySelector("canvas");
+      if (host && cv) {
+        var w = Math.max(1, Math.round(host.clientWidth)), h = Math.max(1, Math.round(host.clientHeight));
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var bw = Math.round(w * dpr), bh = Math.round(h * dpr);
+        /* CSS size is written on every pass and only ever from CSS pixels. The device ratio belongs
+           to the backing store alone: any path that writes style width/height from canvas.width or
+           drawingBufferWidth lays the canvas out at DPR times its real size (1560x1880 for a
+           390x470 viewport, at DPR 4), and a re-measure cannot catch it because the number it
+           measures is already wrong. */
+        if (cv.style.width !== w + "px") cv.style.width = w + "px";
+        if (cv.style.height !== h + "px") cv.style.height = h + "px";
+        if (cv.width !== bw || cv.height !== bh) {
+          cv.width = bw;
+          cv.height = bh;
+          try { if (window.viewer && window.viewer.refresh) window.viewer.refresh(); } catch (e2) {}
+        }
+      }
+    } catch (e) {}
+    try { refitOnResize(); } catch (e) {}
+  }
+  function watchHeroBox() {
+    var blk = doc.querySelector("#sh-sec-model .sh-hero-3d");
+    if (!blk) return false;
+    if (heroBoxObs) heroBoxObs.disconnect();
+    if (typeof ResizeObserver !== "undefined") {
+      heroBoxObs = new ResizeObserver(function () { syncHeroBox(); });
+      heroBoxObs.observe(blk);
+    }
+    var im = doc.querySelector("#sh-hero-img img");
+    if (im && !im.__shLoadBound) {
+      im.__shLoadBound = 1;
+      im.addEventListener("load", function () { setTimeout(syncHeroBox, 60); });
+      im.addEventListener("error", function () { setTimeout(syncHeroBox, 60); });
+    }
+    if (typeof MutationObserver !== "undefined" && !window.__shThemeObs) {
+      window.__shThemeObs = new MutationObserver(function () { setTimeout(syncHeroBox, 80); });
+      window.__shThemeObs.observe(doc.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    }
+    return true;
+  }
+  [900, 1600, 2600, 4200, 6500].forEach(function (ms) { setTimeout(watchHeroBox, ms); });
+  setInterval(watchHeroBox, 3000);
   [500, 1200, 2400, 4000, 6000].forEach(function (ms) { setTimeout(refitOnResize, ms); });
 
 
@@ -15436,7 +15639,7 @@ window.showRadiEyeToast = function(msg) {
     heroSections();
     var hero = doc.getElementById("sh-hero");
     if (hero) hero.scrollTop = 0;
-    heroPad = 1.34; heroPadFix = 0; heroFitKey = "";
+    heroPad = 2.1; heroPadFix = 6; heroFitKey = "";
     try { heroFit(); } catch (e) {}
   }
   [700, 1500, 2600, 4000, 6000].forEach(function (ms) { setTimeout(heroSectionsAndFit, ms); });
