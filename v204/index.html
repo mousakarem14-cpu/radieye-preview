@@ -14661,9 +14661,15 @@ window.showRadiEyeToast = function(msg) {
   function heroGhost(id) {
     var v = window.viewer;
     if (!v || !v.setOpacity) return;
-    /* the whole body keeps the app's own look; only a selected organ is ghosted */
+    /* THE WHOLE BODY IS NEVER TOUCHED HERE. The model's own skin is authored semi-transparent,
+       which is the look of the opening screen: skeleton and organs readable through the body. This
+       function used to write opacity 1 for every category on the whole-body path, and that one write
+       is what painted the opaque mannequin: whether it landed depended on whether the app had
+       already put its own value in, so the opening screen flipped between the two looks inside a
+       single load and the old harness could catch either one. Only a selected organ is ghosted. */
     if (!id) return;
     var on = !!id && id !== "whole" && id !== "whole_body";
+    if (!on) return;
     var want = { Skin: on ? 0.14 : 1, Muscles: on ? 0.14 : 1, Fat: on ? 0.14 : 1, Bones: on ? 0.28 : 1, Organs: 1 };
     /* only set what differs: every setOpacity restyles the model and the app refits the camera
        after a restyle, so re-applying an unchanged ghost pulled the frame back to the whole body
@@ -14737,10 +14743,11 @@ window.showRadiEyeToast = function(msg) {
     var d = window.__frameDbg;
     if (!d || !d.targetDist || !heroWholeKey) return false;
     if ((d.names || []).length <= 8) return false;
-    /* the ghost is part of the default view, so it is checked here too: on a cold load the app
-       restyles the model after the first pass and the skin goes opaque again */
-    var v = window.viewer;
-    if (v && v.getOpacity) return Math.abs(v.getOpacity("Skin") - 0.14) < 0.02;
+    /* No opacity condition here. The whole body's look is the model's own, and the category
+       opacity readback cannot see it: it reported 1 over an opaque picture and 1 over the ghost,
+       because the skin's transparency is authored on the mesh's material, not in the category
+       table. Asserting a number that does not track the picture is what let the mannequin through.
+       The ghost is checked on the rendered block instead: the bone-share / median-luminance gate. */
     return true;
   }
   function heroWhole() {
