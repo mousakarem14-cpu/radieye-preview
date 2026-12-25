@@ -14728,17 +14728,10 @@ window.showRadiEyeToast = function(msg) {
        model with no pose rig never prints, so the image was never even requested. */
     var shown = !!(pick && imgEl && imgEl.getAttribute("src") && imgEl.naturalWidth > 0 && heroImgFailed !== pick.src);
     if (imgSec) imgSec.classList.toggle("sh-sec-empty", !shown);
-    if (!pick) {
-      /* nothing chosen yet: lead with an organ that has a real image to show */
-      var all = ((typeof DATA !== "undefined" && DATA && DATA.IMAGES) || []).filter(function (m) { return m && m.organ && m.src; });
-      var pref = ["lungs", "heart", "liver", "kidneys", "brain"];
-      var first = null;
-      for (var pi = 0; pi < pref.length && !first; pi++) {
-        first = all.filter(function (m) { return m.organ === pref[pi]; })[0] || null;
-      }
-      first = first || all[0];
-      if (first && !id) { id = first.organ; pick = heroPickImage(id); }
-    }
+    /* nothing chosen yet means the whole model, not a guess at an organ. The block used to lead
+       with the first organ that had a picture, which framed the page on the lungs before anyone
+       tapped, and on a cold load the anchor for it fell back to the rib cage. The page opens on
+       the whole body; framing on an organ happens only after he taps one. */
     var key = id + "|" + (pick ? pick.src : "none");
     if (key !== heroKey) {
       heroKey = key;
@@ -15032,6 +15025,13 @@ window.showRadiEyeToast = function(msg) {
         var hits = r2.bottom > card.top - 2 && r2.top < card.bottom && r2.right > card.left && r2.left < card.right;
         ch.style.visibility = hits ? "hidden" : "";
       }
+    }
+    if (!heroKey.split("|")[0]) {
+      /* whole body: no label, no leader line, nothing to point at */
+      svg.innerHTML = "";
+      var lab0 = heroEl.querySelector(".sh-hero-organ");
+      if (lab0) lab0.style.display = "none";
+      return;
     }
     var label = heroEl.querySelector(".sh-hero-organ");
     if (!label) {
