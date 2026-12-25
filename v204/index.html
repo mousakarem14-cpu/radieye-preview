@@ -2255,6 +2255,26 @@ body.sh-hero-on #viewer-status { display: none !important; }
 #sh-hero .sh-hero-tag.tag-real { top: auto; bottom: 8px; right: 8px; background: rgba(14,26,38,.82); color: #E8EEF4; border-color: rgba(255,255,255,.22); }
 
 
+
+/* The viewer host becomes the model block. Same selector and same specificity as the sheet's own
+   pinned rule, declared later so it wins, and driven by variables the shell sets from the block's
+   rect. The block's height is its own explicit clamp, so nothing here depends on a rect that is
+   still settling. */
+body.sh .layer#viewer.active > #viewer-host.sh-host-block {
+  position: fixed !important;
+  inset: auto !important;
+  top: var(--sh-host-top, 0px) !important;
+  left: var(--sh-host-left, 0px) !important;
+  width: var(--sh-host-w, 100%) !important;
+  height: var(--sh-host-h, 280px) !important;
+  margin: 0 !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+}
+
+/* the whole-body view has nothing to point at: the callouts belong to a selected organ */
+body.sh-whole #sh-callouts { display: none !important; }
+
 </style>
 </head>
 <body>
@@ -14663,15 +14683,20 @@ window.showRadiEyeToast = function(msg) {
     if (!host || !win) return null;
     var r = win.getBoundingClientRect();
     if (r.height < 40 || r.width < 40) return null;
-    var st = host.style;
-    st.position = "fixed";
-    st.left = Math.round(r.left) + "px";
-    st.top = Math.round(r.top) + "px";
-    st.width = Math.round(r.width) + "px";
-    st.height = Math.round(r.height) + "px";
-    st.margin = "0";
-    st.clipPath = "none";
-    st.zIndex = "1";
+    host.classList.add("sh-host-block");
+    /* a transformed ancestor makes position:fixed resolve against that ancestor, not the viewport,
+       so the placement is corrected by the measured error rather than assumed: one pass lands it,
+       and every later pass keeps it there if the layout shifts */
+    var want = { top: r.top, left: r.left, w: r.width, h: r.height };
+    var cur = host.getBoundingClientRect();
+    var dTop = Math.round(want.top - cur.top), dLeft = Math.round(want.left - cur.left);
+    var prevTop = parseFloat(host.style.getPropertyValue("--sh-host-top")) || 0;
+    var prevLeft = parseFloat(host.style.getPropertyValue("--sh-host-left")) || 0;
+    host.style.setProperty("--sh-host-top", Math.round(prevTop + dTop) + "px");
+    host.style.setProperty("--sh-host-left", Math.round(prevLeft + dLeft) + "px");
+    host.style.setProperty("--sh-host-w", Math.round(want.w) + "px");
+    host.style.setProperty("--sh-host-h", Math.round(want.h) + "px");
+    host.style.clipPath = "none";
     return r;
   }
   var heroWholeKey = "";
@@ -14692,7 +14717,7 @@ window.showRadiEyeToast = function(msg) {
     if (!r) return false;
     var names = heroWholeNames();
     if (!names.length) return false;
-    try { v.setProjection({ frame: { names: names, pad: 1.14 } }); } catch (e) { return false; }
+    try { v.setProjection({ frame: { names: names, pad: 0.74 } }); } catch (e) { return false; }
     heroWholeKey = "whole@" + Math.round(r.width) + "x" + Math.round(r.height) + "@" + names.length;
     window.__shDbg = window.__shDbg || {};
     window.__shDbg.whole = { host: [Math.round(r.width), Math.round(r.height)], names: names.length, dist: +(((window.__camLive || {}).targetDist) || 0).toFixed(2) };
@@ -15061,6 +15086,9 @@ window.showRadiEyeToast = function(msg) {
        live). This used to re-home them into the card every 700ms, and once the sections moved
        them out it threw insertBefore on every pass, which killed the render loop and left the
        3D canvas cleared. Placement happens in one place only. */
+    /* every pass, not once: moving the host changes the layout, which moves the block, so the
+       placement has to be re-read rather than latched */
+    heroHostToBlock();
     var pillSub = doc.getElementById("sh-pill-sub");
     if (pillSub) pillSub.textContent = " · " + heroShowName(heroKey.split("|")[0]);
     /* frame the model into the card's 3D window: the organ must be visible in the top half */
@@ -15108,12 +15136,14 @@ window.showRadiEyeToast = function(msg) {
       /* organ callouts do not belong on the whole-body view */
       var call0 = doc.getElementById("sh-callouts");
       if (call0) call0.style.display = "none";
+      doc.body.classList.add("sh-whole");
       heroHostToBlock();
       /* the whole body keeps the look live has: skeleton readable through the body, not a plain
          opaque figure */
       try { heroGhost("whole"); } catch (e) {}
       return;
     }
+    doc.body.classList.remove("sh-whole");
     var callOn = doc.getElementById("sh-callouts");
     if (callOn && callOn.style.display === "none") callOn.style.display = "";
     var label = heroEl.querySelector(".sh-hero-organ");
