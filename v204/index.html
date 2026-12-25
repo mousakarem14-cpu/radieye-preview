@@ -14558,7 +14558,7 @@ window.showRadiEyeToast = function(msg) {
 
 
   /* ---------- the hero: the model and the real image in one card ---------- */
-  var heroEl = null, heroImg = null, heroKey = "", heroFitKey = "", heroFitTryKey = "", heroFitKeyAt = 0, heroFitLastTry = 0, heroLookAt = 0, heroFitDist = 0, heroOff = 0, heroPad = 2.1, heroPadFix = 6;
+  var heroEl = null, heroImg = null, heroKey = "", heroFitKey = "", heroFitTryKey = "", heroFitKeyAt = 0, heroFitLastTry = 0, heroLookAt = 0, heroLookTries = 0, heroFitDist = 0, heroOff = 0, heroPad = 2.1, heroPadFix = 6;
 
   function heroPickImage(id) {
     var list = (typeof DATA !== "undefined" && DATA && DATA.IMAGES) || (window.DATA && window.DATA.IMAGES) || [];
@@ -14629,8 +14629,10 @@ window.showRadiEyeToast = function(msg) {
        heroAnchor falls back to for organs without a mesh */
     var own = [];
     try { own = heroParts(id) || []; } catch (e) { own = []; }
-    var ownThere = own.filter(function (n) { return f.indexOf(n) >= 0; });
-    if (own.length) namesOk = ownThere.length > 0;
+    var inModel = 0;
+    try { var mn = (window.viewer && window.viewer.meshNames) ? (window.viewer.meshNames() || []) : []; inModel = mn.length; } catch (e) { inModel = 0; }
+    var haveOwn = own.filter(function (n) { return f.indexOf(n) >= 0; });
+    if (own.length && inModel) namesOk = haveOwn.length > 0;
     var distOk = heroFitDist > 0 && Math.abs(((d && d.targetDist) || 0) - heroFitDist) < 0.08;
     var on = !!id && id !== "whole" && id !== "whole_body";
     var ghostOk = true;
@@ -14977,9 +14979,12 @@ window.showRadiEyeToast = function(msg) {
        twice is harmless. It is called from this pass only, and again whenever the selection, the
        extents or the box change, or whenever the check below fails. */
     var nowMs = Date.now();
-    if (heroFitTryKey !== fitKey) { heroFitTryKey = fitKey; heroFitKeyAt = nowMs; heroFitLastTry = 0; }
-    if (!heroLookOk() && (nowMs - heroFitLastTry) > 900 && (nowMs - heroFitKeyAt) < 20000) {
-      heroFitLastTry = nowMs;
+    if (heroFitTryKey !== fitKey) { heroFitTryKey = fitKey; heroFitKeyAt = nowMs; heroFitLastTry = 0; heroLookTries = 0; }
+    /* stop on readiness, never on a timer: on a cold load the meshes can arrive after any window
+       I pick, and a window that closes is how the block ended up showing the whole body while my
+       own run showed the heart. The counter is only a runaway stop, not a readiness rule. */
+    if (!heroLookOk() && (nowMs - heroFitLastTry) > 700 && heroLookTries < 150) {
+      heroFitLastTry = nowMs; heroLookTries++;
       heroLook();
     }
     var box = heroEl.getBoundingClientRect();
