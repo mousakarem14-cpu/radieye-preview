@@ -14584,7 +14584,10 @@ window.showRadiEyeToast = function(msg) {
     if (key !== heroKey) {
       heroKey = key;
       var img = heroImg.querySelector("img");
-      var cap = heroImg.querySelector(".sh-hero-cap");
+      /* the sections own the caption now: it lives in the imaging block, not inside the
+         image frame, so it is looked up on the document instead of inside heroImg */
+      var cap = doc.querySelector(".sh-hero-cap") || heroImg.querySelector(".sh-hero-cap");
+      if (!img || !cap) return;
       if (pick) {
         /* the scan must not race the model: it starts after the 3D has its first
            interactive frame, in a frame of the same height, so nothing jumps */
@@ -14760,10 +14763,11 @@ window.showRadiEyeToast = function(msg) {
   function heroLinks() {
     if (!heroEl || !heroImg) return;
     var svg = heroEl.querySelector("#sh-hero-link");
-    var blend = doc.getElementById("sh-blend");
-    if (blend && blend.parentNode !== heroEl && heroImg) heroEl.insertBefore(blend, heroImg);
-    var acts = doc.getElementById("sh-canvas-actions");
-    if (acts && acts.parentNode !== heroEl) heroEl.appendChild(acts);
+    if (!svg) return;
+    /* the blend card and the chip row belong to the sections now (heroSections owns where they
+       live). This used to re-home them into the card every 700ms, and once the sections moved
+       them out it threw insertBefore on every pass, which killed the render loop and left the
+       3D canvas cleared. Placement happens in one place only. */
     var pillSub = doc.getElementById("sh-pill-sub");
     if (pillSub) pillSub.textContent = " · " + heroShowName(heroKey.split("|")[0]);
     /* frame the model into the card's 3D window: the organ must be visible in the top half */
