@@ -14826,6 +14826,14 @@ window.showRadiEyeToast = function(msg) {
     if (own0.length && !have) { heroEnsureOrgan(id); return false; }
     var ok = false;
     heroPad = 1.75; heroPadFix = 6;
+    /* the sternum goes out through the viewer's visibility pass, once, and before the frame below: the
+       hide does not touch the camera, and the frame stays the last thing set. It is asserted here as
+       well as at selection because a cold load can have the organ meshes already in the model by the
+       time the sheet opens, and then the selection path never runs. */
+    try {
+      var vv0 = window.viewer;
+      if (vv0 && vv0.setMeshHidden && !(vv0.meshHidden && vv0.meshHidden("sternum"))) vv0.setMeshHidden("sternum", true);
+    } catch (e5) {}
     /* ghost first: the restyle makes the app refit, so the frame has to be the last thing set */
     try { heroGhost(id); } catch (e) {}
     try { ok = heroFit(); } catch (e) { ok = false; }
