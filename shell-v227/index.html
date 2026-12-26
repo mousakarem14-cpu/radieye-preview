@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>RadiEye v227 — start, home and the anatomy workspace</title>
+<meta name="description" content="RadiEye prototype: the app's own sections and content inside the v225 visual shell." />
+<link rel="stylesheet" href="./style.css" />
+<script type="importmap">
+{"imports":{
+  "three":"../vendor/three/three.module.js",
+  "three/addons/controls/OrbitControls.js":"../vendor/three/addons/controls/OrbitControls.js",
+  "three/addons/loaders/GLTFLoader.js":"../vendor/three/addons/loaders/GLTFLoader.js",
+  "three/addons/libs/meshopt_decoder.module.js":"../vendor/three/addons/libs/meshopt_decoder.module.js",
+  "three/addons/utils/BufferGeometryUtils.js":"../vendor/three/addons/utils/BufferGeometryUtils.js"
+}}
+</script>
+</head>
+<body>
+<a class="skip-link" id="skip" href="#main">Skip to main content</a>
+
+<header class="app-header">
+  <div class="brand">
+    <span class="brand-dot" aria-hidden="true"></span>
+    <span>RadiEye</span>
+    <span class="brand-sub">Anatomy &amp; medical imaging</span>
+  </div>
+
+  <nav class="desktop-nav" id="desktop-nav" aria-label="Sections"></nav>
+
+  <div class="header-actions">
+    <button type="button" class="icon-btn" id="btn-search" aria-label="Search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    </button>
+    <div class="segmented" role="group" aria-label="Language">
+      <button type="button" id="lang-en" aria-pressed="true">EN</button>
+      <button type="button" id="lang-ar" aria-pressed="false">AR</button>
+    </div>
+    <button type="button" class="icon-btn" id="theme-toggle" aria-pressed="false">Dark</button>
+    <button type="button" class="icon-btn" id="btn-menu" aria-label="Menu and privacy">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="topdrop" id="topdrop" hidden>
+  <div class="topdrop-inner">
+    <div class="td-group">
+      <button type="button" class="td-account" id="td-account" aria-label="Account">
+        <span class="td-avatar">ZJ</span>
+        <span class="td-account-name">Guest</span>
+      </button>
+    </div>
+    <nav class="td-nav" id="td-nav" aria-label="Sections"></nav>
+    <div class="td-group td-right">
+      <div class="segmented" role="group" aria-label="Language">
+        <button type="button" id="td-lang-en" aria-pressed="true">EN</button>
+        <button type="button" id="td-lang-ar" aria-pressed="false">AR</button>
+      </div>
+      <button type="button" class="icon-btn" id="td-theme" aria-label="Light or dark">◐</button>
+      <button type="button" class="icon-btn" id="td-quality" aria-pressed="false">Quality: low</button>
+      <button type="button" class="icon-btn" id="td-credits">Credits</button>
+    </div>
+  </div>
+</div>
+
+<main class="app-main" id="main" tabindex="-1">
+  <div id="screen-root"></div>
+  <p class="build-note" id="build-note"></p>
+</main>
+
+<nav class="mobile-dock" id="mobile-dock" aria-label="Sections"></nav>
+
+<div class="modal-backdrop" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="modal-sheet" id="sheet-panel">
+    <div class="sheet-head">
+      <div>
+        <span class="eyebrow" id="sheet-eyebrow"></span>
+        <h2 id="sheet-title"></h2>
+      </div>
+      <button type="button" class="sheet-close" id="sheet-close" aria-label="Close">✕</button>
+    </div>
+    <div id="sheet-body"></div>
+  </div>
+</div>
+
+<pre id="diag" aria-hidden="true"></pre>
+
+<script src="./data.js"></script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
