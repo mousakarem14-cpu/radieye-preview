@@ -617,15 +617,18 @@ function casesScreen() {
   const regions = ["all", ...new Set(RD.cases.map((c) => c.region))];
   const chips = regions.map((r) => `<button type="button" class="chip${caseRegion === r ? " active" : ""}" data-region="${esc(r)}">${esc(r === "all" ? T("All") : r)}</button>`).join("");
   const list = RD.cases.filter((c) => caseRegion === "all" || c.region === caseRegion);
-  const cards = list.map((c) => `<button type="button" class="list-row" data-case="${esc(c.id)}">
+  const cards = list.map((c) => `<button type="button" class="list-row case-row" data-case="${esc(c.id)}">
     <img class="thumb" src="../${esc(c.img)}" alt="" loading="lazy" decoding="async">
-    <span class="row-main"><b>${esc(c.title)}</b><small>${esc(c.level)} · ${esc(c.type)}</small></span>
-    <span class="row-chev" aria-hidden="true">›</span></button>`).join("");
+    <span class="row-main"><b>${esc(c.title)}</b><span class="case-meta"><span class="case-chip">${esc(c.level)}</span></span></span>
+    <span class="ladder-chev" aria-hidden="true"></span></button>`).join("");
   return `<div class="grid">
     <section class="card">
-      <span class="eyebrow">${esc(T("Clinical Cases"))}</span>
-      <h2>${esc(T("Cases"))}</h2>
-      <p class="muted">${num(RD.cases.length)} ${esc(T("cases"))} — ${esc(T("image, level, affected root, and what the examination should show."))}</p>
+      <header class="sec-head">
+        <span class="eyebrow">${esc(T("Clinical Cases"))}</span>
+        <h2 class="sec-title">${esc(T("Cases"))}</h2>
+        <p class="sec-lead">${esc(T("image, level, affected root, and what the examination should show."))}</p>
+        <div class="sec-stats"><span><b>${num(RD.cases.length)}</b> ${esc(T("cases"))}</span></div>
+      </header>
       <div class="chip-row">${chips}</div>
       <div class="list">${cards}</div>
     </section>
