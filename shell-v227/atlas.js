@@ -66,7 +66,11 @@ export function createAtlas({ canvas, onStatus, onLoaded, studio = false, backgr
   function init() {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
     renderer.setClearAlpha(0);
-    if (dramatic) { renderer.setClearColor(0x08070a, 1); }
+    if (dramatic) {
+      renderer.setClearColor(0x08070a, 1);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+    }
     renderer.localClippingEnabled = true;
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(38, 1, 0.01, 200);
@@ -83,11 +87,11 @@ export function createAtlas({ canvas, onStatus, onLoaded, studio = false, backgr
 
     if (dramatic) {
       scene.add(new THREE.AmbientLight(0xffffff, 0.08));
-      const rake = new THREE.DirectionalLight(0xffe2d2, 2.6);
-      rake.position.set(-4.5, 2.2, 2.4);
+      const rake = new THREE.DirectionalLight(0xffe4d4, 3.1);
+      rake.position.set(-4.6, 2.0, 2.6);
       scene.add(rake);
-      const edge = new THREE.DirectionalLight(0xff9b7a, 0.5);
-      edge.position.set(3, 1.2, -3);
+      const edge = new THREE.DirectionalLight(0xff8a63, 0.85);
+      edge.position.set(3.2, 1.4, -3.2);
       scene.add(edge);
     } else {
       scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, studio ? 1.1 : 1.5));
@@ -144,8 +148,15 @@ export function createAtlas({ canvas, onStatus, onLoaded, studio = false, backgr
         g.userData.system = system;
         g.traverse((o) => {
           if (o.isMesh) {
-            if (dramatic && system === "Muscles") {
-              o.material = new THREE.MeshStandardMaterial({ color: 0x8e3b2f, roughness: 0.72, metalness: 0.06, flatShading: true });
+            if (dramatic) {
+              const DRAMATIC_MAT = {
+                Muscles: { color: 0x9c3a29, roughness: 0.6, metalness: 0.07 },
+                Skin: { color: 0x2b1315, roughness: 0.86, metalness: 0.0, transparent: true, opacity: 0.18 },
+                Skeleton: { color: 0xd8c3a5, roughness: 0.52, metalness: 0.05 },
+                Vessels: { color: 0xa8382f, roughness: 0.58, metalness: 0.06 },
+              };
+              const m = DRAMATIC_MAT[system];
+              if (m) o.material = new THREE.MeshStandardMaterial({ flatShading: true, ...m });
             }
             o.userData.system = system;
             o.userData.base = { color: o.material.color ? o.material.color.clone() : null, opacity: o.material.opacity, transparent: o.material.transparent };
@@ -178,7 +189,8 @@ export function createAtlas({ canvas, onStatus, onLoaded, studio = false, backgr
     const center = box.getCenter(new THREE.Vector3());
     const height = Math.max(size.y, 0.5);
     zRange = [box.min.z, box.max.z];
-    const dist = height * (background ? 2.5 : 1.85);
+    const aspect = (canvas.clientWidth || 1) / (canvas.clientHeight || 1);
+    const dist = height * (background ? (aspect > 1 ? 2.05 : 2.55) : 1.85);
     camera.position.set(0, center.y + height * (background ? -0.02 : 0.05), center.z + dist);
     controls.target.set(0, center.y - (background ? height * 0.12 : 0), center.z);
     camera.near = height / 100;

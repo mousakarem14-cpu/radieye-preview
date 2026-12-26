@@ -215,8 +215,8 @@ let sysFilter = "all";
 let articleTopic = "all";
 let caseRegion = "all";
 let QUALITY = readLS("rd227_quality", "high");
-const WS_KEY = "rd227_ws";
-let wsState = readLS(WS_KEY, { pose: "stand", layers: { Skin: true, Skeleton: true, Organs: false, Muscles: false, Vessels: false }, opacity: 1, cut: null, gender: "male", markers: [] });
+const WS_KEY = "rd228_ws";
+let wsState = readLS(WS_KEY, { pose: "stand", layers: { Skin: false, Skeleton: false, Organs: false, Muscles: true, Vessels: false }, opacity: 1, cut: null, gender: "male", markers: [] });
 const saveWs = () => writeLS(WS_KEY, wsState);
 
 /* The product is the tool set: the model, anatomy, imaging and cases carry the navigation.
@@ -249,13 +249,20 @@ const ICONS = {
   book: '<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-3a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h4z"/>',
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   tool: '<path d="M14 6a4 4 0 0 0 5 5l-9 9-3-3 9-9Z"/><path d="M14 6l4-4 3 3-4 4"/>',
-  "i-anatomy": '<circle cx="12" cy="4.4" r="2.2"/><path d="M12 6.8v7.4"/><path d="M7.6 9.4 12 8.2l4.4 1.2"/><path d="M12 14.2 9.2 21M12 14.2 14.8 21"/>',
-  "i-imaging": '<rect x="4" y="3" width="16" height="18" rx="2.2"/><path d="M9.2 7.4c-1.9 1.1-2.4 3.6-2.4 5.6s.5 4.4 1.9 5.4M14.8 7.4c1.9 1.1 2.4 3.6 2.4 5.6s-.5 4.4-1.9 5.4M12 6.8v10.4"/>',
-  "i-cases": '<path d="M3.5 6.5h6l1.6 2.2h9.4v11.3h-17z"/><path d="M12 12v5M9.6 14.4h4.8"/>',
+  "t-layers": '<path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5 12 21l9-4.5"/>',
+  "t-body": '<circle cx="12" cy="4.6" r="2"/><path d="M12 6.6v7"/><path d="M8 9.2 12 8l4 1.2"/><path d="M12 13.6 9.4 20M12 13.6 14.6 20"/>',
+  "t-pos": '<circle cx="8.5" cy="5" r="1.8"/><path d="M8.5 6.8v6.4"/><path d="M5.5 9.4 8.5 8.4l3 1"/><path d="M8.5 13.2 6.5 19M8.5 13.2 10.5 19"/><path d="M14.5 6h6M14.5 9h6M14.5 12h6"/>',
+  "t-motion": '<path d="M4.5 12a7.5 7.5 0 1 1 2.8 5.8"/><path d="M4.5 12V7M4.5 12h5"/>',
+  "t-injury": '<path d="M12 21s5.6-5.1 5.6-9.6a5.6 5.6 0 1 0-11.2 0C6.4 15.9 12 21 12 21Z"/><circle cx="12" cy="11.2" r="1.9"/>',
+  "t-angle": '<path d="M4 19h16"/><path d="M4 19 16 7"/><path d="M11 19a7 7 0 0 0-2-5"/>',
+  "t-organs": '<circle cx="12" cy="4.2" r="2"/><path d="M12 6.2v6.6"/><path d="M8.4 9 12 7.9 15.6 9"/><path d="M12 12.8 9.6 20M12 12.8 14.4 20"/><path d="M12 8.9c1.5 0 2.4 1 2.4 2.2 0 1.3-1 2-2.4 2s-2.4-.7-2.4-2c0-1.2.9-2.2 2.4-2.2Z" fill="currentColor" opacity=".45" stroke="none"/>',
+  "i-anatomy": '<circle cx="12" cy="4.2" r="2"/><path d="M12 6.2v1.6"/><path d="M8.6 8.6c1-.4 2.1-.6 3.4-.6s2.4.2 3.4.6l-.7 4.3c-.1.7 0 1.3.2 2H9.1c.2-.7.3-1.3.2-2L8.6 8.6Z"/><path d="M8.7 9.4 6.6 14l-.3 2.6"/><path d="M15.3 9.4 17.4 14l.3 2.6"/><path d="M9.9 14.9 9.5 21M14.1 14.9l.4 6.1"/>',
+  "i-imaging": '<rect x="4.3" y="2.9" width="15.4" height="18.2" rx="2.2"/><path d="M12 5.2v13.4"/><path d="M9.4 6.4c.9-.3 1.9-.4 2.6-.4s1.7.1 2.6.4"/><path d="M11.3 8.2c-1.7.2-3.1.9-4.2 2.1"/><path d="M11.3 10.8c-1.8.3-3.3 1.1-4.4 2.3"/><path d="M11.3 13.4c-1.7.4-3 1.2-4 2.3"/><path d="M12.7 8.2c1.7.2 3.1.9 4.2 2.1"/><path d="M12.7 10.8c1.8.3 3.3 1.1 4.4 2.3"/><path d="M12.7 13.4c1.7.4 3 1.2 4 2.3"/><path d="M7.5 17.6c1.4-.8 2.9-1.1 4.5-1.1s3.1.3 4.5 1.1"/>',
+  "i-cases": '<path d="M7.6 5.4h8.8a1.9 1.9 0 0 1 1.9 1.9v11.3a1.9 1.9 0 0 1-1.9 1.9H7.6a1.9 1.9 0 0 1-1.9-1.9V7.3a1.9 1.9 0 0 1 1.9-1.9Z"/><rect x="9.1" y="2.9" width="5.8" height="3.9" rx="1.3" fill="currentColor" opacity=".3" stroke="none"/><rect x="9.1" y="2.9" width="5.8" height="3.9" rx="1.3"/><path d="M8.6 10.8h6.8M8.6 13.8h6.8M8.6 16.8h4.2"/>',
   angle: '<path d="M4 20h16"/><path d="M4 20 18 6"/><path d="M11 20a7 7 0 0 0-2-5"/>',
-  "i-learn": '<path d="M12 6.6C10.1 5.1 7.2 4.6 4 5.1v13c3.2-.5 6.1 0 8 1.5 1.9-1.5 4.8-2 8-1.5v-13c-3.2-.5-6.1 0-8 1.5Z"/><path d="M12 6.6v13"/>',
+  "i-learn": '<path d="M12 6.3C10.1 4.8 7.3 4.3 4.1 4.8v13.3c3.2-.5 6 0 7.9 1.5 1.9-1.5 4.7-2 7.9-1.5V4.8c-3.2-.5-6 0-7.9 1.5Z"/><path d="M12 6.3v13.3"/><path d="M6.6 8.4c1.2-.1 2.4.1 3.4.6M6.6 11.4c1.2-.1 2.4.1 3.4.6M6.6 14.4c1.2-.1 2.4.1 3.4.6" opacity=".5"/><path d="M17.4 8.4c-1.2-.1-2.4.1-3.4.6M17.4 11.4c-1.2-.1-2.4.1-3.4.6" opacity=".5"/>',
 };
-const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${ICONS[k] || ""}</svg>`;
+const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k] || ""}</svg>`;
 
 const SYS_AR = {
   Nervous: "العصبي", Endocrine: "الصمّاوي", Respiratory: "التنفسي", Cardiovascular: "القلبي الوعائي",
@@ -890,13 +897,13 @@ function workspaceScreen() {
     <div class="ws-stage"><canvas id="ws-canvas"></canvas></div>
     <span class="ws-hint">${esc(T("Drag to rotate · pinch or scroll to zoom"))}</span>
     <div class="ws-toolbar" role="toolbar" aria-label="${esc(T("Tools"))}">
-      <button type="button" class="ws-tool" data-tool="layers" title="${esc(T("Layers"))}" aria-label="${esc(T("Layers"))}">${icon("map")}</button>
-      <button type="button" class="ws-tool" data-tool="body" title="${esc(T("Body"))}" aria-label="${esc(T("Body"))}">${icon("cube")}</button>
-      <button type="button" class="ws-tool" data-tool="positions" title="${esc(T("Positions"))}" aria-label="${esc(T("Positions"))}">${icon("scan")}</button>
-      <button type="button" class="ws-tool" data-tool="motion" title="${esc(T("Motion"))}" aria-label="${esc(T("Motion"))}">${icon("chart")}</button>
-      <button type="button" class="ws-tool" data-tool="injury" title="${esc(T("Injury"))}" aria-label="${esc(T("Injury"))}">${icon("cases")}</button>
-      <button type="button" class="ws-tool" data-tool="angle" title="${esc(T("Angle"))}" aria-label="${esc(T("Angle"))}">${icon("angle")}</button>
-      <button type="button" class="ws-tool" data-tool="organs" title="${esc(T("Organs"))}" aria-label="${esc(T("Organs"))}">${icon("book")}</button>
+      <button type="button" class="ws-tool" data-tool="layers" title="${esc(T("Layers"))}" aria-label="${esc(T("Layers"))}">${icon("t-layers")}</button>
+      <button type="button" class="ws-tool" data-tool="body" title="${esc(T("Body"))}" aria-label="${esc(T("Body"))}">${icon("t-body")}</button>
+      <button type="button" class="ws-tool" data-tool="positions" title="${esc(T("Positions"))}" aria-label="${esc(T("Positions"))}">${icon("t-pos")}</button>
+      <button type="button" class="ws-tool" data-tool="motion" title="${esc(T("Motion"))}" aria-label="${esc(T("Motion"))}">${icon("t-motion")}</button>
+      <button type="button" class="ws-tool" data-tool="injury" title="${esc(T("Injury"))}" aria-label="${esc(T("Injury"))}">${icon("t-injury")}</button>
+      <button type="button" class="ws-tool" data-tool="angle" title="${esc(T("Angle"))}" aria-label="${esc(T("Angle"))}">${icon("t-angle")}</button>
+      <button type="button" class="ws-tool" data-tool="organs" title="${esc(T("Organs"))}" aria-label="${esc(T("Organs"))}">${icon("t-organs")}</button>
     </div>
     <aside class="ws-panel" id="ws-panel" hidden></aside>
     <p class="ws-status" id="ws-status"></p>
@@ -907,7 +914,7 @@ function panelBody(tool) {
   if (tool === "layers") {
     const layers = ["Skin", "Skeleton", "Organs", "Muscles", "Vessels"];
     return `${layers.map((l) => `<div class="layer-row"><span class="layer-name">${esc(T(l) || l)}</span>
-        <input type="checkbox" data-layer="${l}" ${l === "Skin" || l === "Skeleton" ? "checked" : ""} aria-label="${esc(l)}"></div>`).join("")}
+        <input type="checkbox" data-layer="${l}" ${wsState.layers[l] ? "checked" : ""} aria-label="${esc(l)}"></div>`).join("")}
       <label class="small" style="display:block;margin-top:10px">${esc(T("Skin opacity"))}
         <input type="range" id="ws-opacity" min="10" max="100" value="100" style="width:100%;accent-color:var(--accent)"></label>
       <h3>${esc(T("Dissection"))}</h3>
@@ -937,16 +944,14 @@ function panelBody(tool) {
       </div>`;
   }
   if (tool === "positions") {
-    return `<h3>${esc(T("Positions"))}</h3>
-      <p class="small" style="margin-top:0">${esc(T("The model turns to the projection and the panel keeps its criteria beside it. The model approximates the position; our exact positioning rig is not in this build."))}</p>
+    return `<p class="small" style="margin-top:0">${esc(T("The model turns to the projection and the panel keeps its criteria beside it. The model approximates the position; our exact positioning rig is not in this build."))}</p>
       <div class="list">${RD.positions.map((p) => `<button type="button" class="list-row" data-pos="${p.id}">
         <span class="row-main"><b>${esc(p.title)}</b><small>${esc(p.sum)}</small></span>
         <span class="row-chev" aria-hidden="true">›</span></button>`).join("")}</div>
       <div id="pos-detail"></div>`;
   }
   if (tool === "motion") {
-    return `<h3>${esc(T("Motion"))}</h3>
-      <p class="small" style="margin-top:0">${esc(T("A movement along a path, so the body is not a statue. Muscle deformation needs the app's rig, which is not in this build; what moves here is the body in space."))}</p>
+    return `<p class="small" style="margin-top:0">${esc(T("A movement along a path, so the body is not a statue. Muscle deformation needs the app's rig, which is not in this build; what moves here is the body in space."))}</p>
       <div class="toolbar" style="margin-top:0">
         <button type="button" class="chip" id="ws-motion">${esc(T("Start"))}</button>
       </div>
@@ -960,8 +965,7 @@ function panelBody(tool) {
       <p class="credit-meta">${esc(T("The four named animations are the app's own and are shown here as unavailable, not faked."))}</p>`;
   }
   if (tool === "injury") {
-    return `<h3>${esc(T("Injury"))}</h3>
-      <p class="small" style="margin-top:0">${esc(T("Arm the marker, then tap the body. This places a marker on the surface; a real fracture in the mesh needs geometry we do not have yet."))}</p>
+    return `<p class="small" style="margin-top:0">${esc(T("Arm the marker, then tap the body. This places a marker on the surface; a real fracture in the mesh needs geometry we do not have yet."))}</p>
       <div class="toolbar" style="margin-top:0">
         <button type="button" class="chip" id="ws-mark">${esc(T("Place a marker"))}</button>
         <button type="button" class="chip" id="ws-mark-clear">${esc(T("Clear"))}</button>
@@ -969,14 +973,12 @@ function panelBody(tool) {
       <p class="small" id="ws-mark-count"></p>`;
   }
   if (tool === "angle") {
-    return `<h3>${esc(T("Angle"))}</h3>
-      <p class="small" style="margin-top:0">${esc(T("Tap three points on the body: the angle is measured at the second one. A technician's tool, not a decoration."))}</p>
+    return `<p class="small" style="margin-top:0">${esc(T("Tap three points on the body: the angle is measured at the second one. A technician's tool, not a decoration."))}</p>
       <p class="small" id="angle-out">${esc(T("No angle yet."))}</p>
       <button type="button" class="chip" id="angle-clear">${esc(T("Clear"))}</button>`;
   }
   if (tool === "organs") {
-    return `<h3>${esc(T("Organs"))}</h3>
-      <p class="small" style="margin-top:0">${esc(T("Pick an organ; its explanations, imaging and cases open from it."))}</p>
+    return `<p class="small" style="margin-top:0">${esc(T("Pick an organ; its explanations, imaging and cases open from it."))}</p>
       <input class="search" id="organ-q" type="search" placeholder="${esc(T("Type an organ name…"))}" autocomplete="off">
       <div class="list" id="organ-list">${organRows()}</div>`;
   }
@@ -988,7 +990,7 @@ function wireWorkspace() {
   const panel = $("#ws-panel");
   if (canvas) {
     try {
-      atlas = createAtlas({ canvas, studio: true, onStatus: (m) => { const el = $("#ws-status"); if (el) el.textContent = m; } });
+      atlas = createAtlas({ canvas, studio: true, dramatic: true, onStatus: (m) => { const el = $("#ws-status"); if (el) el.textContent = m; } });
       atlas.start();
       Object.entries(wsState.layers || {}).forEach(([k, v]) => atlas.setLayer(k, v));
       if (wsState.pose) atlas.setPose(wsState.pose);
