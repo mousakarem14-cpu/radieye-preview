@@ -95,6 +95,8 @@ const EXTRA_AR = {
   "Loading the 3D engine…": "جارٍ تحميل محرك الثري دي…",
   "The 3D model could not be loaded. A still image stands in for it.": "تعذر تحميل المجسم ثلاثي الأبعاد.",
   "Body": "الجسم",
+  "The model": "المجسّم",
+  "Model": "المجسّم",
   "Menu": "القائمة",
   "Other tools": "أدوات أخرى",
   "Quick review": "مراجعة سريعة",
