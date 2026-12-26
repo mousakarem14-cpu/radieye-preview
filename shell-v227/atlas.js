@@ -52,7 +52,7 @@ const POSES = {
   llat: [0, 0, -Math.PI / 2],
 };
 
-export function createAtlas({ canvas, onStatus, onLoaded, studio = false, background = false }) {
+export function createAtlas({ canvas, onStatus, onLoaded, studio = false, background = false, dramatic = false }) {
   const state = { gender: "male", look: "model", pose: "stand", opacity: 1, cut: null, autoRotate: false,
     layers: { Skin: true, Skeleton: true, Organs: false, Muscles: false, Vessels: false } };
   const groups = new Map();
@@ -66,6 +66,7 @@ export function createAtlas({ canvas, onStatus, onLoaded, studio = false, backgr
   function init() {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
     renderer.setClearAlpha(0);
+    if (dramatic) { renderer.setClearColor(0x08070a, 1); }
     renderer.localClippingEnabled = true;
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(38, 1, 0.01, 200);
@@ -80,8 +81,18 @@ export function createAtlas({ canvas, onStatus, onLoaded, studio = false, backgr
     controls.maxDistance = 12;
     controls.target.set(0, 1.0, 0);
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, studio ? 1.1 : 1.5));
-    const key = new THREE.DirectionalLight(0xffffff, 1.4);
+    if (dramatic) {
+      scene.add(new THREE.AmbientLight(0xffffff, 0.08));
+      const rake = new THREE.DirectionalLight(0xffe2d2, 2.6);
+      rake.position.set(-4.5, 2.2, 2.4);
+      scene.add(rake);
+      const edge = new THREE.DirectionalLight(0xff9b7a, 0.5);
+      edge.position.set(3, 1.2, -3);
+      scene.add(edge);
+    } else {
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, studio ? 1.1 : 1.5));
+    }
+    const key = new THREE.DirectionalLight(0xffffff, dramatic ? 0.25 : 1.4);
     key.position.set(2.5, 4, 3);
     scene.add(key);
     const fill = new THREE.DirectionalLight(0xffffff, 0.6);
@@ -133,6 +144,9 @@ export function createAtlas({ canvas, onStatus, onLoaded, studio = false, backgr
         g.userData.system = system;
         g.traverse((o) => {
           if (o.isMesh) {
+            if (dramatic && system === "Muscles") {
+              o.material = new THREE.MeshStandardMaterial({ color: 0x8e3b2f, roughness: 0.72, metalness: 0.06, flatShading: true });
+            }
             o.userData.system = system;
             o.userData.base = { color: o.material.color ? o.material.color.clone() : null, opacity: o.material.opacity, transparent: o.material.transparent };
           }
@@ -164,9 +178,9 @@ export function createAtlas({ canvas, onStatus, onLoaded, studio = false, backgr
     const center = box.getCenter(new THREE.Vector3());
     const height = Math.max(size.y, 0.5);
     zRange = [box.min.z, box.max.z];
-    const dist = height * (background ? 2.25 : 1.85);
-    camera.position.set(0, center.y + height * (background ? 0.16 : 0.05), center.z + dist);
-    controls.target.set(0, center.y, center.z);
+    const dist = height * (background ? 2.5 : 1.85);
+    camera.position.set(0, center.y + height * (background ? -0.02 : 0.05), center.z + dist);
+    controls.target.set(0, center.y - (background ? height * 0.12 : 0), center.z);
     camera.near = height / 100;
     camera.far = height * 20;
     camera.updateProjectionMatrix();
@@ -235,6 +249,11 @@ export function createAtlas({ canvas, onStatus, onLoaded, studio = false, backgr
     start() {
       if (!renderer) init();
       else { lifecycle.start(); resize(); }
+      if (dramatic) {
+        state.layers = { Skin: false, Skeleton: false, Organs: false, Muscles: true, Vessels: false };
+        loadLayer("Muscles");
+        return;
+      }
       // first paint is skin + skeleton; organs arrive only when asked for
       loadLayer("Skin");
       loadLayer("Skeleton");

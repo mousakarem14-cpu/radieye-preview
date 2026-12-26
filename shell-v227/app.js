@@ -249,11 +249,11 @@ const ICONS = {
   book: '<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-3a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h4z"/>',
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   tool: '<path d="M14 6a4 4 0 0 0 5 5l-9 9-3-3 9-9Z"/><path d="M14 6l4-4 3 3-4 4"/>',
-  "i-anatomy": '<circle cx="12" cy="5" r="2.2"/><path d="M9 9h6l1.4 6.5H7.6L9 9Z"/><path d="M8 15.5 7 22M16 15.5 15 22"/><path d="M2.5 12.5h19" stroke-dasharray="2 2.2"/>',
-  "i-imaging": '<circle cx="5.5" cy="5.5" r="2"/><path d="M7.4 6.6 18 12M7.4 6.2 18 9.6M7.6 7 18 14.4"/><path d="M19.5 4v16"/>',
-  "i-cases": '<rect x="3" y="4" width="18" height="16" rx="2.4"/><circle cx="11.5" cy="11" r="3.4"/><path d="M13.8 13.4 17 16.6"/>',
+  "i-anatomy": '<circle cx="12" cy="4.4" r="2.2"/><path d="M12 6.8v7.4"/><path d="M7.6 9.4 12 8.2l4.4 1.2"/><path d="M12 14.2 9.2 21M12 14.2 14.8 21"/>',
+  "i-imaging": '<rect x="4" y="3" width="16" height="18" rx="2.2"/><path d="M9.2 7.4c-1.9 1.1-2.4 3.6-2.4 5.6s.5 4.4 1.9 5.4M14.8 7.4c1.9 1.1 2.4 3.6 2.4 5.6s-.5 4.4-1.9 5.4M12 6.8v10.4"/>',
+  "i-cases": '<path d="M3.5 6.5h6l1.6 2.2h9.4v11.3h-17z"/><path d="M12 12v5M9.6 14.4h4.8"/>',
   angle: '<path d="M4 20h16"/><path d="M4 20 18 6"/><path d="M11 20a7 7 0 0 0-2-5"/>',
-  "i-learn": '<path d="M6 3h8.5L18 6.5V21H6z"/><path d="M14.5 3v3.5H18"/><path d="M9.6 11.6a2.1 2.1 0 1 1 2.8 2c-.7.3-.8.8-.8 1.3M11.6 17h.01"/>',
+  "i-learn": '<path d="M12 6.6C10.1 5.1 7.2 4.6 4 5.1v13c3.2-.5 6.1 0 8 1.5 1.9-1.5 4.8-2 8-1.5v-13c-3.2-.5-6.1 0-8 1.5Z"/><path d="M12 6.6v13"/>',
 };
 const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${ICONS[k] || ""}</svg>`;
 
@@ -847,7 +847,7 @@ function wireWelcome() {
   const canvas = $("#welcome-canvas");
   if (canvas) {
     try {
-      welcome3d = createAtlas({ canvas, studio: true, background: true, onStatus: () => {} });
+      welcome3d = createAtlas({ canvas, studio: true, background: true, dramatic: true, onStatus: () => {} });
       welcome3d.start();
       welcome3d.setAutoRotate(true);
     } catch (e) {}
@@ -876,7 +876,7 @@ function wireHome() {
   const canvas = $("#home-canvas");
   if (canvas) {
     try {
-      home3d = createAtlas({ canvas, studio: true, background: true, onStatus: () => {} });
+      home3d = createAtlas({ canvas, studio: true, background: true, dramatic: true, onStatus: () => {} });
       home3d.start();
       home3d.setAutoRotate(false);
     } catch (e) {}
