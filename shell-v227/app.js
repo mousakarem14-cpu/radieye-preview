@@ -260,6 +260,8 @@ const ICONS = {
   "i-imaging": '<rect x="4.3" y="2.9" width="15.4" height="18.2" rx="2.2"/><path d="M12 5.2v13.4"/><path d="M9.4 6.4c.9-.3 1.9-.4 2.6-.4s1.7.1 2.6.4"/><path d="M11.3 8.2c-1.7.2-3.1.9-4.2 2.1"/><path d="M11.3 10.8c-1.8.3-3.3 1.1-4.4 2.3"/><path d="M11.3 13.4c-1.7.4-3 1.2-4 2.3"/><path d="M12.7 8.2c1.7.2 3.1.9 4.2 2.1"/><path d="M12.7 10.8c1.8.3 3.3 1.1 4.4 2.3"/><path d="M12.7 13.4c1.7.4 3 1.2 4 2.3"/><path d="M7.5 17.6c1.4-.8 2.9-1.1 4.5-1.1s3.1.3 4.5 1.1"/>',
   "i-cases": '<path d="M7.6 5.4h8.8a1.9 1.9 0 0 1 1.9 1.9v11.3a1.9 1.9 0 0 1-1.9 1.9H7.6a1.9 1.9 0 0 1-1.9-1.9V7.3a1.9 1.9 0 0 1 1.9-1.9Z"/><rect x="9.1" y="2.9" width="5.8" height="3.9" rx="1.3" fill="currentColor" opacity=".3" stroke="none"/><rect x="9.1" y="2.9" width="5.8" height="3.9" rx="1.3"/><path d="M8.6 10.8h6.8M8.6 13.8h6.8M8.6 16.8h4.2"/>',
   angle: '<path d="M4 20h16"/><path d="M4 20 18 6"/><path d="M11 20a7 7 0 0 0-2-5"/>',
+  "i-search": '<circle cx="11" cy="11" r="6.4"/><path d="M15.7 15.7 21 21"/>',
+  "i-monitor": '<rect x="3" y="4.2" width="18" height="12.6" rx="2"/><path d="M8.5 20.5h7M12 16.8v3.7"/>',
   "i-learn": '<path d="M12 6.3C10.1 4.8 7.3 4.3 4.1 4.8v13.3c3.2-.5 6 0 7.9 1.5 1.9-1.5 4.7-2 7.9-1.5V4.8c-3.2-.5-6 0-7.9 1.5Z"/><path d="M12 6.3v13.3"/><path d="M6.6 8.4c1.2-.1 2.4.1 3.4.6M6.6 11.4c1.2-.1 2.4.1 3.4.6M6.6 14.4c1.2-.1 2.4.1 3.4.6" opacity=".5"/><path d="M17.4 8.4c-1.2-.1-2.4.1-3.4.6M17.4 11.4c-1.2-.1-2.4.1-3.4.6" opacity=".5"/>',
 };
 const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k] || ""}</svg>`;
@@ -613,13 +615,24 @@ function imagingScreen() {
 }
 
 /* ---------------- cases ---------------- */
+const CASE_AR = {
+  "case-1": "انزلاق غضروفي مجاور للخط المتوسط في L4-L5",
+  "case-2": "انفتاق غضروفي مركزي في L3-L4 مع ضيق شديد في القناة",
+  "case-3": "انفتاق غضروفي بارز على اليمين في L5-S1 تم ارتشافه",
+  "case-4": "انفتاق غضروفي داخل الجافية في L4-L5 (علامة منقار الصقر)",
+  "case-5": "انفتاق غضروفي داخل الجافية في C5-C6 على اليمين مسببًا متلازمة براون سيكار",
+};
+const REGION_AR = { all: "الكل", lumbar: "قطني", cervical: "عنقي" };
+const caseTitle = (c) => (LANG === "ar" && CASE_AR[c.id] ? CASE_AR[c.id] : c.title);
+const regionName = (r) => (LANG === "ar" ? (REGION_AR[r] || r) : r);
+
 function casesScreen() {
   const regions = ["all", ...new Set(RD.cases.map((c) => c.region))];
-  const chips = regions.map((r) => `<button type="button" class="chip${caseRegion === r ? " active" : ""}" data-region="${esc(r)}">${esc(r === "all" ? T("All") : r)}</button>`).join("");
+  const chips = regions.map((r) => `<button type="button" class="chip${caseRegion === r ? " active" : ""}" data-region="${esc(r)}">${esc(r === "all" ? T("All") : regionName(r))}</button>`).join("");
   const list = RD.cases.filter((c) => caseRegion === "all" || c.region === caseRegion);
   const cards = list.map((c) => `<button type="button" class="list-row case-row" data-case="${esc(c.id)}">
     <img class="thumb" src="../${esc(c.img)}" alt="" loading="lazy" decoding="async">
-    <span class="row-main"><b>${esc(c.title)}</b><span class="case-meta"><span class="case-chip">${esc(c.level)}</span></span></span>
+    <span class="row-main"><b>${esc(caseTitle(c))}</b>${LANG === "ar" ? `<span class="case-latin">${esc(c.title)}</span>` : ""}<span class="case-meta"><span class="case-chip">${esc(c.level)}</span></span></span>
     <span class="ladder-chev" aria-hidden="true"></span></button>`).join("");
   return `<div class="grid">
     <section class="card">
@@ -633,8 +646,12 @@ function casesScreen() {
       <div class="list">${cards}</div>
     </section>
     <aside class="card">
+      <span class="eyebrow">${esc(T("Clinical Cases"))}</span>
       <h2>${esc(T("Reading a case"))}</h2>
       <p class="muted">${esc(T("Open a case for the image, the published findings, the textbook expectation for its level, and the teaching point. Every image carries its licence and its attribution."))}</p>
+      <ol class="case-index">${RD.cases.map((c, i) => `<li><button type="button" class="case-index-row" data-case="${esc(c.id)}">
+        <span class="case-idx">${num(String(i + 1).padStart(2, "0"))}</span>
+        <span class="case-index-main"><b>${esc(caseTitle(c))}</b><small>${esc(c.level)} · ${esc(regionName(c.region))}</small></span></button></li>`).join("")}</ol>
       <div class="callout">${esc(T("For educational use only. Check protocols with your institution."))}</div>
     </aside>
   </div>`;
@@ -648,11 +665,11 @@ function learnScreen() {
   const chips = [`<button type="button" class="chip${articleTopic === "all" ? " active" : ""}" data-topic="all">${esc(T("All"))}<span class="count">${num(RD.articles.length)}</span></button>`]
     .concat(topics.map((t) => `<button type="button" class="chip${articleTopic === t ? " active" : ""}" data-topic="${esc(t)}">${esc(t)}<span class="count">${num(counts[t])}</span></button>`)).join("");
   const list = RD.articles.filter((a) => articleTopic === "all" || a.topic === articleTopic)
-    .map((a) => `<button type="button" class="list-row" data-article="${esc(a.id)}">
-      <span class="row-main"><b>${esc(a.title)}</b><small>${esc(a.topic)} · ${num(a.min)} ${esc(T("min"))} · ${esc(a.date)}</small></span>
-      <span class="row-chev" aria-hidden="true">›</span></button>`).join("");
+    .map((a) => `<button type="button" class="list-row article-row" data-article="${esc(a.id)}">
+      <span class="row-main"><b>${esc(a.title)}</b><span class="article-meta"><span class="case-chip">${esc(a.topic)}</span><span class="meta">${num(a.min)} ${esc(T("min"))} · ${esc(a.date)}</span></span></span>
+      <span class="ladder-chev" aria-hidden="true"></span></button>`).join("");
 
-  const topicsHtml = Object.entries(RD.topics).map(([k, t]) => `<details class="ladder">
+  const topicsHtml = Object.entries(RD.topics).map(([k, t]) => `<details class="ladder plain-ladder">
     <summary>${esc(t.name)}</summary>
     <p class="small">${esc(t.summary)}</p>
     <p class="small">${esc(t.notes)}</p>
@@ -665,7 +682,7 @@ function learnScreen() {
     <dl>${(j.ranges || []).map(([n, r]) => `<dt>${esc(n)}</dt><dd>${num(r[0])}–${num(r[1])}°</dd>`).join("")}</dl>
   </div>`).join("");
 
-  const regions = Object.entries(RD.regions).map(([k, r]) => `<details class="ladder">
+  const regions = Object.entries(RD.regions).map(([k, r]) => `<details class="ladder plain-ladder">
     <summary>${esc(r.name)}</summary>
     <dl>
       <dt>${esc(T("Common conditions"))}</dt><dd>${esc(r.conditions.join(", "))}</dd>
@@ -676,9 +693,12 @@ function learnScreen() {
 
   return `<div class="grid wide">
     <section class="card">
-      <span class="eyebrow">${esc(T("Learning Lab"))}</span>
-      <h2>${esc(T("Articles"))}</h2>
-      <p class="muted">${num(RD.articles.length)} ${esc(T("articles"))} — ${esc(T("every one approved by the owner, with its licence and its Arabic summary."))}</p>
+      <header class="sec-head">
+        <span class="eyebrow">${esc(T("Learning Lab"))}</span>
+        <h2 class="sec-title">${esc(T("Articles"))}</h2>
+        <p class="sec-lead">${esc(T("every one approved by the owner, with its licence and its Arabic summary."))}</p>
+        <div class="sec-stats"><span><b>${num(RD.articles.length)}</b> ${esc(T("articles"))}</span><span><b>${num(topics.length)}</b> ${esc(T("Topics"))}</span></div>
+      </header>
       <div class="chip-row">${chips}</div>
       <div class="list">${list}</div>
     </section>
@@ -768,25 +788,32 @@ function questionPool() {
 function toolsScreen() {
   return `<div class="grid">
     <section class="card">
-      <span class="eyebrow">${esc(T("Quick review (10 Qs)"))}</span>
-      <h2>${esc(T("Quick review"))}</h2>
-      <p class="muted">${num(10)} ${esc(T("questions drawn from the organs, the projections and the error cases. Nothing leaves this device."))}</p>
-      <div id="quiz-box">${quizBody()}</div>
+      <header class="sec-head">
+        <span class="eyebrow">${esc(T("Quick review (10 Qs)"))}</span>
+        <h2 class="sec-title">${esc(T("Quick review"))}</h2>
+        <p class="sec-lead">${esc(T("questions drawn from the organs, the projections and the error cases. Nothing leaves this device."))}</p>
+        <div class="sec-stats"><span><b>${num(10)}</b> ${esc(T("Questions"))}</span></div>
+      </header>
+      <div id="quiz-box" class="quiz-box">${quizBody()}</div>
     </section>
     <aside class="card">
+      <span class="eyebrow">${esc(T("Tools"))}</span>
       <h2>${esc(T("Other tools"))}</h2>
-      <div class="list">
-        <button type="button" class="list-row" id="tool-search">
+      <div class="tool-list">
+        <button type="button" class="tool-row" id="tool-search">
+          <span class="tool-ic">${icon("i-search")}</span>
           <span class="row-main"><b>${esc(T("Search"))}</b><small>${esc(T("Organs, cases, articles and positions in one field."))}</small></span>
-          <span class="row-chev" aria-hidden="true">›</span>
+          <span class="ladder-chev" aria-hidden="true"></span>
         </button>
-        <a class="list-row" href="../dicom-viewer.html">
+        <a class="tool-row" href="../dicom-viewer.html">
+          <span class="tool-ic">${icon("i-monitor")}</span>
           <span class="row-main"><b>${esc(T("DICOM Viewer (local)"))}</b><small>${esc(T("Open a local study, window it and measure on it."))}</small></span>
-          <span class="row-chev" aria-hidden="true">›</span>
+          <span class="ladder-chev" aria-hidden="true"></span>
         </a>
-        <a class="list-row" href="../dicom-viewer.html#measure">
+        <a class="tool-row" href="../dicom-viewer.html#measure">
+          <span class="tool-ic">${icon("angle")}</span>
           <span class="row-main"><b>${esc(T("Measurements"))}</b><small>${esc(T("Calibrated mm ruler, inside the DICOM viewer."))}</small></span>
-          <span class="row-chev" aria-hidden="true">›</span>
+          <span class="ladder-chev" aria-hidden="true"></span>
         </a>
       </div>
       <p class="credit-meta">${esc(T("The DICOM viewer is the app's own page, linked here unchanged. It is not rebuilt inside this shell yet."))}</p>
