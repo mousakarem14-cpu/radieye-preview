@@ -226,7 +226,7 @@ const SECTIONS = [
   { key: "anatomy", en: "Anatomy", ar: "التشريح", sub: "The workspace", icon: "map" },
   { key: "imaging", en: "Imaging", ar: "التصوير", sub: "Ladders & positions", icon: "scan" },
   { key: "cases", en: "Cases", ar: "الحالات", sub: "Clinical", icon: "cases" },
-  { key: "learn", en: "Articles", ar: "المقالات", sub: "Reading", icon: "book" },
+  { key: "learn", en: "Learn", ar: "تعلّم", sub: "Articles & questions", icon: "book" },
   { key: "tools", en: "Tools", ar: "الأدوات", sub: "Quiz, DICOM", icon: "tool" },
 ];
 const SIDE = [
@@ -252,6 +252,7 @@ const ICONS = {
   "i-anatomy": '<circle cx="12" cy="5" r="2.2"/><path d="M9 9h6l1.4 6.5H7.6L9 9Z"/><path d="M8 15.5 7 22M16 15.5 15 22"/><path d="M2.5 12.5h19" stroke-dasharray="2 2.2"/>',
   "i-imaging": '<circle cx="5.5" cy="5.5" r="2"/><path d="M7.4 6.6 18 12M7.4 6.2 18 9.6M7.6 7 18 14.4"/><path d="M19.5 4v16"/>',
   "i-cases": '<rect x="3" y="4" width="18" height="16" rx="2.4"/><circle cx="11.5" cy="11" r="3.4"/><path d="M13.8 13.4 17 16.6"/>',
+  angle: '<path d="M4 20h16"/><path d="M4 20 18 6"/><path d="M11 20a7 7 0 0 0-2-5"/>',
   "i-learn": '<path d="M6 3h8.5L18 6.5V21H6z"/><path d="M14.5 3v3.5H18"/><path d="M9.6 11.6a2.1 2.1 0 1 1 2.8 2c-.7.3-.8.8-.8 1.3M11.6 17h.01"/>',
 };
 const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${ICONS[k] || ""}</svg>`;
@@ -894,7 +895,7 @@ function workspaceScreen() {
       <button type="button" class="ws-tool" data-tool="positions" title="${esc(T("Positions"))}" aria-label="${esc(T("Positions"))}">${icon("scan")}</button>
       <button type="button" class="ws-tool" data-tool="motion" title="${esc(T("Motion"))}" aria-label="${esc(T("Motion"))}">${icon("chart")}</button>
       <button type="button" class="ws-tool" data-tool="injury" title="${esc(T("Injury"))}" aria-label="${esc(T("Injury"))}">${icon("cases")}</button>
-      <button type="button" class="ws-tool" data-tool="angle" title="${esc(T("Angle"))}" aria-label="${esc(T("Angle"))}">${icon("chart")}</button>
+      <button type="button" class="ws-tool" data-tool="angle" title="${esc(T("Angle"))}" aria-label="${esc(T("Angle"))}">${icon("angle")}</button>
       <button type="button" class="ws-tool" data-tool="organs" title="${esc(T("Organs"))}" aria-label="${esc(T("Organs"))}">${icon("book")}</button>
     </div>
     <aside class="ws-panel" id="ws-panel" hidden></aside>
