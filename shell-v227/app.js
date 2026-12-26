@@ -199,6 +199,14 @@ const EXTRA_AR = {
   "Prototype for review. Nothing here touches the live site.": "نسخة للمراجعة. لا شيء هنا يمس الموقع الحقيقي.",
   "What we took": "ما أخذناه",
   "What did not come across yet": "ما لم ينتقل بعد",
+  "Next up": "التالي",
+  "Keep going": "واصل",
+  "The organs you have not opened yet, in atlas order.": "الأعضاء التي لم تفتحها بعد، بترتيب الأطلس.",
+  "Every organ has been opened once.": "تم فتح كل عضو مرة واحدة.",
+  "Recently explored": "آخر ما فتحته",
+  "Questions answered": "أسئلة أُجيب عنها",
+  "Open the full atlas": "افتح الأطلس كاملًا",
+  "On this device": "على هذا الجهاز",
 };
 
 const T = (s) => (LANG === "ar" ? (EXTRA_AR[s] || RD.ar[s] || s) : s);
@@ -735,6 +743,12 @@ function progressScreen() {
     bySys[o.sys].total++;
     if (reviewed.has(o.id)) bySys[o.sys].done++;
   });
+  const pending = RD.organs.filter((o) => !reviewed.has(o.id));
+  const nextUp = (pending.length ? pending : [...reviewed].slice(-3).reverse().map(organById).filter(Boolean)).slice(0, 3);
+  const nextRows = nextUp.map((o) => `<button type="button" class="list-row" data-organ="${esc(o.id)}">
+      <span class="row-main"><b>${esc(organName(o))}</b><small>${esc(sysName(o.sys))}</small></span>
+      <span class="row-chev" aria-hidden="true">›</span></button>`).join("");
+
   const sysRows = Object.entries(bySys).map(([s, v]) => `<div class="progress-wrap">
     <div class="progress-label"><span>${esc(sysName(s))}</span><span>${ratio(v.done, v.total)}</span></div>
     <div class="progress-track"><div class="progress-fill" style="width:${Math.round((v.done / v.total) * 100)}%"></div></div>
@@ -746,10 +760,10 @@ function progressScreen() {
         <span class="eyebrow">${esc(T("My progress"))}</span>
         <h2 class="sec-title">${esc(T("Progress"))}</h2>
         <p class="sec-lead">${esc(T("An organ counts as explored once you have opened its page. Answering a question about it does not count yet."))}</p>
-        <div class="sec-stats"><span><b>${num(pct)}%</b> ${esc(T("Reviewed"))}</span><span><b>${num(acc)}%</b> ${esc(T("Quiz accuracy"))}</span></div>
+        <div class="sec-stats"><span><b>${ratio(done, total)}</b> ${esc(T("Reviewed"))}</span><span><b>${num(quiz.answered)}</b> ${esc(T("Questions answered"))}</span></div>
       </header>
       <div class="progress-wrap">
-        <div class="progress-label"><span>${esc(T("Reviewed"))}</span><span>${ratio(done, total)} ${esc(T("reviewed"))} · <span class="num">${num(pct)}%</span></span></div>
+        <div class="progress-label"><span>${esc(T("Reviewed"))}</span><span><span class="num">${num(pct)}%</span></span></div>
         <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
       </div>
       <div class="progress-wrap">
@@ -759,8 +773,18 @@ function progressScreen() {
       <h3>${esc(T("By system"))}</h3>
       <div class="sys-grid">${sysRows}</div>
     </section>
-    <aside class="card">
-      <span class="eyebrow">${esc(T("My progress"))}</span>
+    <div class="col-stack">
+    <section class="card">
+      <span class="eyebrow">${esc(T("Next up"))}</span>
+      <h2>${pending.length ? esc(T("Keep going")) : esc(T("Recently explored"))}</h2>
+      <p class="muted">${pending.length ? esc(T("The organs you have not opened yet, in atlas order.")) : esc(T("Every organ has been opened once."))}</p>
+      <div class="list">${nextRows}</div>
+      <div class="list"><a class="list-row" href="#/anatomy">
+        <span class="row-main"><b>${esc(T("Open the full atlas"))}</b><small>${num(RD.organs.length)} ${esc(T("organs"))}</small></span>
+        <span class="row-chev" aria-hidden="true">›</span></a></div>
+    </section>
+    <section class="card">
+      <span class="eyebrow">${esc(T("On this device"))}</span>
       <h2>${esc(T("Privacy & local data"))}</h2>
       <div class="privacy-copy">
         <p>${esc(T("Progress, quiz answers and your language and theme stay on this device. No account is required to revise."))}</p>
@@ -770,8 +794,8 @@ function progressScreen() {
         <button type="button" class="btn-danger-outline" id="delete-data">${esc(T("Delete all local data"))}</button>
       </div>
       <div class="status-note" id="delete-status" aria-live="polite"></div>
-      <p class="credit-meta">${esc(T("This prototype keeps its state on this device only."))}</p>
-    </aside>
+    </section>
+    </div>
   </div>`;
 }
 
@@ -1451,6 +1475,7 @@ function wireScreen(route) {
       $("#delete-status").textContent = T("Local data deleted.");
       $("#screen-root").innerHTML = progressScreen(); wireScreen("progress");
     });
+    bindOrganRows();
   }
 }
 

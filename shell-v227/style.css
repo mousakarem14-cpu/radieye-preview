@@ -219,6 +219,7 @@ body { padding-bottom: var(--safe-bottom); }
   display: flex; align-items: center; gap: 10px; width: 100%; text-align: start;
   padding: 10px 2px; border: 0; border-bottom: 1px solid var(--border-subtle);
   background: transparent; color: inherit; font: inherit; cursor: pointer;
+  text-decoration: none;
 }
 .list-row:last-child { border-bottom: 0; }
 .list-row:hover { background: var(--bg-instrument); }
@@ -882,7 +883,7 @@ body { font-size: var(--fs-body); }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4); transition: width 260ms ease; }
 .sys-grid { display: grid; gap: 0 26px; margin-top: 4px; }
 @media (min-width: 700px) { .sys-grid { grid-template-columns: 1fr 1fr; } }
-.sys-grid .progress-wrap { margin: 10px 0; }
+.sys-grid .progress-wrap { margin: 13px 0; }
 .sys-grid .progress-track { height: 7px; }
 
 /* ---- tools: full-width section that fills the page at 1280 ---- */
@@ -917,3 +918,14 @@ body { font-size: var(--fs-body); }
   .tool-tile { min-height: 186px; justify-content: flex-start; }
   .tool-tile small { margin-top: auto; }
 }
+
+/* ---- progress: right column carries next-up, so it is never a half-empty field ---- */
+.col-stack { display: flex; flex-direction: column; gap: 16px; }
+.col-stack .card { padding: 18px; }
+.col-stack .card h2 { font-size: 1.05rem; font-weight: 700; letter-spacing: -.01em; margin: 4px 0 4px; }
+.col-stack .card .muted { margin: 0 0 8px; font-size: .88rem; line-height: 1.45; }
+.col-stack .card .list { margin-top: 2px; }
+.col-stack .card .list + .list { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle); }
+.col-stack .list-row { padding: 10px 10px; }
+.col-stack .privacy-copy { margin: 10px 0 14px; }
+@media (min-width: 900px) { .col-stack .card { padding: 20px; } }
