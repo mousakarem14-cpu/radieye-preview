@@ -190,7 +190,7 @@ export function createAtlas({ canvas, onStatus, onLoaded, studio = false, backgr
     const height = Math.max(size.y, 0.5);
     zRange = [box.min.z, box.max.z];
     const aspect = (canvas.clientWidth || 1) / (canvas.clientHeight || 1);
-    const dist = height * (background ? (aspect > 1 ? 2.05 : 2.55) : 1.85);
+    const dist = height * (background ? (aspect > 1 ? 2.05 : 2.75) : 1.85);
     camera.position.set(0, center.y + height * (background ? -0.02 : 0.05), center.z + dist);
     controls.target.set(0, center.y - (background ? height * 0.12 : 0), center.z);
     camera.near = height / 100;

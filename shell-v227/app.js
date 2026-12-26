@@ -545,21 +545,35 @@ function wireAtlas() {
 
 /* ---------------- imaging ---------------- */
 function imagingScreen() {
-  const ladders = RD.ladders.map((l) => `<details class="ladder">
-    <summary>${esc(l.path)} ${l.same ? `<span class="badge">${esc(T("Same patient"))}</span>` : ""}</summary>
-    <p class="credit-meta">${esc(l.lic)} · ${esc(l.credit)}</p>
-    ${l.steps.map((s) => `<div class="step">
-      <h4>${esc(s.mod)}</h4>
-      ${s.file ? `<figure class="figure"><img src="../${esc(s.file)}" alt="${esc(s.mod)}" loading="lazy" decoding="async"></figure>` : ""}
-      <dl>
-        <dt>${esc(T("What the image shows"))}</dt><dd>${esc(s.shows)}</dd>
-        <dt>${esc(T("Cannot show"))}</dt><dd>${esc(s.cannot)}</dd>
-        <dt>${esc(T("Wrongly expected"))}</dt><dd>${esc(s.wrong)}</dd>
-      </dl>
-      ${s.caveat ? `<p class="small">${esc(s.caveat)}</p>` : ""}
-      <p class="attribution">${esc(s.author)} · ${esc(s.lic)}${s.src ? ` · <a href="${esc(s.src)}" target="_blank" rel="noopener">source</a>` : ""}</p>
-    </div>`).join("")}
-  </details>`).join("");
+  const ladders = RD.ladders.map((l, i) => {
+    const mods = [...new Set(l.steps.map((x) => x.mod))];
+    return `<details class="ladder">
+    <summary>
+      <span class="ladder-idx">${num(String(i + 1).padStart(2, "0"))}</span>
+      <span class="ladder-main">
+        <b>${esc(l.path)}</b>
+        <span class="ladder-meta">${mods.map((m) => `<span class="mod-chip">${esc(m)}</span>`).join("")}${l.same ? `<span class="pill-same">${esc(T("Same patient"))}</span>` : ""}</span>
+      </span>
+      <span class="ladder-chev" aria-hidden="true"></span>
+    </summary>
+    <div class="ladder-body">
+      <p class="credit-meta">${esc(l.lic)} · ${esc(l.credit)}</p>
+      <div class="step-grid">
+        ${l.steps.map((x) => `<article class="step-card">
+          <span class="mod-tag">${esc(x.mod)}</span>
+          ${x.file ? `<figure class="figure"><img src="../${esc(x.file)}" alt="${esc(x.mod)}" loading="lazy" decoding="async"></figure>` : ""}
+          <dl class="kv">
+            <dt>${esc(T("What the image shows"))}</dt><dd>${esc(x.shows)}</dd>
+            <dt>${esc(T("Cannot show"))}</dt><dd>${esc(x.cannot)}</dd>
+            <dt>${esc(T("Wrongly expected"))}</dt><dd>${esc(x.wrong)}</dd>
+          </dl>
+          ${x.caveat ? `<p class="small">${esc(x.caveat)}</p>` : ""}
+          <p class="attribution">${esc(x.author)} · ${esc(x.lic)}${x.src ? ` · <a href="${esc(x.src)}" target="_blank" rel="noopener">source</a>` : ""}</p>
+        </article>`).join("")}
+      </div>
+    </div>
+  </details>`;
+  }).join("");
 
   const positions = RD.positions.map((p) => `<button type="button" class="list-row" data-position="${p.id}">
     <span class="row-main"><b>${esc(p.title)}</b><small>${esc(p.sum)}</small></span>
@@ -576,9 +590,12 @@ function imagingScreen() {
 
   return `<div class="grid wide">
     <section class="card">
-      <span class="eyebrow">${esc(T("Imaging"))}</span>
-      <h2>${esc(T("Modality ladders"))}</h2>
-      <p class="muted">${esc(T("Every examination, not one"))}: ${num(RD.ladders.length)} ${esc(T("ladders"))} — ${esc(T("the same patient through X-ray, CT and MRI, and what each step can and cannot show."))}</p>
+      <header class="sec-head">
+        <span class="eyebrow">${esc(T("Imaging"))}</span>
+        <h2 class="sec-title">${esc(T("Modality ladders"))}</h2>
+        <p class="sec-lead">${esc(T("Every examination, not one"))}: ${esc(T("the same patient through X-ray, CT and MRI, and what each step can and cannot show."))}</p>
+        <div class="sec-stats"><span><b>${num(RD.ladders.length)}</b> ${esc(T("ladders"))}</span><span><b>${num(RD.positions.length)}</b> ${esc(T("positions"))}</span></div>
+      </header>
       ${ladders}
       <p class="credit-meta">${esc(T("Licences and authors are printed under every image."))}</p>
     </section>
@@ -897,13 +914,13 @@ function workspaceScreen() {
     <div class="ws-stage"><canvas id="ws-canvas"></canvas></div>
     <span class="ws-hint">${esc(T("Drag to rotate · pinch or scroll to zoom"))}</span>
     <div class="ws-toolbar" role="toolbar" aria-label="${esc(T("Tools"))}">
-      <button type="button" class="ws-tool" data-tool="layers" title="${esc(T("Layers"))}" aria-label="${esc(T("Layers"))}">${icon("t-layers")}</button>
-      <button type="button" class="ws-tool" data-tool="body" title="${esc(T("Body"))}" aria-label="${esc(T("Body"))}">${icon("t-body")}</button>
-      <button type="button" class="ws-tool" data-tool="positions" title="${esc(T("Positions"))}" aria-label="${esc(T("Positions"))}">${icon("t-pos")}</button>
-      <button type="button" class="ws-tool" data-tool="motion" title="${esc(T("Motion"))}" aria-label="${esc(T("Motion"))}">${icon("t-motion")}</button>
-      <button type="button" class="ws-tool" data-tool="injury" title="${esc(T("Injury"))}" aria-label="${esc(T("Injury"))}">${icon("t-injury")}</button>
-      <button type="button" class="ws-tool" data-tool="angle" title="${esc(T("Angle"))}" aria-label="${esc(T("Angle"))}">${icon("t-angle")}</button>
-      <button type="button" class="ws-tool" data-tool="organs" title="${esc(T("Organs"))}" aria-label="${esc(T("Organs"))}">${icon("t-organs")}</button>
+      <button type="button" class="ws-tool" data-tool="layers" title="${esc(T("Layers"))}" aria-label="${esc(T("Layers"))}">${icon("t-layers")}<span>${esc(T("Layers"))}</span></button>
+      <button type="button" class="ws-tool" data-tool="body" title="${esc(T("Body"))}" aria-label="${esc(T("Body"))}">${icon("t-body")}<span>${esc(T("Body"))}</span></button>
+      <button type="button" class="ws-tool" data-tool="positions" title="${esc(T("Positions"))}" aria-label="${esc(T("Positions"))}">${icon("t-pos")}<span>${esc(T("Positions"))}</span></button>
+      <button type="button" class="ws-tool" data-tool="motion" title="${esc(T("Motion"))}" aria-label="${esc(T("Motion"))}">${icon("t-motion")}<span>${esc(T("Motion"))}</span></button>
+      <button type="button" class="ws-tool" data-tool="injury" title="${esc(T("Injury"))}" aria-label="${esc(T("Injury"))}">${icon("t-injury")}<span>${esc(T("Injury"))}</span></button>
+      <button type="button" class="ws-tool" data-tool="angle" title="${esc(T("Angle"))}" aria-label="${esc(T("Angle"))}">${icon("t-angle")}<span>${esc(T("Angle"))}</span></button>
+      <button type="button" class="ws-tool" data-tool="organs" title="${esc(T("Organs"))}" aria-label="${esc(T("Organs"))}">${icon("t-organs")}<span>${esc(T("Organs"))}</span></button>
     </div>
     <aside class="ws-panel" id="ws-panel" hidden></aside>
     <p class="ws-status" id="ws-status"></p>
