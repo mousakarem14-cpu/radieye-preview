@@ -173,7 +173,7 @@ const EXTRA_AR = {
   "No question for this organ yet.": "لا سؤال لهذا العضو بعد.",
   "image, level, affected root, and what the examination should show.": "الصورة والمستوى والجذر المصاب وما يجب أن يظهره الفحص.",
   "Open a case for the image, the published findings, the textbook expectation for its level, and the teaching point. Every image carries its licence and its attribution.": "افتح الحالة لترى الصورة والنتائج المنشورة والتوقع المرجعي لمستواها والنقطة التعليمية. كل صورة تحمل ترخيصها وإسنادها.",
-  "every one approved by the owner, with its licence and its Arabic summary.": "كلها معتمدة من المالكة، مع ترخيصها وملخصها العربي.",
+  "reviewed and approved, with its licence and its Arabic summary.": "مراجَعة ومعتمدة، مع ترخيصها وملخصها العربي.",
   "core concepts with a reference link each.": "مفاهيم أساسية مع رابط مرجعي لكل منها.",
   "ranges and body regions.": "المدى ومناطق الجسم.",
   "criteria, collimation, exposure and a question for each.": "المعايير والتحديد والتعريض وسؤال لكل وضعية.",
@@ -696,7 +696,7 @@ function learnScreen() {
       <header class="sec-head">
         <span class="eyebrow">${esc(T("Learning Lab"))}</span>
         <h2 class="sec-title">${esc(T("Articles"))}</h2>
-        <p class="sec-lead">${esc(T("every one approved by the owner, with its licence and its Arabic summary."))}</p>
+        <p class="sec-lead">${esc(T("reviewed and approved, with its licence and its Arabic summary."))}</p>
         <div class="sec-stats"><span><b>${num(RD.articles.length)}</b> ${esc(T("articles"))}</span><span><b>${num(topics.length)}</b> ${esc(T("Topics"))}</span></div>
       </header>
       <div class="chip-row">${chips}</div>
@@ -742,9 +742,12 @@ function progressScreen() {
 
   return `<div class="grid">
     <section class="card">
-      <span class="eyebrow">${esc(T("My progress"))}</span>
-      <h2>${esc(T("Progress"))}</h2>
-      <p class="muted">${esc(T("An organ counts as explored once you have opened its page. Answering a question about it does not count yet."))}</p>
+      <header class="sec-head">
+        <span class="eyebrow">${esc(T("My progress"))}</span>
+        <h2 class="sec-title">${esc(T("Progress"))}</h2>
+        <p class="sec-lead">${esc(T("An organ counts as explored once you have opened its page. Answering a question about it does not count yet."))}</p>
+        <div class="sec-stats"><span><b>${num(pct)}%</b> ${esc(T("Reviewed"))}</span><span><b>${num(acc)}%</b> ${esc(T("Quiz accuracy"))}</span></div>
+      </header>
       <div class="progress-wrap">
         <div class="progress-label"><span>${esc(T("Reviewed"))}</span><span>${ratio(done, total)} ${esc(T("reviewed"))} · <span class="num">${num(pct)}%</span></span></div>
         <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
@@ -754,9 +757,10 @@ function progressScreen() {
         <div class="progress-track"><div class="progress-fill" style="width:${acc}%"></div></div>
       </div>
       <h3>${esc(T("By system"))}</h3>
-      ${sysRows}
+      <div class="sys-grid">${sysRows}</div>
     </section>
     <aside class="card">
+      <span class="eyebrow">${esc(T("My progress"))}</span>
       <h2>${esc(T("Privacy & local data"))}</h2>
       <div class="privacy-copy">
         <p>${esc(T("Progress, quiz answers and your language and theme stay on this device. No account is required to revise."))}</p>
@@ -786,38 +790,42 @@ function questionPool() {
 }
 
 function toolsScreen() {
-  return `<div class="grid">
-    <section class="card">
+  const scoreLine = quiz.answered
+    ? `<p class="quiz-score">${esc(T("Quiz accuracy"))}: <b><span class="num">${num(Math.round((quiz.correct / quiz.answered) * 100))}%</span></b> · ${ratio(quiz.correct, quiz.answered)} ${esc(T("correct"))}</p>`
+    : "";
+  return `<div class="tools-page">
+    <section class="card quiz-card">
       <header class="sec-head">
         <span class="eyebrow">${esc(T("Quick review (10 Qs)"))}</span>
         <h2 class="sec-title">${esc(T("Quick review"))}</h2>
         <p class="sec-lead">${esc(T("questions drawn from the organs, the projections and the error cases. Nothing leaves this device."))}</p>
-        <div class="sec-stats"><span><b>${num(10)}</b> ${esc(T("Questions"))}</span></div>
       </header>
-      <div id="quiz-box" class="quiz-box">${quizBody()}</div>
-    </section>
-    <aside class="card">
-      <span class="eyebrow">${esc(T("Tools"))}</span>
-      <h2>${esc(T("Other tools"))}</h2>
-      <div class="tool-list">
-        <button type="button" class="tool-row" id="tool-search">
-          <span class="tool-ic">${icon("i-search")}</span>
-          <span class="row-main"><b>${esc(T("Search"))}</b><small>${esc(T("Organs, cases, articles and positions in one field."))}</small></span>
-          <span class="ladder-chev" aria-hidden="true"></span>
-        </button>
-        <a class="tool-row" href="../dicom-viewer.html">
-          <span class="tool-ic">${icon("i-monitor")}</span>
-          <span class="row-main"><b>${esc(T("DICOM Viewer (local)"))}</b><small>${esc(T("Open a local study, window it and measure on it."))}</small></span>
-          <span class="ladder-chev" aria-hidden="true"></span>
-        </a>
-        <a class="tool-row" href="../dicom-viewer.html#measure">
-          <span class="tool-ic">${icon("angle")}</span>
-          <span class="row-main"><b>${esc(T("Measurements"))}</b><small>${esc(T("Calibrated mm ruler, inside the DICOM viewer."))}</small></span>
-          <span class="ladder-chev" aria-hidden="true"></span>
-        </a>
+      <div class="src-chips">
+        <span class="src-chip"><b>${num(RD.organs.length)}</b>${esc(T("Anatomy"))}</span>
+        <span class="src-chip"><b>${num(RD.positions.length + RD.errCases.length)}</b>${esc(T("Imaging"))}</span>
+        <span class="src-chip"><b>${num(RD.articles.length)}</b>${esc(T("Learn"))}</span>
       </div>
-      <p class="credit-meta">${esc(T("The DICOM viewer is the app's own page, linked here unchanged. It is not rebuilt inside this shell yet."))}</p>
-    </aside>
+      <div id="quiz-box" class="quiz-box">${quizBody()}</div>
+      ${scoreLine}
+    </section>
+    <div class="tool-tiles">
+      <button type="button" class="tool-tile" id="tool-search">
+        <span class="tool-ic">${icon("i-search")}</span>
+        <b>${esc(T("Search"))}</b>
+        <small>${esc(T("Organs, cases, articles and positions in one field."))}</small>
+      </button>
+      <a class="tool-tile" href="../dicom-viewer.html">
+        <span class="tool-ic">${icon("i-monitor")}</span>
+        <b>${esc(T("DICOM Viewer (local)"))}</b>
+        <small>${esc(T("Open a local study, window it and measure on it."))}</small>
+      </a>
+      <a class="tool-tile" href="../dicom-viewer.html#measure">
+        <span class="tool-ic">${icon("angle")}</span>
+        <b>${esc(T("Measurements"))}</b>
+        <small>${esc(T("Calibrated mm ruler, inside the DICOM viewer."))}</small>
+      </a>
+    </div>
+    <p class="credit-meta">${esc(T("The DICOM viewer is the app's own page, linked here unchanged. It is not rebuilt inside this shell yet."))}</p>
   </div>`;
 }
 

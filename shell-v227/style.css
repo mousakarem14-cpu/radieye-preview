@@ -869,3 +869,51 @@ body { font-size: var(--fs-body); }
   .chip-row { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; padding-inline-end: 0; }
 }
 .sec-lead::first-letter { text-transform: uppercase; }
+
+/* ---- progress: designed pass ---- */
+.progress-wrap { margin: 16px 0; }
+.progress-label { display: flex; justify-content: space-between; gap: 10px; align-items: baseline;
+  font-size: .84rem; font-weight: 600; margin-bottom: 8px; }
+.progress-label span:last-child { font-size: .76rem; font-weight: 500; color: var(--text-meta); }
+.progress-track { height: 10px; border-radius: 999px; background: var(--bg-instrument);
+  box-shadow: inset 0 1px 2px rgba(7, 17, 28, .16); overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 72%, #fff 28%), var(--accent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4); transition: width 260ms ease; }
+.sys-grid { display: grid; gap: 0 26px; margin-top: 4px; }
+@media (min-width: 700px) { .sys-grid { grid-template-columns: 1fr 1fr; } }
+.sys-grid .progress-wrap { margin: 10px 0; }
+.sys-grid .progress-track { height: 7px; }
+
+/* ---- tools: full-width section that fills the page at 1280 ---- */
+.tools-page { display: grid; gap: 16px; max-width: 1200px; margin: 0 auto; }
+.quiz-card { padding: 22px; }
+.src-chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 20px; }
+.src-chip { display: flex; align-items: baseline; gap: 8px; padding: 10px 16px; border-radius: 14px;
+  border: 1px solid var(--border-subtle); background: var(--bg-instrument);
+  font-size: .8rem; font-weight: 650; color: var(--text-secondary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45); }
+.src-chip b { font-size: 1.15rem; font-weight: 750; color: var(--text-primary); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.quiz-box { max-width: 62ch; }
+.quiz-score { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--border-subtle); font-size: .84rem; color: var(--text-secondary); }
+.quiz-score b { color: var(--text-primary); }
+.tool-tiles { display: grid; gap: 14px; }
+@media (min-width: 900px) { .tool-tiles { grid-template-columns: repeat(3, 1fr); } }
+.tool-tile { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; min-height: 148px;
+  padding: 18px; border-radius: 16px; border: 1px solid var(--border-subtle); text-decoration: none; color: inherit;
+  text-align: start; font: inherit; cursor: pointer;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg-surface) 100%, #fff 3%), var(--bg-surface));
+  box-shadow: 0 1px 2px rgba(7, 17, 28, .04), 0 16px 26px -22px rgba(7, 17, 28, .45);
+  transition: transform 160ms ease, box-shadow 180ms ease, border-color 180ms ease; }
+[data-theme="dark"] .tool-tile { background: linear-gradient(180deg, color-mix(in srgb, var(--bg-surface) 94%, #fff 6%), var(--bg-surface)); }
+.tool-tile:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 40%, var(--border-subtle));
+  box-shadow: 0 2px 4px rgba(7, 17, 28, .05), 0 24px 34px -24px rgba(7, 17, 28, .5); }
+.tool-tile b { font-size: .98rem; font-weight: 650; }
+.tool-tile small { font-size: .8rem; color: var(--text-meta); line-height: 1.45; }
+.tool-tile .tool-ic { width: 44px; height: 44px; border-radius: 12px; }
+@media (min-width: 900px) {
+  .quiz-card { min-height: 392px; display: flex; flex-direction: column; }
+  .quiz-card .quiz-box { margin-top: auto; padding-top: 18px; }
+  .tool-tile { min-height: 186px; justify-content: flex-start; }
+  .tool-tile small { margin-top: auto; }
+}
