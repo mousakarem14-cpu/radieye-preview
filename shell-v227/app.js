@@ -1198,7 +1198,13 @@ function wirePanel(tool) {
 }
 
 /* ---------------- sheets ---------------- */
+const BEHIND_SHEET = ["#main", ".app-header", "#mobile-dock", ".topdrop"];
+function setBehind(inert) {
+  BEHIND_SHEET.forEach((sel) => { const el = $(sel); if (el) el.inert = inert; });
+  document.documentElement.classList.toggle("sheet-open", inert);
+}
 function openSheet(eyebrow, title, body, wide) {
+  setBehind(true);
   $("#sheet-eyebrow").textContent = eyebrow || "";
   $("#sheet-title").textContent = title || "";
   $("#sheet-body").innerHTML = body || "";
@@ -1206,7 +1212,21 @@ function openSheet(eyebrow, title, body, wide) {
   $("#sheet").classList.add("open");
   $("#sheet-close").focus();
 }
-function closeSheet() { $("#sheet").classList.remove("open"); }
+function closeSheet() {
+  $("#sheet").classList.remove("open");
+  setBehind(false);
+}
+document.addEventListener("keydown", (e) => {
+  if (!$("#sheet").classList.contains("open")) return;
+  if (e.key === "Escape") { e.preventDefault(); closeSheet(); return; }
+  if (e.key !== "Tab") return;
+  const f = $$('#sheet-panel a[href], #sheet-panel button:not([disabled]), #sheet-panel input, #sheet-panel [tabindex]:not([tabindex="-1"])')
+    .filter((el) => el.offsetParent !== null);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
 
 function organSheet(id) {
   const o = organById(id);
@@ -1222,9 +1242,9 @@ function organSheet(id) {
      the clinical term stays readable but deliberately quieter. */
   const latin = LANG === "ar" && o.en ? `<p class="os-latin" dir="ltr">${esc(o.en)}</p>` : "";
   const meta = `<div class="os-meta">
-      <span><b>${num(orgCases.length)}</b> ${esc(T(orgCases.length === 1 ? "case" : "cases"))}</span>
       <span><b>${num(orgArticles.length)}</b> ${esc(T(orgArticles.length === 1 ? "article" : "articles"))}</span>
       <span><b>${num(mods.length)}</b> ${esc(T("modalities"))}</span>
+      <span><b>${num(orgCases.length)}</b> ${esc(T(orgCases.length === 1 ? "case" : "cases"))}</span>
     </div>`;
 
   const read = `<p class="os-lead" dir="ltr">${esc(o.sum)}</p>
@@ -1329,18 +1349,33 @@ function caseSheet(id) {
 function articleSheet(id) {
   const a = RD.articles.find((x) => x.id === id);
   if (!a) return;
-  const body = `<p class="small">${esc(a.topic)} · ${num(a.min)} ${esc(T("min"))} · ${esc(a.date)} ${a.review === "pending" ? `<span class="badge warn">${esc(T("Pending clinical review"))}</span>` : ""}</p>
-    <p class="small">${esc(a.sumEn)}</p>
-    ${a.sumAr ? `<p class="small" dir="rtl" lang="ar">${esc(a.sumAr)}</p>` : ""}
+  const latin = LANG === "ar" && a.topic ? `<p class="os-latin" dir="ltr">${esc(a.topic)}</p>` : "";
+  const meta = `<div class="os-meta">
+      <span><b>${num(a.min)}</b> ${esc(T("min"))}</span>
+      <span>${esc(a.date)}</span>
+      ${a.review === "pending" ? `<span class="badge warn">${esc(T("Pending clinical review"))}</span>` : ""}
+    </div>`;
+  const refs = (a.refs || []).length ? `<div class="art-refs">
+      <span class="eyebrow">${esc(T("References"))}</span>
+      <ol class="refs">${a.refs.map((r) => `<li>${esc(typeof r === "string" ? r : (r.label || r.url || ""))}</li>`).join("")}</ol>
+    </div>` : "";
+  const body = `<div class="os-head">
+      <span class="eyebrow">${esc(LANG === "ar" && a.topicAr ? a.topicAr : a.topic)}</span>
+      <h2 class="os-title">${esc(a.title)}</h2>
+      ${latin}
+      ${meta}
+    </div>
+    <p class="os-lead" dir="ltr">${esc(a.sumEn)}</p>
+    ${a.sumAr ? `<div class="ar-summary" dir="rtl" lang="ar">${esc(a.sumAr)}</div>` : ""}
     <div class="article-body">${(a.body || []).map((b) => {
       if (b.p) return `<p>${esc(b.p)}</p>`;
       if (b.h) return `<h3>${esc(b.h)}</h3>`;
       if (b.ul) return `<ul>${b.ul.map((li) => `<li>${esc(li)}</li>`).join("")}</ul>`;
       return "";
     }).join("")}</div>
-    ${(a.refs || []).length ? `<h3>${esc(T("References"))}</h3><ul class="refs">${a.refs.map((r) => `<li>${esc(typeof r === "string" ? r : (r.label || r.url || ""))}</li>`).join("")}</ul>` : ""}
+    ${refs}
     <p class="attribution">${esc(T("Licence"))}: ${esc(a.lic)} · ${esc(a.src)}</p>`;
-  openSheet(a.topic, a.title, body, true);
+  openSheet("", "", body, true);
 }
 
 function positionSheet(id) {
