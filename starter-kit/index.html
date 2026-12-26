@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>RadiEye v225 — Unified Shell Prototype</title>
+  <style>
+    :root {
+      --accent: #0f7f74;
+      --accent-hover: #0c6960;
+      --accent-soft: #e6f4f2;
+      --accent-contrast: #ffffff;
+
+      --bg-app: #f6f8fa;
+      --bg-surface: #ffffff;
+      --bg-instrument: #f0f4f6;
+      --border-subtle: #d8e0e6;
+      --backdrop-modal: rgba(7, 17, 28, 0.55);
+
+      --text-primary: #0d1b26;
+      --text-secondary: #435463;
+      --text-meta: #526372;
+
+      --danger-outline: #b91c1c;
+      --danger-outline-text: #b91c1c;
+      --danger-hover-bg: #fef2f2;
+
+      --dock-height: 66px;
+      --header-height: 56px;
+      --safe-bottom: calc(var(--dock-height) + env(safe-area-inset-bottom, 0px));
+      --touch-target-min: 44px;
+      --paragraph-gap: 16px;
+      --sheet-width-sm: 440px;
+      --sheet-width-lg: 640px;
+      --radius-control: 10px;
+      --radius-sheet: 16px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --accent: #3fae9f;
+      --accent-hover: #53c0b1;
+      --accent-soft: #102a2a;
+      --accent-contrast: #06211e;
+
+      --bg-app: #07111c;
+      --bg-surface: #0f1d2c;
+      --bg-instrument: #132536;
+      --border-subtle: #24384c;
+      --backdrop-modal: rgba(0, 0, 0, 0.65);
+
+      --text-primary: #eef4f8;
+      --text-secondary: #a9bac8;
+      --text-meta: #93a7b8;
+
+      --danger-outline: #f87171;
+      --danger-outline-text: #fca5a5;
+      --danger-hover-bg: rgba(239, 68, 68, 0.14);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: var(--header-height);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-inline: 16px;
+      gap: 12px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg-instrument);
+    }
+    .segmented button {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      font: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .segmented button[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-contrast);
+    }
+    .icon-btn {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .icon-btn:focus-visible,
+    button:focus-visible {
+      outline: 2.5px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Desktop Top Nav */
+    .desktop-nav {
+      display: none;
+      gap: 4px;
+    }
+    .desktop-nav button {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .desktop-nav button.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Main layout */
+    .app-main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+      padding-bottom: calc(var(--safe-bottom) + 20px);
+    }
+
+    .grid-desktop {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 899px) {
+      .app-header { flex-wrap: wrap; height: auto; min-height: var(--header-height); padding-block: 8px; }
+      .brand { font-size: 0.9rem; }
+      .header-actions { flex-wrap: wrap; row-gap: 6px; }
+      .header-actions .icon-btn, .segmented button { padding: 6px 8px; font-size: 0.75rem; }
+    }
+
+    @media (min-width: 900px) {
+      .desktop-nav { display: flex; }
+      .mobile-dock { display: none !important; }
+      .app-main { padding-bottom: 32px; }
+      .grid-desktop { grid-template-columns: 1.55fr 1fr; align-items: start; }
+    }
+
+    .card {
+      min-width: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sheet);
+      padding: 18px;
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1.0625rem;
+    }
+    .muted {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin: 0 0 12px;
+    }
+
+    /* Chip row with fade affordance */
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-inline-end: 28px;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(to right, #000 84%, transparent 100%);
+      mask-image: linear-gradient(to right, #000 84%, transparent 100%);
+    }
+    [dir="rtl"] .chip-row {
+      -webkit-mask-image: linear-gradient(to left, #000 84%, transparent 100%);
+      mask-image: linear-gradient(to left, #000 84%, transparent 100%);
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-instrument);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-contrast);
+      font-weight: 600;
+    }
+
+    /* Projection / 3D stage */
+    .stage {
+      position: relative;
+      min-height: 240px;
+      border-radius: 12px;
+      background: var(--bg-instrument);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 52px;
+      text-align: center;
+    }
+    .stage-hint {
+      position: absolute;
+      inset-inline: 12px;
+      bottom: 10px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 4px 12px;
+      width: fit-content;
+      margin-inline: auto;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      margin-top: 12px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-instrument);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 220ms ease;
+    }
+
+    /* Destructive button */
+    .btn-danger-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: var(--touch-target-min);
+      padding: 10px 18px;
+      border-radius: var(--radius-control);
+      border: 1.5px solid var(--danger-outline);
+      background: transparent;
+      color: var(--danger-outline-text);
+      font: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-danger-outline:hover { background: var(--danger-hover-bg); }
+
+    .credit-meta {
+      margin-top: 12px;
+      font-size: 0.75rem;
+      color: var(--text-meta);
+    }
+
+    .layer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.9rem;
+    }
+    .layer-row:last-child { border-bottom: 0; }
+
+    /* Mobile Dock (fixed 66px + safe area) */
+    .mobile-dock {
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      height: var(--safe-bottom);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 30;
+    }
+    .mobile-dock button {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .mobile-dock button.active { color: var(--accent); }
+
+    /* Modal Backdrop + Privacy Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop-modal);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: min(100%, var(--sheet-width-sm));
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sheet);
+      padding: 20px;
+    }
+    .privacy-copy {
+      display: flex;
+      flex-direction: column;
+      gap: var(--paragraph-gap);
+      margin: 12px 0 18px;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+    .privacy-copy p { margin: 0; }
+    .row-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .status-note {
+      font-size: 0.84rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 10px;
+      min-height: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>RadiEye v225</span>
+    </div>
+
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <button class="active" data-nav="atlas" type="button">Atlas</button>
+      <button data-nav="study" type="button">Study</button>
+      <button data-nav="lab" type="button">Lab</button>
+      <button data-nav="compare" type="button">Compare</button>
+      <button data-nav="quiz" type="button">Quiz</button>
+    </nav>
+
+    <div class="header-actions">
+      <div class="segmented" role="group" aria-label="Language">
+        <button type="button" id="lang-en" aria-pressed="true">EN</button>
+        <button type="button" id="lang-ar" aria-pressed="false">AR</button>
+      </div>
+      <button type="button" class="icon-btn" id="theme-toggle">Dark</button>
+      <button type="button" class="icon-btn" id="privacy-open">Privacy</button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="grid-desktop">
+      <section class="card" aria-labelledby="section-title">
+        <h2 id="section-title">Projection Lab</h2>
+        <p class="muted" id="section-subtitle">Changing projection chips updates the active view immediately while open.</p>
+
+        <div class="chip-row" role="tablist" aria-label="Projections">
+          <button class="chip active" type="button" data-proj="PA">PA Chest</button>
+          <button class="chip" type="button" data-proj="AP">AP Supine</button>
+          <button class="chip" type="button" data-proj="LAT">Lateral</button>
+          <button class="chip" type="button" data-proj="OBL">Oblique</button>
+          <button class="chip" type="button" data-proj="LORD">Lordotic</button>
+          <button class="chip" type="button" data-proj="DEC">Decubitus</button>
+        </div>
+
+        <div class="stage" id="projection-stage">
+          <strong id="proj-heading">PA Chest Projection</strong>
+          <p class="muted" id="proj-detail" style="margin-top:6px;max-width:46ch;">
+            Beam travels posterior-to-anterior. Minimizes cardiac magnification and separates the scapulae laterally.
+          </p>
+          <div class="stage-hint" id="stage-hint">Drag to look around · pinch to zoom</div>
+        </div>
+
+        <div class="credit-meta" id="credit-line">
+          Educational reference · Owned by Dr. Zahraa Jamal · Sample imagery Creative Commons CC0 1.0
+        </div>
+      </section>
+
+      <aside class="card" aria-label="Layers and progress">
+        <h2 id="layers-title">3D Layers & Progress</h2>
+        <p class="muted" id="layers-sub">Light-mode-aware surface with untruncated lazy-load labels.</p>
+
+        <div class="layer-row">
+          <span>Organs (loads on demand · 4.2 MB)</span>
+          <input type="checkbox" id="layer-organs" aria-label="Toggle Organs layer" />
+        </div>
+        <div class="layer-row">
+          <span>Vessels (loads on demand · 3.1 MB)</span>
+          <input type="checkbox" id="layer-vessels" aria-label="Toggle Vessels layer" />
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span id="prog-reviewed-label">Reviewed</span>
+            <span>21 / 50 reviewed · 42%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:42%"></div></div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span id="prog-mastered-label">Mastery</span>
+            <span>12 / 50 mastered · 85% accuracy</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:24%"></div></div>
+        </div>
+
+        <p class="muted" style="margin-top:14px;font-size:0.8rem;">
+          Educational-only reference: not for clinical diagnosis or patient care.
+        </p>
+      </aside>
+    </div>
+  </main>
+
+  <nav class="mobile-dock" aria-label="Mobile navigation">
+    <button class="active" data-nav="atlas" type="button">Atlas</button>
+    <button data-nav="study" type="button">Study</button>
+    <button data-nav="lab" type="button">Lab</button>
+    <button data-nav="compare" type="button">Compare</button>
+    <button data-nav="quiz" type="button">Quiz</button>
+  </nav>
+
+  <div class="modal-backdrop" id="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
+    <div class="modal-sheet">
+      <h2 id="privacy-title" style="margin:0;">Privacy & Local Data</h2>
+      <div class="privacy-copy">
+        <p>Progress, quiz streaks, and cached meshes stay on your device. No account is required to revise.</p>
+        <p>Deleting local data removes stored progress, cached 3D layers, and local preferences immediately.</p>
+      </div>
+      <div class="row-actions">
+        <button type="button" class="btn-danger-outline" id="delete-data-btn">Delete all local data</button>
+        <button type="button" class="icon-btn" id="privacy-close">Close</button>
+      </div>
+      <div class="status-note" id="delete-status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script>
+    const PROJECTIONS = {
+      PA: {
+        en: ["PA Chest Projection", "Beam travels posterior-to-anterior. Minimizes cardiac magnification and separates the scapulae laterally."],
+        ar: ["صورة الصدر الخلفية الأمامية (PA)", "يمر الشعاع من الخلف إلى الأمام لتقليل تكبير القلب وإبعاد لوحي الكتف للخارج."]
+      },
+      AP: {
+        en: ["AP Supine Projection", "Beam travels anterior-to-posterior. Common for portable bedside exams; expect slightly wider cardiac silhouette."],
+        ar: ["صورة الصدر الأمامية الخلفية (AP)", "يمر الشعاع من الأمام إلى الخلف؛ شائعة في التصوير المتنقل مع تكبير بسيط لظل القلب."]
+      },
+      LAT: {
+        en: ["Lateral Projection", "Shows retrosternal and retrocardiac spaces, posterior costophrenic angles, and lobar fissures."],
+        ar: ["الوضعية الجانبية (Lateral)", "تُظهر الحيز خلف القص وخلف القلب والزوايا الضلعية الحجابية الخلفية."]
+      },
+      OBL: {
+        en: ["Oblique Projection", "Rotates the thorax 45° to separate overlapping ribs, vessels, and pulmonary segments."],
+        ar: ["الوضعية المائلة (Oblique)", "تدوير الصدر بزاوية 45 درجة لفصل الأضلاع والأوعية المتداخلة."]
+      },
+      LORD: {
+        en: ["Apical Lordotic", "Projects clavicles superiorly to clear the lung apices from bony overlap."],
+        ar: ["وضعية القمة المقعرة (Lordotic)", "إزاحة الترقوتين للأعلى لكشف قمتي الرئتين دون تداخل عظمي."]
+      },
+      DEC: {
+        en: ["Lateral Decubitus", "Confirms free-flowing pleural effusion (dependent side) or small pneumothorax (non-dependent side)."],
+        ar: ["وضعية الاستلقاء الجانبي (Decubitus)", "لتأكيد الانصباب الجنبي الحر أو استرواح الصدر البسيط."]
+      }
+    };
+
+    let currentLocale = "en";
+    let currentProj = "PA";
+
+    const root = document.documentElement;
+    const themeToggle = document.getElementById("theme-toggle");
+    const langEn = document.getElementById("lang-en");
+    const langAr = document.getElementById("lang-ar");
+    const projHeading = document.getElementById("proj-heading");
+    const projDetail = document.getElementById("proj-detail");
+    const privacyModal = document.getElementById("privacy-modal");
+    const deleteStatus = document.getElementById("delete-status");
+
+    function renderProjection() {
+      const [title, desc] = PROJECTIONS[currentProj][currentLocale];
+      projHeading.textContent = title;
+      projDetail.textContent = desc;
+    }
+
+    function setLocale(locale) {
+      currentLocale = locale;
+      root.lang = locale;
+      root.dir = locale === "ar" ? "rtl" : "ltr";
+      langEn.setAttribute("aria-pressed", String(locale === "en"));
+      langAr.setAttribute("aria-pressed", String(locale === "ar"));
+      document.getElementById("section-title").textContent = locale === "ar" ? "مختبر الوضعيات" : "Projection Lab";
+      document.getElementById("section-subtitle").textContent =
+        locale === "ar"
+          ? "تغيير الشرائح يحدّث العرض المفتوح فوراً دون إعادة تحميل."
+          : "Changing projection chips updates the active view immediately while open.";
+      document.getElementById("stage-hint").textContent =
+        locale === "ar" ? "اسحب للاستكشاف · قرّب بالإصبعين" : "Drag to look around · pinch to zoom";
+      document.getElementById("layers-title").textContent = locale === "ar" ? "طبقات العرض التفاعلي والتقدّم" : "3D Layers & Progress";
+      renderProjection();
+    }
+
+    langEn.addEventListener("click", () => setLocale("en"));
+    langAr.addEventListener("click", () => setLocale("ar"));
+
+    themeToggle.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      themeToggle.textContent = next === "dark" ? "Light" : "Dark";
+    });
+
+    document.querySelectorAll("[data-proj]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("[data-proj]").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        currentProj = chip.dataset.proj;
+        renderProjection();
+      });
+    });
+
+    document.querySelectorAll("[data-nav]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.nav;
+        document.querySelectorAll("[data-nav]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.nav === key);
+        });
+      });
+    });
+
+    document.getElementById("privacy-open").addEventListener("click", () => {
+      deleteStatus.textContent = "";
+      privacyModal.classList.add("open");
+    });
+    document.getElementById("privacy-close").addEventListener("click", () => {
+      privacyModal.classList.remove("open");
+    });
+    privacyModal.addEventListener("click", (e) => {
+      if (e.target === privacyModal) privacyModal.classList.remove("open");
+    });
+    document.getElementById("delete-data-btn").addEventListener("click", () => {
+      localStorage.clear();
+      deleteStatus.textContent = "Local data cleared (demo).";
+    });
+  </script>
+</body>
+</html>
