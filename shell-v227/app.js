@@ -207,9 +207,21 @@ const EXTRA_AR = {
   "Questions answered": "أسئلة أُجيب عنها",
   "Open the full atlas": "افتح الأطلس كاملًا",
   "On this device": "على هذا الجهاز",
+  "modalities": "طرق التصوير",
+  "Quick check": "تحقق سريع",
+  "case": "حالة",
+  "article": "مقالة",
 };
 
 const T = (s) => (LANG === "ar" ? (EXTRA_AR[s] || RD.ar[s] || s) : s);
+
+/* the organ sheet names the body region the organ sits in; the app's own region
+   map only covers the two spine case groups, so the body regions are here */
+const BODY_REGION_AR = {
+  "Head": "الرأس", "Neck": "العنق", "Thorax": "الصدر", "Abdomen": "البطن",
+  "Pelvis": "الحوض", "Upper limb": "الطرف العلوي", "Lower limb": "الطرف السفلي",
+};
+const bodyRegion = (r) => (LANG === "ar" ? (BODY_REGION_AR[r] || r) : r);
 
 /* ---------------- state ---------------- */
 let LANG = readLS(LS.lang, "en");
@@ -1204,20 +1216,37 @@ function organSheet(id) {
 
   const orgCases = RD.cases.filter((c) => c.organ === o.id || (c.region && o.reg && c.region === o.reg));
   const orgArticles = RD.articles.filter((a) => (a.organs || []).includes(o.id));
+  const mods = RD.mods;
 
-  const tabs = ["Read", "Imaging", "Cases", "Learn"];
-  const read = `<p class="small">${esc(o.sum)}</p>
-    ${o.cn ? `<div class="callout"><b>${esc(T("Clinical pearl"))}</b><br>${esc(o.cn)}</div>` : ""}
+  /* Latin name under the Arabic one: the Arabic line is what the eye lands on,
+     the clinical term stays readable but deliberately quieter. */
+  const latin = LANG === "ar" && o.en ? `<p class="os-latin" dir="ltr">${esc(o.en)}</p>` : "";
+  const meta = `<div class="os-meta">
+      <span><b>${num(orgCases.length)}</b> ${esc(T(orgCases.length === 1 ? "case" : "cases"))}</span>
+      <span><b>${num(orgArticles.length)}</b> ${esc(T(orgArticles.length === 1 ? "article" : "articles"))}</span>
+      <span><b>${num(mods.length)}</b> ${esc(T("modalities"))}</span>
+    </div>`;
+
+  const read = `<p class="os-lead" dir="ltr">${esc(o.sum)}</p>
+    ${o.cn ? `<div class="os-pearl"><span class="os-pearl-label">${esc(T("Clinical pearl"))}</span><p dir="ltr">${esc(o.cn)}</p></div>` : ""}
+    <div class="os-quick">
+      <span class="eyebrow">${esc(T("Quick check"))}</span>
+      ${[o.q, o.q2].filter(Boolean).map((qq, qi) => `<div class="os-q" data-q="${qi}">
+        <p class="quiz-q" dir="ltr">${esc(qq.text)}</p>
+        <div class="opts" data-quiz="${qi}">${qq.opts.map((op, i) => `<button type="button" class="opt" data-opt="${i}" dir="ltr">${esc(op)}</button>`).join("")}</div>
+        <p class="feedback" data-qfb="${qi}"></p>
+      </div>`).join("")}
+    </div>
     <p class="attribution">${esc(T("RadiEye editorial, pending clinical review."))}</p>`;
-  const imaging = `<dl class="step">
-      <dt>X-ray</dt><dd>${esc(o.xr)}</dd>
-      <dt>CT</dt><dd>${esc(o.ct)}</dd>
-      <dt>MRI</dt><dd>${esc(o.mr)}</dd>
-      <dt>Ultrasound</dt><dd>${esc(o.us)}</dd>
-    </dl>
-    <div class="list" style="margin-top:10px"><a class="list-row" href="#/imaging" data-close="1">
+
+  const imaging = `<div class="mod-list">${mods.map(([k, label]) => `<div class="mod-row">
+      <span class="mod-badge" aria-hidden="true">${esc(k === "mr" ? "MR" : k.toUpperCase())}</span>
+      <div class="mod-body"><b>${esc(label)}</b><p dir="ltr">${esc(o[k])}</p></div>
+    </div>`).join("")}</div>
+    <div class="list" style="margin-top:12px"><a class="list-row" href="#/imaging" data-close="1">
       <span class="row-main"><b>${esc(T("All imaging"))}</b><small>${num(RD.ladders.length)} ${esc(T("ladders"))} · ${num(RD.positions.length)} ${esc(T("positions"))}</small></span>
       <span class="row-chev" aria-hidden="true">›</span></a></div>`;
+
   const cases = orgCases.length ? `<div class="list">${orgCases.map((c) => `<button type="button" class="list-row" data-ocase="${esc(c.id)}">
       <img class="thumb" src="../${esc(c.img)}" alt="" loading="lazy">
       <span class="row-main"><b>${esc(c.title)}</b><small>${esc(c.level)}</small></span>
@@ -1230,19 +1259,21 @@ function organSheet(id) {
     : `<p class="small">${esc(T("Nothing written about this organ yet."))}</p>
        <div class="list"><a class="list-row" href="#/learn" data-close="1"><span class="row-main"><b>${esc(T("Learn"))}</b><small>${num(RD.articles.length)} ${esc(T("articles"))}</small></span><span class="row-chev" aria-hidden="true">›</span></a></div>`;
 
-  const q = o.q;
-  const answerBlock = q ? `<p class="quiz-q">${esc(q.text)}</p>
-    <div class="opts" data-quiz="organ">${q.opts.map((op, i) => `<button type="button" class="opt" data-opt="${i}">${esc(op)}</button>`).join("")}</div>
-    <p class="feedback" id="q-fb"></p>` : "";
-
-  const body = `<div class="tabs" role="tablist">
-      ${tabs.map((t, i) => `<button type="button" class="tab" role="tab" aria-selected="${i === 0}" data-otab="${i}">${esc(T(t))}</button>`).join("")}
+  const tabs = [["Read", null], ["Imaging", null], ["Cases", orgCases.length], ["Learn", orgArticles.length]];
+  const body = `<div class="os-head">
+      <span class="eyebrow">${esc(sysName(o.sys))}${o.reg ? ` · ${esc(bodyRegion(o.reg))}` : ""}</span>
+      <h2 class="os-title">${esc(organName(o))}</h2>
+      ${latin}
+      ${meta}
     </div>
-    <div id="otab-0">${read}${answerBlock}</div>
-    <div id="otab-1" hidden>${imaging}</div>
-    <div id="otab-2" hidden>${cases}</div>
-    <div id="otab-3" hidden>${learn}</div>`;
-  openSheet(sysName(o.sys), organName(o), body, true);
+    <div class="tabs os-tabs" role="tablist">
+      ${tabs.map(([t, n], i) => `<button type="button" class="tab" role="tab" aria-selected="${i === 0}" data-otab="${i}">${esc(T(t))}${n == null ? "" : `<span class="tab-count num">${esc(n)}</span>`}</button>`).join("")}
+    </div>
+    <div id="otab-0" class="os-pane">${read}</div>
+    <div id="otab-1" class="os-pane" hidden>${imaging}</div>
+    <div id="otab-2" class="os-pane" hidden>${cases}</div>
+    <div id="otab-3" class="os-pane" hidden>${learn}</div>`;
+  openSheet("", "", body, true);
 
   $$("[data-otab]").forEach((b) => b.addEventListener("click", () => {
     $$("[data-otab]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
@@ -1251,17 +1282,23 @@ function organSheet(id) {
   $$("[data-close]").forEach((a) => a.addEventListener("click", () => closeSheet()));
   $$("[data-ocase]").forEach((b) => b.addEventListener("click", () => caseSheet(b.dataset.ocase)));
   $$("[data-oarticle]").forEach((b) => b.addEventListener("click", () => articleSheet(b.dataset.oarticle)));
-  if (q) {
-    $$("[data-quiz] .opt").forEach((b) => b.addEventListener("click", () => {
+
+  const qs = [o.q, o.q2].filter(Boolean);
+  $$("[data-quiz]").forEach((box) => {
+    const qi = Number(box.dataset.quiz);
+    const qq = qs[qi];
+    if (!qq) return;
+    const fb = $(`[data-qfb="${qi}"]`);
+    box.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => {
       const i = Number(b.dataset.opt);
-      const right = i === q.ans;
+      const right = i === qq.ans;
       quiz.answered++;
       if (right) quiz.correct++;
       writeLS(LS.quiz, quiz);
-      $$("[data-quiz] .opt").forEach((x, j) => { x.dataset.state = j === q.ans ? "right" : (x === b ? "wrong" : ""); });
-      $("#q-fb").textContent = (right ? T("Correct!") : T("Incorrect")) + " " + q.exp;
+      box.querySelectorAll(".opt").forEach((x, j) => { x.dataset.state = j === qq.ans ? "right" : (x === b ? "wrong" : ""); });
+      if (fb) { fb.setAttribute("dir", "ltr"); fb.textContent = (right ? T("Correct!") : T("Incorrect")) + " " + qq.exp; }
     }));
-  }
+  });
 }
 
 function caseSheet(id) {

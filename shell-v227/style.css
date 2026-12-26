@@ -929,3 +929,64 @@ body { font-size: var(--fs-body); }
 .col-stack .list-row { padding: 10px 10px; }
 .col-stack .privacy-copy { margin: 10px 0 14px; }
 @media (min-width: 900px) { .col-stack .card { padding: 20px; } }
+
+/* ---- organ sheet: the junction, designed ---- */
+.modal-sheet.lg { width: min(100%, 720px); }
+#sheet-eyebrow:empty, #sheet-title:empty { display: none; }
+.sheet-head:has(#sheet-title:empty) { justify-content: flex-end; margin-bottom: -6px; }
+.os-head { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border-subtle); }
+.os-head .eyebrow { display: block; margin-bottom: 4px; }
+.os-title { font-size: clamp(1.55rem, 3.4vw, 2.05rem); font-weight: 760; letter-spacing: -.03em; line-height: 1.05; margin: 0; }
+.os-latin { font-size: .74rem; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; color: var(--text-meta); margin: 6px 0 0; }
+[dir="rtl"] .os-latin { text-align: right; }
+.os-meta { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 12px; font-size: .76rem; color: var(--text-secondary); }
+.os-meta b { font-size: .9rem; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.os-tabs {
+  display: inline-flex; gap: 2px; padding: 4px; margin: 0 0 16px;
+  background: var(--bg-instrument); border: 1px solid var(--border-subtle); border-radius: 13px; flex-wrap: wrap;
+}
+.os-tabs .tab {
+  border: 0; background: transparent; color: var(--text-secondary);
+  border-radius: 9px; padding: 7px 14px; font: inherit; font-size: .82rem; font-weight: 650; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.os-tabs .tab[aria-selected="true"] {
+  background: var(--bg-surface); color: var(--text-primary);
+  box-shadow: 0 1px 2px rgba(7, 17, 28, .14), 0 0 0 1px var(--border-subtle);
+}
+.tab-count {
+  font-size: .68rem; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); font-variant-numeric: tabular-nums;
+}
+.os-pane { animation: os-fade 160ms ease; }
+@keyframes os-fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+.os-lead { font-size: 1rem; line-height: 1.6; color: var(--text-primary); margin: 0 0 14px; max-width: 66ch; }
+.os-pearl {
+  border-inline-start: 3px solid var(--accent); background: var(--accent-soft);
+  border-radius: 10px; padding: 12px 14px; margin: 0 0 6px;
+}
+.os-pearl-label { display: block; font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 5px; }
+.os-pearl p { margin: 0; font-size: .92rem; line-height: 1.55; color: var(--text-primary); }
+.os-quick { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
+.os-quick > .eyebrow { display: block; margin-bottom: 10px; }
+.os-q + .os-q { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--border-subtle); }
+.os-q .quiz-q { margin-top: 0; }
+.mod-list { display: grid; gap: 10px; }
+.mod-row {
+  display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px;
+  border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-instrument);
+}
+.mod-badge {
+  flex: 0 0 auto; width: 42px; height: 42px; border-radius: 10px;
+  display: grid; place-items: center; font-size: .7rem; font-weight: 750; letter-spacing: .05em;
+  background: var(--bg-surface); color: var(--accent); border: 1px solid var(--border-subtle);
+  font-variant-numeric: tabular-nums;
+}
+.mod-body { min-width: 0; }
+.mod-body b { display: block; font-size: .88rem; font-weight: 700; margin-bottom: 3px; }
+.mod-body p { margin: 0; font-size: .88rem; line-height: 1.5; color: var(--text-secondary); }
+@media (max-width: 430px) {
+  .os-tabs { display: flex; flex-wrap: nowrap; width: 100%; }
+  .os-tabs .tab { padding: 7px 9px; font-size: .78rem; flex: 1 1 auto; justify-content: center; gap: 4px; }
+  .os-tabs .tab .tab-count { padding: 1px 4px; font-size: .64rem; }
+}
