@@ -5542,6 +5542,84 @@
       "licence_url": "https://creativecommons.org/licenses/by/4.0/",
       "attribution": "Gattringer M, Schalamon G, Pichler H, Breulmann FL, Buerger H, Mattiassich G. Sciatic Nerve Compression after a Chronic Proximal Hamstring Tear: A Report of Two Cases and a Narrative Review of the Literature. Life. 2023;13(8):1762. doi:10.3390/life13081762. Licensed under CC BY 4.0. MRI panel cropped from the published composite figure.",
       "license_status": "verified_in_source_text"
+    },
+    {
+      "title": "Spontaneous rectus sheath haematoma on anticoagulation",
+      "modality": "CT abdomen, axial and sagittal reconstructions",
+      "finding": "A large fluid collection inside the left rectus sheath, marked with asterisks by the authors, spreading down into the space behind the pubis. The blood stays on the left of the midline.",
+      "normalCompare": "A normal rectus sheath holds muscle only. No fluid separates the muscle from the posterior sheath, and nothing crosses the midline.",
+      "pearl": "Rectus sheath haematoma is a classic mimic of an acute abdomen: unilateral pain, a tender swelling that stops at the midline, and anticoagulation as the usual trigger.",
+      "q": {
+        "text": "Why does a rectus sheath haematoma stay on one side of the abdomen?",
+        "opts": [
+          "The rectus sheath is a closed compartment, and the linea alba separates the two sides",
+          "The peritoneum reflects at the midline and blocks the blood",
+          "Clotting in the anticoagulated patient seals the sheath at the midline"
+        ],
+        "ans": 0,
+        "exp": "Each rectus muscle sits in its own sheath. The linea alba runs between them, so blood from a torn epigastric vessel fills one sheath and stops at the midline. That is why the swelling is unilateral, and why it can be mistaken for something inside the abdomen."
+      },
+      "src": "assets/cases/case-28.webp",
+      "page": "https://www.mdpi.com/2075-4418/16/23/4025",
+      "source": "Mackiewicz-Milewska M, Kozlowska M, Baczynski L, et al. - Diagnostics 2026;16(23):4025 - CC BY 4.0",
+      "caption": "Axial and sagittal CT reconstructions of the abdomen showing a left rectus sheath haematoma. The asterisks were added by the authors of the source article; the figure is otherwise unmodified.",
+      "organ": "abdominal_muscles",
+      "difficulty": "intermediate",
+      "editorial_check": {
+        "date": null,
+        "scope": [
+          "links",
+          "licences",
+          "images"
+        ]
+      },
+      "clinical_review": {
+        "date": null,
+        "reviewers": []
+      },
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Mackiewicz-Milewska M, Kozlowska M, Baczynski L, Narewski K, Narewska E, Ratajczak P. Spontaneous Rectus Sheath Hematoma and Extraperitoneal Hemorrhage in an Anticoagulated Post-Stroke Patient During Rehabilitation: Diagnostic Challenges and Clinical Management - A Case Report and Literature Review. Diagnostics. 2026;16(23):4025. doi:10.3390/diagnostics16234025. Licensed under CC BY 4.0.",
+      "license_status": "verified_in_source_text"
+    },
+    {
+      "title": "Distal biceps tendon rupture with proximal retraction",
+      "modality": "MRI elbow, sagittal fluid-sensitive sequence",
+      "finding": "The distal biceps tendon has torn away from the radial tuberosity and the stump has retracted up the arm. The authors mark the retracted tendon and the fluid-filled gap at the tuberosity with arrows.",
+      "normalCompare": "A normal distal biceps tendon runs as a continuous dark band from the muscle belly to the radial tuberosity, with no fluid between the tendon end and the bone.",
+      "pearl": "A distal biceps rupture costs supination more than flexion: brachialis carries most of the elbow flexion, while the biceps is the strong supinator.",
+      "q": {
+        "text": "After a complete distal biceps tendon rupture, which movement is weakened most?",
+        "opts": [
+          "Forearm supination, especially against resistance",
+          "Elbow extension",
+          "Wrist flexion"
+        ],
+        "ans": 0,
+        "exp": "Elbow flexion is shared with brachialis, so it stays strong. Supination against resistance depends on the biceps inserting on the radial tuberosity, and a distal rupture takes that away. The hook test and resisted supination at the bedside look for exactly this."
+      },
+      "src": "assets/cases/case-29.webp",
+      "page": "https://www.mdpi.com/2077-0383/12/19/6423",
+      "source": "Hogea B, Patrascu JM, Abu-Awwad SA, et al. - J Clin Med 2023;12(19):6423 - CC BY 4.0",
+      "caption": "Sagittal MRI of the elbow showing a distal biceps tendon tear with proximal retraction. The arrows were added by the authors of the source article; the panel is cropped from their figure and is otherwise unmodified.",
+      "organ": "upper_arm_muscles",
+      "difficulty": "intermediate",
+      "editorial_check": {
+        "date": null,
+        "scope": [
+          "links",
+          "licences",
+          "images"
+        ]
+      },
+      "clinical_review": {
+        "date": null,
+        "reviewers": []
+      },
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Hogea B, Patrascu JM, Abu-Awwad SA, Suba MI, Bolovan A, Stoianov AG, Abu-Awwad A. Comparative Analysis of Surgical Approaches for Distal Biceps Tendon Rupture: Single-Incision Technique versus Double-Incision Technique. J Clin Med. 2023;12(19):6423. doi:10.3390/jcm12196423. Licensed under CC BY 4.0. MRI panel cropped from the published composite figure.",
+      "license_status": "verified_in_source_text"
     }
   ],
   "IMAGES": [
