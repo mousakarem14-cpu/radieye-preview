@@ -97,6 +97,51 @@ const seen = new Set();
   }
 });
 
+/* v399: topicSections carries the full page for a topic card. The renderer in app.html draws h, p
+   and list blocks and nothing else, so a missing key, an entry with no sections, or a block of a
+   type it does not draw would ship as a silent blank page under the title. Unknown top-level keys
+   are ignored by the rest of this validator, which is why this check has to name them itself. */
+if (feed.topicSections !== undefined) {
+  const RENDERED = ["h", "p", "list"];
+  if (!feed.topicSections || typeof feed.topicSections !== "object" || Array.isArray(feed.topicSections)) {
+    bad("topicSections must be an object keyed by topic id");
+  } else {
+    for (const [key, sec] of Object.entries(feed.topicSections)) {
+      const at = `topicSections.${key}`;
+      if (!sec || typeof sec !== "object" || Array.isArray(sec)) { bad(`${at}: must be an object`); continue; }
+      if (!Array.isArray(sec.sections)) {
+        bad(`${at}: sections is required and must be an array`);
+      } else if (!sec.sections.length) {
+        bad(`${at}: sections is empty, so the page would render as nothing`);
+      } else {
+        sec.sections.forEach((b, i) => {
+          const bat = `${at}.sections[${i}]`;
+          if (!b || typeof b !== "object" || Array.isArray(b)) { bad(`${bat}: must be an object`); return; }
+          const keys = Object.keys(b);
+          if (!keys.length) { bad(`${bat}: block is empty`); return; }
+          const unknown = keys.filter((k) => !RENDERED.includes(k));
+          if (unknown.length) bad(`${bat}: block type ${unknown.join(", ")} is not rendered (only h, p, list are)`);
+          if (!keys.some((k) => RENDERED.includes(k))) bad(`${bat}: block has no h, p or list`);
+          for (const k of keys.filter((k) => k === "h" || k === "p")) if (!str(b[k])) bad(`${bat}.${k}: must be a non-empty string`);
+          if (b.list !== undefined && (!Array.isArray(b.list) || !b.list.length || b.list.some((x) => !str(x)))) {
+            bad(`${bat}.list: must be a non-empty array of non-empty strings`);
+          }
+        });
+      }
+      if (!Array.isArray(sec.refs)) {
+        bad(`${at}: refs is required and must be an array`);
+      } else {
+        sec.refs.forEach((r, i) => {
+          const rat = `${at}.refs[${i}]`;
+          if (!r || typeof r !== "object") { bad(`${rat}: must be an object`); return; }
+          if (!str(r.label)) bad(`${rat}: label is required`);
+          if (!isHttps(r.url)) bad(`${rat}: url must be https`);
+        });
+      }
+    }
+  }
+}
+
 if (problems.length) {
   console.error(`FAILED: ${problems.length} problem(s) in ${FEED_PATH}:\n`);
   for (const p of problems) console.error("  - " + p);
@@ -107,5 +152,6 @@ const counts = { pending: 0, approved: 0, rejected: 0 };
 (feed.articles || []).forEach((a) => { counts[str(a.status)] = (counts[str(a.status)] || 0) + 1; });
 console.log(`OK: ${FEED_PATH} is valid.`);
 console.log(`  cases: ${(feed.cases || []).length} · organLessons: ${Object.keys(feed.organLessons || {}).length} · references: ${(feed.references || []).length}`);
+console.log(`  topicSections: ${Object.keys(feed.topicSections || {}).length}`);
 console.log(`  articles: ${(feed.articles || []).length} (pending ${counts.pending}, editorially_checked ${counts.approved}, rejected ${counts.rejected})`);
 console.log(`  updatedAt: ${feed.updatedAt || "(missing)"}`);

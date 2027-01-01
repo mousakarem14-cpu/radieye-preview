@@ -1,5 +1,19 @@
 # RadiEye — Release History (Consolidated)
 
+## v400 — 2027-01-01 (20 Expanded Cases + Timed Physics Exam & Print Sheet)
+- Expanded `content/cases-expansion.json` from 12 to **20** bilingual cases (added SAH, Hydropneumothorax, Monteggia, Galeazzi, Pyloric Stenosis, Neonatal RDS, Acute DVT, and Ruptured AAA), all with interactive MCQs.
+- Added **5-minute Timed Exam Mode** (`05:00` countdown), **Print Cheat Sheet** (`@media print` button), and corrected Physics tab count label (`33`) in `content-hub.html`.
+
+## v399 — 2027-01-01 (Physics Section Deep Upgrade + Case MCQs)
+- Expanded `content/physics-bank.json` (v2): **6 modalities** (added Nuclear Medicine & Mammography), **32 concepts/formulas**, **25 bilingual MCQs**, **CT Hounsfield Units scale**, and **MRI tissue signal cheat sheet**.
+- Upgraded `content-hub.html`: **6 live interactive calculators** (Inverse Square + mAs compensation, CT WW/WL with clinical presets, MRI Larmor with Tesla presets, US Doppler angle, HVL attenuation, and CT Effective Dose from DLP), HU scale bar, MRI signal matrix, filterable Physics Quiz with Reset, and **interactive MCQs inside all 12 expanded cases**.
+
+## v398 — 2027-01-01 (Bilingual Content Expansion: Physics, Cases & Artifacts)
+- Added `content/physics-bank.json`: 5 modalities (X-ray, CT, MRI, US, Radiation Protection), 19 structured concepts/formulas (EN + AR), and 10 interactive MCQs with explanations.
+- Added `content/cases-expansion.json`: 12 new high-yield bilingual cases (Cardiovascular, Trauma/C-Spine, Pediatric, OB/GYN, Urology, GI, Chest) marked `draft-for-review`.
+- Added `content/artifacts-bank.json`: 16 bilingual imaging artifact/film-fault cards across X-ray, CT, MRI, and US.
+- Added standalone interactive `content-hub.html` (4 live physics calculators, graded Physics Quiz, filterable Cases & Artifacts, EN/AR RTL toggle) linked cleanly from `#menu` in `index.html` and precached in `sw.js`.
+
 ## v397 — 2027-01-01 (Design System Migration Steps 2–4)
 - Linked canonical `css/00-tokens.css` (inside `@layer tokens`, non-breaking) in `index.html`, `app.html`, `dicom-viewer.html`, and `pro-lab.html`.
 - Migrated **153** exact hex colours to `--c-*` tokens, snapped **100** half-pixel font sizes (`10.5/11.5/12.5px`) to `--fs-xs/sm/md`, and snapped **111** odd spacing values (`3/5/7px`) to the approved 2px grid (`4/6/8px`).

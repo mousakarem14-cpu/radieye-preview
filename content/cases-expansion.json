@@ -1,0 +1,607 @@
+{
+  "schema": "radieye.cases-expansion/v1",
+  "status": "draft-for-review",
+  "educational_only": true,
+  "cases": [
+    {
+      "id": "exp-01",
+      "specialty": "Cardiovascular",
+      "modality": "CT Angiography (CTA)",
+      "title_en": "Stanford Type A Aortic Dissection",
+      "title_ar": "تسلخ الأبهر من النوع A",
+      "sign_en": "Intimal flap involving ascending aorta",
+      "sign_ar": "طية داخلية (Intimal flap) في الأبهر الصاعد",
+      "finding_en": "ECG-gated chest CTA demonstrates an intimal flap separating true and false lumens beginning at the aortic root/ascending aorta.",
+      "finding_ar": "يُظهر فحص CTA وجود طية داخلية تفصل بين تجويف حقيقي وكاذب بدءاً من الأبهر الصاعد.",
+      "pearl_en": "Type A involves the ascending aorta (surgical emergency); Type B starts distal to the left subclavian artery (usually medical BP control first).",
+      "pearl_ar": "النوع A يشمل الأبهر الصاعد (طوارئ جراحية)؛ النوع B يبدأ بعد الشريان تحت الترقوة الأيسر.",
+      "mcq": {
+        "q_en": "Which feature classifies an aortic dissection as Stanford Type A?",
+        "q_ar": "أي سمة تصنّف تسلخ الأبهر كـStanford Type A؟",
+        "opts_en": [
+          "Involves ascending aorta",
+          "Starts distal to left subclavian",
+          "Isolated iliac involvement",
+          "No intimal flap"
+        ],
+        "opts_ar": [
+          "يشمل الأبهر الصاعد",
+          "يبدأ بعد تحت الترقوة الأيسر",
+          "يقتصر على الحرقفي",
+          "لا توجد طية داخلية"
+        ],
+        "ans": 0
+      }
+    },
+    {
+      "id": "exp-02",
+      "specialty": "Cardiovascular",
+      "modality": "Chest X-ray / Echocardiography",
+      "title_en": "Large Pericardial Effusion",
+      "title_ar": "انصباب تاموري كبير",
+      "sign_en": "Water-bottle heart / Epicardial fat-pad sign",
+      "sign_ar": "قلب على شكل قارورة ماء (Water-bottle sign)",
+      "finding_en": "Globular enlargement of the cardiac silhouette with clear lungs on CXR; US confirms anechoic fluid surrounding the heart.",
+      "finding_ar": "تضخم كروي في ظل القلب مع رئتين صافيتين؛ الموجات فوق الصوتية تؤكد وجود سائل حول القلب.",
+      "pearl_en": "Right ventricular diastolic collapse on echo indicates tamponade physiology requiring urgent pericardiocentesis.",
+      "pearl_ar": "انخماص البطين الأيمن في الانبساط على الإيكو يشير إلى اندحاس قلبي يستدعي بزلاً عاجلاً.",
+      "mcq": {
+        "q_en": "Which echo sign indicates tamponade physiology?",
+        "q_ar": "أي علامة إيكو تشير لاندحاس قلبي؟",
+        "opts_en": [
+          "LV hypertrophy",
+          "RV diastolic collapse",
+          "Mitral prolapse",
+          "Normal IVC collapse"
+        ],
+        "opts_ar": [
+          "تضخم البطين الأيسر",
+          "انخماص البطين الأيمن بالانبساط",
+          "ارتخاء الميترالي",
+          "انخماص طبيعي للـIVC"
+        ],
+        "ans": 1
+      }
+    },
+    {
+      "id": "exp-03",
+      "specialty": "Trauma / Spine",
+      "modality": "Cervical Spine CT",
+      "title_en": "Type II Odontoid Fracture",
+      "title_ar": "كسر الناتئ السني (النوع الثاني)",
+      "sign_en": "Transverse lucency at base of dens (C2)",
+      "sign_ar": "خط كسر عرضي عند قاعدة الناتئ السني C2",
+      "finding_en": "Sagittal and coronal CT reconstructions demonstrate a fracture through the base (waist) of the odontoid process.",
+      "finding_ar": "مقاطع CT السهمية والإكليلية تُظهر كسراً عند قاعدة الناتئ السني للفقرة C2.",
+      "pearl_en": "Type II is the most common and has the highest risk of non-union because it disrupts blood supply to the dens.",
+      "pearl_ar": "النوع الثاني هو الأشهر والأكثر عرضة لعدم الالتئام بسبب تأثر التروية الدموية.",
+      "mcq": {
+        "q_en": "Why do Type II odontoid fractures carry high non-union risk?",
+        "q_ar": "لماذا ترتفع نسبة عدم الالتئام في كسر الناتئ السني Type II؟",
+        "opts_en": [
+          "Disrupted blood supply at dens waist",
+          "Always bilateral",
+          "No ligament attachments",
+          "Cartilage-only bone"
+        ],
+        "opts_ar": [
+          "تأثر التروية عند قاعدة الناتئ",
+          "دائماً ثنائي الجانب",
+          "بدون أربطة",
+          "غضروفي بالكامل"
+        ],
+        "ans": 0
+      }
+    },
+    {
+      "id": "exp-04",
+      "specialty": "Pediatric / Ortho",
+      "modality": "Elbow X-ray (AP & Lateral)",
+      "title_en": "Pediatric Supracondylar Humerus Fracture",
+      "title_ar": "كسر أعلى اللقم العضدي عند الأطفال",
+      "sign_en": "Posterior fat-pad / Sail sign & abnormal anterior humeral line",
+      "sign_ar": "علامة الوسادة الدهنية الخلفية (Sail sign)",
+      "finding_en": "Elevated anterior fat pad and visible posterior fat pad indicate occult hemarthrosis; anterior humeral line misses the middle third of the capitellum.",
+      "finding_ar": "ظهور الوسادة الدهنية الخلفية يشير لنزف داخل المفصل مع انزياح الخط العضدي الأمامي.",
+      "pearl_en": "Always check neurovascular status (brachial artery and anterior interosseous nerve) in displaced fractures.",
+      "pearl_ar": "تحقق دائماً من تروية وأعصاب الطرف في الكسور المنزاحة.",
+      "mcq": {
+        "q_en": "What does a visible posterior fat pad on a lateral pediatric elbow X-ray indicate?",
+        "q_ar": "ماذا يعني ظهور الوسادة الدهنية الخلفية في أشعة مرفق طفل؟",
+        "opts_en": [
+          "Normal variant",
+          "Occult joint effusion/hemarthrosis",
+          "Osteoporosis",
+          "Tendon calcification"
+        ],
+        "opts_ar": [
+          "تغيّر طبيعي",
+          "انصباب أو نزف خفي داخل المفصل",
+          "هشاشة عظام",
+          "تكلس وتر"
+        ],
+        "ans": 1
+      }
+    },
+    {
+      "id": "exp-05",
+      "specialty": "Ortho / Trauma",
+      "modality": "AP Pelvis & Hip X-ray",
+      "title_en": "Intertrochanteric Femur Fracture",
+      "title_ar": "كسر ما بين المدورين بعظم الفخذ",
+      "sign_en": "Oblique lucent line between greater and lesser trochanters",
+      "sign_ar": "خط كسر مائل بين المدور الكبير والصغير",
+      "finding_en": "Disrupted trabeculae and varus angulation crossing the intertrochanteric region; extracapsular location.",
+      "finding_ar": "انقطاع الحويجزات العظمية وزاوية تقوّس للداخل في منطقة ما بين المدورين خارج المحفظة.",
+      "pearl_en": "Being extracapsular with rich blood supply, AVN risk is lower than in intracapsular femoral neck fractures.",
+      "pearl_ar": "لأنه خارج المحفظة، خطر النخر اللاوعائي أقل مقارنة بكسور عنق الفخذ.",
+      "mcq": {
+        "q_en": "Why is AVN risk lower in intertrochanteric vs. femoral neck fractures?",
+        "q_ar": "لماذا خطر النخر اللاوعائي أقل في كسر ما بين المدورين مقارنة بعنق الفخذ؟",
+        "opts_en": [
+          "Extracapsular with rich blood supply",
+          "Intracapsular location",
+          "No weight bearing",
+          "Purely fibrous"
+        ],
+        "opts_ar": [
+          "خارج المحفظة وترويته غنية",
+          "داخل المحفظة",
+          "لا يتحمل وزن",
+          "ليفي بالكامل"
+        ],
+        "ans": 0
+      }
+    },
+    {
+      "id": "exp-06",
+      "specialty": "Trauma / Pelvic",
+      "modality": "AP Pelvis X-ray / CT",
+      "title_en": "Open-Book Pelvic Fracture",
+      "title_ar": "كسر الحوض المفتوح (Open-Book)",
+      "sign_en": "Pubic symphysis diastasis > 2.5 cm",
+      "sign_ar": "تباعد الارتفاق العاني أكثر من 2.5 سم",
+      "finding_en": "Widened pubic symphysis with anterior sacroiliac joint opening following anteroposterior compression trauma.",
+      "finding_ar": "اتساع الارتفاق العاني مع انفتاح المفصل العجزي الحرقفي الأمامي بعد صدمة انضغاطية.",
+      "pearl_en": "High risk of life-threatening venous hemorrhage; immediate pelvic binder application helps reduce pelvic volume.",
+      "pearl_ar": "خطر نزف وريدي مهدد للحياة؛ ربط الحوض الفوري يساعد في تقليل حجم النزف.",
+      "mcq": {
+        "q_en": "Pubic symphysis diastasis greater than what threshold suggests an open-book pelvic injury?",
+        "q_ar": "تباعد الارتفاق العاني لأكثر من كم يشير لكسر الحوض المفتوح؟",
+        "opts_en": [
+          "0.5 cm",
+          "1.0 cm",
+          "2.5 cm",
+          "8.0 cm"
+        ],
+        "opts_ar": [
+          "0.5 سم",
+          "1.0 سم",
+          "2.5 سم",
+          "8.0 سم"
+        ],
+        "ans": 2
+      }
+    },
+    {
+      "id": "exp-07",
+      "specialty": "OB/GYN",
+      "modality": "Transvaginal Ultrasound",
+      "title_en": "Ectopic Pregnancy",
+      "title_ar": "الحمل خارج الرحم",
+      "sign_en": "Empty uterus + adnexal ring of fire + free fluid",
+      "sign_ar": "رحم فارغ + حلقة نار بالملحقات + سائل حر",
+      "finding_en": "In a patient with positive β-hCG, no intrauterine gestational sac is seen; a vascular adnexal mass and echogenic free fluid in the pouch of Douglas are present.",
+      "finding_ar": "مع إيجابية β-hCG، لا يوجد كيس حمل داخل الرحم مع كتلة بالملحقات وسائل حر في الحوض.",
+      "pearl_en": "Absence of an intrauterine pregnancy with elevated β-hCG is an ectopic pregnancy until proven otherwise.",
+      "pearl_ar": "غياب كيس الحمل داخل الرحم مع ارتفاع β-hCG يعني حملاً خارج الرحم حتى يثبت العكس.",
+      "mcq": {
+        "q_en": "Empty uterus on TVUS with positive β-hCG and free pelvic fluid requires ruling out:",
+        "q_ar": "رحم فارغ على السونار المهبلي مع β-hCG إيجابي وسائل حر يستدعي استبعاد:",
+        "opts_en": [
+          "Simple fibroid",
+          "Ectopic pregnancy",
+          "Ovarian dermoid only",
+          "Bladder stone"
+        ],
+        "opts_ar": [
+          "ليف بسيط",
+          "الحمل خارج الرحم",
+          "كيس دهني فقط",
+          "حصوة مثانة"
+        ],
+        "ans": 1
+      }
+    },
+    {
+      "id": "exp-08",
+      "specialty": "Urology",
+      "modality": "Scrotal Color Doppler US",
+      "title_en": "Acute Testicular Torsion",
+      "title_ar": "التواء الخصية الحاد",
+      "sign_en": "Absent intratesticular Doppler flow & whirlpool sign",
+      "sign_ar": "غياب التدفق الدموي داخل الخصية وعلامة الدوامة",
+      "finding_en": "Enlarged, heterogeneous testis with absent arterial and venous color Doppler signal compared with the normal contralateral side.",
+      "finding_ar": "تضخم الخصية مع غياب كامل لإشارة الدوبلر الشرياني والوريدي مقارنة بالجانب السليم.",
+      "pearl_en": "Surgical emergency: highest testicular salvage rates occur within 6 hours of symptom onset.",
+      "pearl_ar": "طوارئ جراحية؛ أعلى نسبة إنقاذ للخصية تكون خلال أول 6 ساعات.",
+      "mcq": {
+        "q_en": "Within how many hours is testicular salvage highest in torsion?",
+        "q_ar": "خلال كم ساعة تكون نسبة إنقاذ الخصية هي الأعلى؟",
+        "opts_en": [
+          "6 hours",
+          "24 hours",
+          "48 hours",
+          "72 hours"
+        ],
+        "opts_ar": [
+          "6 ساعات",
+          "24 ساعة",
+          "48 ساعة",
+          "72 ساعة"
+        ],
+        "ans": 0
+      }
+    },
+    {
+      "id": "exp-09",
+      "specialty": "Abdomen / GI",
+      "modality": "Supine Abdominal X-ray / CT",
+      "title_en": "Sigmoid Volvulus",
+      "title_ar": "انفتال القولون السيني",
+      "sign_en": "Coffee-bean sign pointing toward RUQ",
+      "sign_ar": "علامة حبة القهوة (Coffee-bean sign)",
+      "finding_en": "Massively distended, ahaustral inverted-U loop of sigmoid colon arising from the pelvis toward the right upper quadrant.",
+      "finding_ar": "عروة قولونية متوسعة جداً بشكل حرف U مقلوب بدون تقسيمات تمتد نحو الربع العلوي الأيمن.",
+      "pearl_en": "Uncomplicated cases are initially decompressed via flexible sigmoidoscopy; ischemia or perforation requires emergency surgery.",
+      "pearl_ar": "الحالات غير المعقدة يُزال انضغاطها بالمنظار المرن؛ علامات الإقفار أو الانثقاب تستدعي جراحة عاجلة.",
+      "mcq": {
+        "q_en": "The classic 'coffee-bean sign' pointing to the RUQ indicates:",
+        "q_ar": "علامة حبة القهوة المتجهة للربع العلوي الأيمن تشير إلى:",
+        "opts_en": [
+          "Small bowel obstruction",
+          "Sigmoid volvulus",
+          "Appendicitis",
+          "Gallstone ileus"
+        ],
+        "opts_ar": [
+          "انسداد أمعاء دقيقة",
+          "انفتال القولون السيني",
+          "التهاب زائدة",
+          "انسداد بحصوة مرارية"
+        ],
+        "ans": 1
+      }
+    },
+    {
+      "id": "exp-10",
+      "specialty": "Abdomen / GI",
+      "modality": "Contrast-Enhanced Abdominal CT",
+      "title_en": "Acute Diverticulitis",
+      "title_ar": "التهاب الرتوج الحاد",
+      "sign_en": "Colonic wall thickening + pericolic fat stranding",
+      "sign_ar": "سماكة جدار القولون + تعكّر الدهون حوله",
+      "finding_en": "Focal sigmoid wall thickening with inflamed diverticulum and adjacent fat stranding; assess for abscess or free air (Hinchey classification).",
+      "finding_ar": "سماكة موضعية بجدار القولون السيني مع تعكر بالدهون المحيطة ويجب فحص وجود خراج أو هواء حر.",
+      "pearl_en": "Always look for extraluminal air or fluid collection to guide medical vs. percutaneous drainage vs. surgical management.",
+      "pearl_ar": "ابحث دائماً عن الهواء خارج اللمعة أو التجمعات السائلة لتحديد خطة العلاج.",
+      "mcq": {
+        "q_en": "Which CT finding defines acute diverticulitis?",
+        "q_ar": "أي علامة في CT تعرّف التهاب الرتوج الحاد؟",
+        "opts_en": [
+          "Wall thickening + pericolic fat stranding",
+          "Coffee-bean loop",
+          "Pneumobilia only",
+          "Target sign in RLQ"
+        ],
+        "opts_ar": [
+          "سماكة جدار + تعكر الدهون حول القولون",
+          "حبة القهوة",
+          "هواء بالقنوات الصفراوية",
+          "علامة الهدف"
+        ],
+        "ans": 0
+      }
+    },
+    {
+      "id": "exp-11",
+      "specialty": "Pediatric / GI",
+      "modality": "Abdominal Ultrasound",
+      "title_en": "Pediatric Intussusception",
+      "title_ar": "الانغلاف المعوي عند الأطفال",
+      "sign_en": "Target / Doughnut sign (transverse) & Pseudokidney (longitudinal)",
+      "sign_ar": "علامة الهدف/الدونات (Target sign)",
+      "finding_en": "Concentric alternating echogenic and hypoechoic rings representing telescoped bowel loops, commonly ileocolic in the right abdomen.",
+      "finding_ar": "حلقات متداخلة عالية ومنخفضة الصدى تمثل دخول الأمعاء في بعضها، غالباً في الربع الأيمن.",
+      "pearl_en": "First-line treatment without peritonitis/perforation is pneumatic or hydrostatic enema reduction.",
+      "pearl_ar": "العلاج الأولي (بدون التهاب صفاق أو انثقاب) هو الردّ الهوائي أو المائي تحت المراقبة.",
+      "mcq": {
+        "q_en": "What is the classic transverse US appearance of pediatric intussusception?",
+        "q_ar": "ما المظهر العرضي الكلاسيكي للانغلاف المعوي على السونار؟",
+        "opts_en": [
+          "Water-bottle sign",
+          "Target / Doughnut sign",
+          "Sail sign",
+          "String sign"
+        ],
+        "opts_ar": [
+          "قارورة الماء",
+          "علامة الهدف / الدونات",
+          "علامة الشراع",
+          "علامة الخيط"
+        ],
+        "ans": 1
+      }
+    },
+    {
+      "id": "exp-12",
+      "specialty": "Chest",
+      "modality": "Erect PA Chest X-ray",
+      "title_en": "Moderate Pleural Effusion",
+      "title_ar": "انصباب جنبي متوسط",
+      "sign_en": "Blunted costophrenic angle & meniscus sign",
+      "sign_ar": "طمس الزاوية الضلعية الحجابية وعلامة الهلال",
+      "finding_en": "Homogeneous lower-zone opacity with a concave upward-sloping lateral meniscus tracking along the chest wall.",
+      "finding_ar": "عتامة متجانسة بأسفل الرئة ذات حافة علوية مقعّرة تمتد على جدار الصدر.",
+      "pearl_en": "Approximately 200 mL of fluid is needed to blunt the lateral CP angle on an erect PA CXR (vs. ~50–75 mL posteriorly on lateral view).",
+      "pearl_ar": "يلزم حوالي 200 مل لطمس الزاوية الجانبية في PA، و50–75 مل فقط على الصورة الجانبية.",
+      "mcq": {
+        "q_en": "Roughly how much fluid blunts the lateral costophrenic angle on an erect PA chest X-ray?",
+        "q_ar": "كم تقريباً من السائل يلزم لطمس الزاوية الضلعية الحجابية الجانبية في PA؟",
+        "opts_en": [
+          "10 mL",
+          "50 mL",
+          "200 mL",
+          "1000 mL"
+        ],
+        "opts_ar": [
+          "10 مل",
+          "50 مل",
+          "200 مل",
+          "1000 مل"
+        ],
+        "ans": 2
+      }
+    },
+    {
+      "id": "exp-13",
+      "specialty": "Neuro",
+      "modality": "Non-Contrast Head CT",
+      "title_en": "Subarachnoid Hemorrhage (SAH)",
+      "title_ar": "النزف تحت العنكبوتية (SAH)",
+      "sign_en": "Hyperdense blood filling basal cisterns (Star sign)",
+      "sign_ar": "دم عالي الكثافة يملأ الصهاريج القاعدية",
+      "finding_en": "Acute hyperdense blood within the suprasellar cistern, Sylvian fissures, and interpeduncular cistern on non-contrast head CT.",
+      "finding_ar": "دم حاد عالي الكثافة داخل الصهريج فوق السرج وشقّي سيلفيوس والصهاريج القاعدية.",
+      "pearl_en": "Sensitivity of non-contrast CT is >98% within 6 hours; if negative with high clinical suspicion, proceed to LP (xanthochromia) or CTA.",
+      "pearl_ar": "حساسية CT بدون صبغة تتجاوز 98% خلال أول 6 ساعات؛ إذا كانت سلبية مع اشتباه عالٍ يُلجأ للبزل القطني أو CTA.",
+      "mcq": {
+        "q_en": "Within 6 hours of thunderclap headache, what is the first-line imaging test for suspected SAH?",
+        "q_ar": "خلال أول 6 ساعات من صداع مفاجئ شديد، ما الفحص الأول المشتبه به للنزف تحت العنكبوتية؟",
+        "opts_en": [
+          "Non-contrast Head CT",
+          "Carotid Doppler",
+          "Skull X-ray",
+          "DWI MRI only"
+        ],
+        "opts_ar": [
+          "أشعة مقطعية بدون صبغة للرأس",
+          "دوبلر السباتي",
+          "أشعة جمجمة عادية",
+          "DWI فقط"
+        ],
+        "ans": 0
+      }
+    },
+    {
+      "id": "exp-14",
+      "specialty": "Chest",
+      "modality": "Erect PA Chest X-ray",
+      "title_en": "Hydropneumothorax",
+      "title_ar": "الاسترواح الصدري المائي",
+      "sign_en": "Straight horizontal air-fluid level",
+      "sign_ar": "مستوى هواء-سائل أفقي مستقيم",
+      "finding_en": "Unlike a simple pleural effusion meniscus, a flat horizontal line separates radiolucent pleural air above from dense fluid below.",
+      "finding_ar": "على عكس هلال الانصباب البسيط، يظهر خط أفقي مستقيم يفصل الهواء فوق عن السائل أسفل.",
+      "pearl_en": "A straight air-fluid level in the pleural space means air AND fluid are both present (e.g., trauma, bronchopleural fistula, or iatrogenic).",
+      "pearl_ar": "الخط الأفقي المستقيم في الجنب يعني وجود هواء وسائل معاً في التجويف الجنبي.",
+      "mcq": {
+        "q_en": "Which finding distinguishes hydropneumothorax from a simple pleural effusion on an erect CXR?",
+        "q_ar": "أي علامة تميّز الاسترواح المائي عن الانصباب الجنبي البسيط في CXR الوقوفي؟",
+        "opts_en": [
+          "Concave meniscus",
+          "Flat horizontal air-fluid level",
+          "Elevated hemidiaphragm",
+          "Kerley B lines"
+        ],
+        "opts_ar": [
+          "هلال مقعّر",
+          "مستوى هواء-سائل أفقي مستقيم",
+          "ارتفاع الحجاب الحاجز",
+          "خطوط كيرلي B"
+        ],
+        "ans": 1
+      }
+    },
+    {
+      "id": "exp-15",
+      "specialty": "Ortho / Trauma",
+      "modality": "Forearm X-ray (AP & Lateral)",
+      "title_en": "Monteggia Fracture-Dislocation",
+      "title_ar": "كسر وخلع مونتيجيا",
+      "sign_en": "Proximal ulnar shaft fracture + radial head dislocation",
+      "sign_ar": "كسر بالزند القريب + خلع رأس الكعبرة",
+      "finding_en": "Disrupted radiocapitellar line on every projection: a line through the radial shaft/neck must always bisect the capitellum.",
+      "finding_ar": "انقطاع خط الكعبرة-اللقيمة (radiocapitellar line) في كل الأوضاع مع كسر في عظم الزند.",
+      "pearl_en": "Mnemonic: 'MUGR' — Monteggia = Ulna fracture; Galeazzi = Radius fracture.",
+      "pearl_ar": "اختصار للحفظ: Monteggia يشمل كسر الزند، وGaleazzi يشمل كسر الكعبرة.",
+      "mcq": {
+        "q_en": "In a Monteggia injury, which joint is dislocated?",
+        "q_ar": "في إصابة مونتيجيا، أي مفصل يتعرض للخلع؟",
+        "opts_en": [
+          "Radial head (proximal radioulnar)",
+          "Distal radioulnar joint (DRUJ)",
+          "Scapholunate",
+          "Acromioclavicular"
+        ],
+        "opts_ar": [
+          "رأس الكعبرة (المفصل الكعبري الزندي القريب)",
+          "المفصل الكعبري الزندي البعيد",
+          "الزورقي الهلالي",
+          "الأخرمي الترقوي"
+        ],
+        "ans": 0
+      }
+    },
+    {
+      "id": "exp-16",
+      "specialty": "Ortho / Trauma",
+      "modality": "Forearm & Wrist X-ray",
+      "title_en": "Galeazzi Fracture-Dislocation",
+      "title_ar": "كسر وخلع جاليازي",
+      "sign_en": "Distal radial shaft fracture + DRUJ dislocation",
+      "sign_ar": "كسر بعمود الكعبرة البعيد + خلع DRUJ",
+      "finding_en": "Shortened, angulated distal radial fracture paired with dorsal/volar subluxation or widening of the distal radioulnar joint.",
+      "finding_ar": "كسر بعمود الكعبرة البعيد مع خلع أو اتساع في المفصل الكعبري الزندي البعيد.",
+      "pearl_en": "Always image both the elbow and wrist in any single-bone forearm fracture so you never miss the paired dislocation.",
+      "pearl_ar": "صوّر دائماً مفصلي المرفق والرسغ مع أي كسر في عظمة واحدة بالساعد.",
+      "mcq": {
+        "q_en": "Galeazzi injury combines a radial shaft fracture with dislocation of which joint?",
+        "q_ar": "إصابة جاليازي تجمع بين كسر عمود الكعبرة وخلع أي مفصل؟",
+        "opts_en": [
+          "Proximal radial head",
+          "Distal radioulnar joint (DRUJ)",
+          "Hip joint",
+          "Sternoclavicular"
+        ],
+        "opts_ar": [
+          "رأس الكعبرة القريب",
+          "المفصل الكعبري الزندي البعيد (DRUJ)",
+          "مفصل الورك",
+          "القصي الترقوي"
+        ],
+        "ans": 1
+      }
+    },
+    {
+      "id": "exp-17",
+      "specialty": "Pediatric / GI",
+      "modality": "Abdominal Ultrasound",
+      "title_en": "Hypertrophic Pyloric Stenosis",
+      "title_ar": "تضيّق البواب الضخامي",
+      "sign_en": "Muscle thickness ≥ 3 mm & channel length ≥ 15–17 mm",
+      "sign_ar": "سماكة العضلة ≥ 3 مم وطول القناة ≥ 15–17 مم",
+      "finding_en": "Hypoechoic thickened pyloric muscle failing to open during real-time observation with a distended, fluid-filled stomach.",
+      "finding_ar": "سماكة واضحة لعضلة البواب منخفضة الصدى مع عدم انفتاح القناة وامتلاء المعدة بالسائل.",
+      "pearl_en": "Classic presentation: 3–6 week-old infant with non-bilious projectile vomiting; US is diagnostic with zero ionizing radiation.",
+      "pearl_ar": "الأشهر عند رضيع بعمر 3–6 أسابيع يعاني من قيء قذفي غير صفراوي؛ السونار يشخّصه بدون إشعاع.",
+      "mcq": {
+        "q_en": "Which pyloric muscle wall thickness on US supports hypertrophic pyloric stenosis?",
+        "q_ar": "أي سماكة لعضلة البواب على السونار تدعم تشخيص التضيّق الضخامي؟",
+        "opts_en": [
+          "≥ 1 mm",
+          "≥ 3 mm",
+          "≥ 8 mm only",
+          "0.5 mm"
+        ],
+        "opts_ar": [
+          "≥ 1 مم",
+          "≥ 3 مم",
+          "≥ 8 مم فقط",
+          "0.5 مم"
+        ],
+        "ans": 1
+      }
+    },
+    {
+      "id": "exp-18",
+      "specialty": "Pediatric / Chest",
+      "modality": "Portable AP Chest X-ray",
+      "title_en": "Neonatal RDS (Hyaline Membrane Disease)",
+      "title_ar": "متلازمة الضائقة التنفسية لحديثي الولادة",
+      "sign_en": "Diffuse ground-glass opacities + air bronchograms + low lung volumes",
+      "sign_ar": "عتامات زجاجية منتشرة + air bronchograms + قلة حجم الرئتين",
+      "finding_en": "Fine reticulogranular ('ground-glass') bilateral lung opacities with low diaphragms/small lung volumes in a premature neonate.",
+      "finding_ar": "عتامات شبكية حبيبية دقيقة متناظرة بالرئتين مع صغر حجم الرئتين عند خديج.",
+      "pearl_en": "Low lung volumes distinguish RDS from transient tachypnea of the newborn (TTN) and meconium aspiration (which hyperinflate).",
+      "pearl_ar": "صغر حجم الرئتين يميّز RDS عن TTN واستنشاق العقي (اللذين يسببان فرط انتفاخ).",
+      "mcq": {
+        "q_en": "Which lung volume pattern is classic for neonatal RDS?",
+        "q_ar": "أي نمط لحجم الرئتين هو الكلاسيكي في RDS؟",
+        "opts_en": [
+          "Hyperinflation",
+          "Low lung volumes",
+          "Unilateral hyperlucency",
+          "Normal large volumes"
+        ],
+        "opts_ar": [
+          "فرط انتفاخ",
+          "صغر حجم الرئتين",
+          "زيادة شفافية أحادية",
+          "حجم كبير طبيعي"
+        ],
+        "ans": 1
+      }
+    },
+    {
+      "id": "exp-19",
+      "specialty": "Cardiovascular",
+      "modality": "Lower-Extremity Venous Compression US",
+      "title_en": "Acute Deep Vein Thrombosis (DVT)",
+      "title_ar": "جلطة الأوردة العميقة الحادة (DVT)",
+      "sign_en": "Non-compressible vein ± echogenic intraluminal thrombus",
+      "sign_ar": "وريد غير قابل للانضغاط ± خثرة داخل اللمعة",
+      "finding_en": "The common femoral or popliteal vein fails to collapse completely under gentle probe compression, with absent/reduced Doppler flow.",
+      "finding_ar": "عدم انضغاط الوريد الفخذي أو المأبضي بالكامل تحت ضغط المجس مع نقص أو غياب إشارة الدوبلر.",
+      "pearl_en": "Non-compressibility is the single most reliable sonographic criterion for acute DVT.",
+      "pearl_ar": "عدم القابلية للانضغاط هي أدق علامة تشخيصية للـDVT بالسونار.",
+      "mcq": {
+        "q_en": "What is the most reliable ultrasound sign of acute lower-extremity DVT?",
+        "q_ar": "ما هي أدق علامة بالسونار لتشخيص DVT الحادة؟",
+        "opts_en": [
+          "Calcified valve",
+          "Non-compressible vein",
+          "Rapid arterial waveform",
+          "Posterior shadowing"
+        ],
+        "opts_ar": [
+          "صمام متكلس",
+          "وريد غير قابل للانضغاط",
+          "موجة شريانية سريعة",
+          "ظل صوتي خلفي"
+        ],
+        "ans": 1
+      }
+    },
+    {
+      "id": "exp-20",
+      "specialty": "Cardiovascular",
+      "modality": "Abdominal/Pelvic CT",
+      "title_en": "Ruptured Abdominal Aortic Aneurysm (AAA)",
+      "title_ar": "تمزّق أم الدم الأبهرية البطنية (AAA)",
+      "sign_en": "Retroperitoneal hematoma + draped aorta / hyperdense crescent sign",
+      "sign_ar": "ورم دموي خلف الصفاق + علامة الهلال عالي الكثافة",
+      "finding_en": "Dilated infrarenal aorta (>3 cm, typically >5.5 cm) with loss of aortic wall contour and acute high-density retroperitoneal blood.",
+      "finding_ar": "توسع الأبهر تحت الكليتين مع فقدان استمرارية الجدار ونزف حاد خلف الصفاق.",
+      "pearl_en": "In a hemodynamically unstable patient, bedside FAST/US confirms the aneurysm quickly without delaying operative repair.",
+      "pearl_ar": "عند عدم استقرار المريض حركياً، السونار السريع يؤكد توسع الأبهر دون تأخير الجراحة.",
+      "mcq": {
+        "q_en": "Which CT finding indicates impending or frank AAA rupture?",
+        "q_ar": "أي علامة في CT تشير لتمزق وشيك أو فعلي لأم الدم الأبهرية؟",
+        "opts_en": [
+          "Hyperdense crescent / retroperitoneal hematoma",
+          "Normal wall thickness",
+          "Pure intraluminal air",
+          "Simple renal cyst"
+        ],
+        "opts_ar": [
+          "علامة الهلال عالي الكثافة / نزف خلف الصفاق",
+          "جدار طبيعي",
+          "هواء باللمعة فقط",
+          "كيس كلوي بسيط"
+        ],
+        "ans": 0
+      }
+    }
+  ]
+}

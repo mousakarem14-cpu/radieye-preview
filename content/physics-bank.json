@@ -1,0 +1,915 @@
+{
+  "schema": "radieye.physics-bank/v2",
+  "status": "educational-draft-for-review",
+  "note": "Core radiology physics formulas, modality references, and MCQs (EN + AR). All values follow standard textbook physics (Bushberg / Huda / Farr).",
+  "modalities": [
+    {
+      "id": "xray",
+      "title_en": "X-ray Physics",
+      "title_ar": "فيزياء الأشعة السينية",
+      "concepts": [
+        {
+          "name_en": "kVp (Tube Potential)",
+          "name_ar": "جهد الأنبوب (kVp)",
+          "formula": "Beam quality ↑, penetrability ↑, contrast ↓",
+          "summary_en": "Controls peak energy of X-ray photons (keV). Higher kVp lowers subject contrast (more Compton scatter) and lets you lower mAs to reduce patient dose.",
+          "summary_ar": "يتحكم في أقصى طاقة للفوتونات. رفع kVp يزيد النفاذية ويقلل التباين (يزيد تشتت كومبتون)، ويسمح بخفض mAs لتقليل جرعة المريض."
+        },
+        {
+          "name_en": "mAs (Tube Current × Time)",
+          "name_ar": "التيار × الزمن (mAs)",
+          "formula": "Intensity ∝ mAs, Dose ∝ mAs",
+          "summary_en": "Controls photon quantity (number of X-rays). Doubling mAs doubles dose and reduces quantum mottle (noise) by a factor of √2.",
+          "summary_ar": "يتحكم في عدد الفوتونات فقط. مضاعفة mAs تضاعف الجرعة وتقلل التشويش الكمّي (quantum mottle) بمعامل √2."
+        },
+        {
+          "name_en": "Inverse Square Law",
+          "name_ar": "قانون التربيع العكسي",
+          "formula": "I₂ = I₁ × (d₁ / d₂)²",
+          "summary_en": "Intensity drops with the square of distance from a point source. Doubling SID cuts beam intensity to 25% unless mAs is quadrupled.",
+          "summary_ar": "شدة الأشعة تتناسب عكسياً مع مربع المسافة. مضاعفة المسافة تقلل الشدة للربع (25%)."
+        },
+        {
+          "name_en": "Beer-Lambert Attenuation",
+          "name_ar": "توهين بير-لامبرت",
+          "formula": "I = I₀ × e^(-μx)",
+          "summary_en": "Exponential drop in photon count through tissue thickness x with linear attenuation coefficient μ. HVL = 0.693 / μ.",
+          "summary_ar": "انخفاض أُسّي في عدد الفوتونات عبر سمك النسيج x بمعامل توهين μ. سمك النصف HVL = 0.693 / μ."
+        },
+        {
+          "name_en": "Anode Heel Effect",
+          "name_ar": "تأثير كعب الأنود",
+          "formula": "Higher intensity toward cathode side",
+          "summary_en": "X-ray intensity is stronger on the cathode side and weaker on the anode side due to self-absorption inside the anode target. Place the thicker body part under the cathode.",
+          "summary_ar": "شدة الأشعة أعلى ناحية الكاثود وأقل ناحية الأنود بسبب الامتصاص الذاتي داخل الهدف. نضع الجزء الأسمك من الجسم تحت الكاثود."
+        },
+        {
+          "name_en": "Magnification Factor",
+          "name_ar": "معامل التكبير",
+          "formula": "MF = SID / SOD",
+          "summary_en": "Increasing OID (object-to-detector distance) or decreasing SID enlarges the image and increases geometric unsharpness.",
+          "summary_ar": "زيادة المسافة بين العضو والكاشف (OID) أو تقليل مسافة الأنبوب (SID) يسبب تكبيراً وضبابية هندسية."
+        },
+        {
+          "name_en": "Photoelectric vs. Compton Interactions",
+          "name_ar": "التأثير الكهروضوئي مقابل تشتت كومبتون",
+          "formula": "PE ∝ Z³/E³  |  Compton ∝ ρ_e (nearly independent of Z)",
+          "summary_en": "Photoelectric absorption dominates at lower kVp and high-Z bone/contrast (creates subject contrast). Compton scatter dominates at higher kVp and degrades image contrast while increasing staff dose.",
+          "summary_ar": "التأثير الكهروضوئي يسود عند طاقة أقل وعدد ذري أعلى (يُنتج التباين التشخيصي). تشتت كومبتون يسود عند طاقة أعلى ويضعف التباين ويزيد الجرعة المتناثرة."
+        },
+        {
+          "name_en": "Bremsstrahlung vs. Characteristic X-rays",
+          "name_ar": "أشعة الكبح (Bremsstrahlung) والأشعة المميزة",
+          "formula": "Max energy = kVp  |  W K-edge ≈ 69.5 keV",
+          "summary_en": "Bremsstrahlung forms the continuous spectrum (~80–90% of beam). Characteristic photons occur at discrete tungsten K-shell energies above 69.5 keV.",
+          "summary_ar": "أشعة الكبح تشكّل الطيف المستمر (معظم الحزمة)، بينما الأشعة المميزة تنتج عند طاقات محددة فوق 69.5 keV للـTungsten."
+        },
+        {
+          "name_en": "Anti-Scatter Grid & Bucky Factor",
+          "name_ar": "شبكة منع التشتت ومعامل باكي",
+          "formula": "Grid ratio = h / D  |  Improves contrast, increases dose",
+          "summary_en": "Lead strips absorb oblique scatter photons to boost contrast (especially thick anatomy >10–12 cm), requiring higher mAs (Bucky factor).",
+          "summary_ar": "تمتص الفوتونات المشتتة لرفع التباين خاصة للأجزاء السميكة (>10–12 سم)، لكنها تتطلب زيادة mAs."
+        }
+      ]
+    },
+    {
+      "id": "ct",
+      "title_en": "CT Physics",
+      "title_ar": "فيزياء الأشعة المقطعية (CT)",
+      "concepts": [
+        {
+          "name_en": "Hounsfield Units (HU)",
+          "name_ar": "وحدات هاونسفيلد (HU)",
+          "formula": "HU = 1000 × (μ_tissue − μ_water) / (μ_water − μ_air)",
+          "summary_en": "Air ≈ −1000, Lung ≈ −700 to −500, Fat ≈ −100 to −50, Water = 0, Blood (acute) ≈ +50 to +70, Muscle ≈ +40, Cortical bone ≈ +700 to +3000.",
+          "summary_ar": "الهواء ≈ −1000، الرئة ≈ −700 إلى −500، الدهون ≈ −100 إلى −50، الماء = 0، الدم الحاد ≈ +50 إلى +70، العضلات ≈ +40، العظم القشري ≈ +700 إلى +3000."
+        },
+        {
+          "name_en": "Window Width & Level (WW / WL)",
+          "name_ar": "عرض ومستوى النافذة (WW / WL)",
+          "formula": "Displayed range = [WL − WW/2, WL + WW/2]",
+          "summary_en": "Narrow WW increases visual contrast (e.g., brain 80/40). Wide WW shows broad densities (e.g., lung 1500/−600, bone 2000/400).",
+          "summary_ar": "WW الضيق يرفع التباين (مثل المخ 80/40). WW الواسع يُظهر فروق كثافة أكبر (مثل الرئة 1500/−600 والعظم 2000/400)."
+        },
+        {
+          "name_en": "Helical Pitch",
+          "name_ar": "الخطوة الحلزونية (Pitch)",
+          "formula": "Pitch = table feed per rotation / total beam collimation",
+          "summary_en": "Pitch > 1 lowers dose and speeds scan but widens slice sensitivity profile. Pitch < 1 overlaps data, raising dose and SNR.",
+          "summary_ar": "Pitch أكبر من 1 يقلل الجرعة ويسرّع الفحص لكنه يقلل دقة المحور Z. Pitch أقل من 1 يزيد التداخل وجودة الإشارة والجرعة."
+        },
+        {
+          "name_en": "Effective Dose from DLP",
+          "name_ar": "الجرعة الفعّالة من DLP",
+          "formula": "E (mSv) = DLP (mGy·cm) × k",
+          "summary_en": "Conversion factor k (adult): head ≈ 0.0021, chest ≈ 0.014, abdomen/pelvis ≈ 0.015 mSv/(mGy·cm).",
+          "summary_ar": "معامل التحويل k للبالغين: الرأس ≈ 0.0021، الصدر ≈ 0.014، البطن والحوض ≈ 0.015."
+        },
+        {
+          "name_en": "Noise vs. Slice Thickness & Dose",
+          "name_ar": "التشويش مقابل سمك الشريحة والجرعة",
+          "formula": "σ ∝ 1 / √(mAs × slice thickness)",
+          "summary_en": "Halving slice thickness doubles image noise unless dose (mAs) is doubled. Iterative reconstruction reduces noise without raising dose.",
+          "summary_ar": "تقليل سمك الشريحة للنصف يضاعف التشويش ما لم تتضاعف الجرعة. إعادة البناء التكراري تقلل التشويش دون زيادة الجرعة."
+        },
+        {
+          "name_en": "CTDIvol vs. DLP",
+          "name_ar": "مؤشر CTDIvol مقابل DLP",
+          "formula": "DLP (mGy·cm) = CTDIvol (mGy) × scan length (cm)",
+          "summary_en": "CTDIvol reflects average absorbed dose per slice in a standard phantom (16 cm head / 32 cm body). DLP multiplies by scan length to reflect total energy imparted.",
+          "summary_ar": "يعبّر CTDIvol عن متوسط الجرعة للشريحة داخل فانتوم قياسي، بينما DLP يضربها في طول المسح."
+        }
+      ]
+    },
+    {
+      "id": "mri",
+      "title_en": "MRI Physics",
+      "title_ar": "فيزياء الرنين المغناطيسي (MRI)",
+      "concepts": [
+        {
+          "name_en": "Larmor Equation",
+          "name_ar": "معادلة لارمور",
+          "formula": "f₀ = γ × B₀  (¹H: γ = 42.58 MHz/T)",
+          "summary_en": "Precession frequency scales linearly with magnetic field strength. At 1.5 T, hydrogen resonates at 63.87 MHz; at 3.0 T, 127.74 MHz.",
+          "summary_ar": "تردد الرنين يتناسب طردياً مع شدة المجال. عند 1.5 تسلا يكون تردد الهيدروجين 63.87 MHz، وعند 3.0 تسلا يكون 127.74 MHz."
+        },
+        {
+          "name_en": "T1, T2, PD & FLAIR Weighting",
+          "name_ar": "توزين T1 وT2 وPD وFLAIR",
+          "formula": "T1: short TR, short TE | T2: long TR, long TE | PD: long TR, short TE",
+          "summary_en": "T1 highlights fat (bright) and anatomy; T2 highlights water/edema (bright); FLAIR uses inversion recovery to null free CSF while keeping parenchymal edema bright.",
+          "summary_ar": "T1 يُظهر الدهون والتشريح بوضوح؛ T2 يُظهر الماء والوذمة باللون الأبيض؛ FLAIR يخمّد إشارة السائل الشوكي مع إبقاء الوذمة ساطعة."
+        },
+        {
+          "name_en": "DWI & ADC",
+          "name_ar": "التصوير بالانتشار (DWI/ADC)",
+          "formula": "True restriction = high DWI + low ADC",
+          "summary_en": "Measures Brownian motion of water. Cytotoxic edema (acute ischemic stroke) restricts diffusion → bright DWI, dark ADC. T2 shine-through is bright on both.",
+          "summary_ar": "يقيس حركة الماء. الوذمة الخلوية (الجلطة الإقفارية الحادة) تحبس الانتشار ← ساطع على DWI ومظلم على ADC."
+        },
+        {
+          "name_en": "MRI Safety Zones (I–IV)",
+          "name_ar": "مناطق أمان الرنين (I–IV)",
+          "formula": "Zone IV = magnet room (> 5 gauss line)",
+          "summary_en": "Zone I: public. Zone II: screening. Zone III: controlled access (physically locked). Zone IV: magnet room — strictly no ferromagnetic projectiles.",
+          "summary_ar": "المنطقة I عامة، II للفحص والأسئلة، III وصول مقيّد، IV غرفة المغناطيس (ممنوع تماماً المعادن المغناطيسية)."
+        },
+        {
+          "name_en": "Spin-Echo vs. Gradient-Echo",
+          "name_ar": "صدى المغزل (SE) مقابل صدى التدرّج (GRE)",
+          "formula": "SE uses 180° refocusing pulse | GRE uses flip angle < 90°",
+          "summary_en": "Spin-echo rephases static B₀ inhomogeneities (fewer metal/susceptibility artifacts). Gradient-echo is faster and highlights hemorrhage/calcification via T2* decay.",
+          "summary_ar": "صدى المغزل يعيد طور الفروق الثابتة (أقل تأثراً بالمعدن). صدى التدرّج أسرع وأكثر حساسية للنزف والتكلسات (T2*)."
+        },
+        {
+          "name_en": "k-Space Architecture",
+          "name_ar": "بنية فضاء k (k-Space)",
+          "formula": "Center = contrast (low freq)  |  Periphery = resolution (high freq)",
+          "summary_en": "Central k-space encodes image contrast and overall signal; peripheral k-space encodes sharp edges and spatial detail.",
+          "summary_ar": "المركز يخزّن التباين والإشارة العامة؛ الأطراف تخزّن الحواف والتفاصيل الدقيقة."
+        }
+      ]
+    },
+    {
+      "id": "us",
+      "title_en": "Ultrasound Physics",
+      "title_ar": "فيزياء الموجات فوق الصوتية (US)",
+      "concepts": [
+        {
+          "name_en": "Acoustic Impedance & Reflection",
+          "name_ar": "المعاوقة الصوتية والانعكاس",
+          "formula": "Z = ρ × c  |  R = ((Z₂ − Z₁)/(Z₂ + Z₁))²",
+          "summary_en": "Large impedance mismatch (air–tissue or bone–tissue) reflects > 99% of sound — that is why coupling gel is essential and why bone/air cast shadows.",
+          "summary_ar": "الفرق الكبير في المعاوقة (هواء-نسيج أو عظم-نسيج) يعكس أكثر من 99% من الموجات؛ لذلك الجِل ضروري ويظهر الظل خلف الهواء والعظم."
+        },
+        {
+          "name_en": "Doppler Equation",
+          "name_ar": "معادلة دوبلر",
+          "formula": "Δf = (2 × f₀ × v × cos θ) / c",
+          "summary_en": "Optimal Doppler angle θ ≤ 60°. At 90°, cos 90° = 0 so no frequency shift is detected.",
+          "summary_ar": "أفضل زاوية دوبلر θ ≤ 60°. عند زاوية 90° يكون cos 90° = 0 فلا يُرصد أي انزياح."
+        },
+        {
+          "name_en": "Frequency vs. Depth Trade-off",
+          "name_ar": "التردد مقابل العمق",
+          "formula": "Attenuation ≈ 0.5–1 dB/cm/MHz",
+          "summary_en": "High-frequency linear probes (7–15 MHz) give crisp superficial resolution (thyroid, vessels, MSK). Low-frequency curvilinear probes (2–5 MHz) penetrate deep abdomen/pelvis.",
+          "summary_ar": "المجسات الخطية عالية التردد (7–15 MHz) تعطي دقة سطحية عالية. المجسات المنحنية منخفضة التردد (2–5 MHz) تخترق أعماق البطن والحوض."
+        },
+        {
+          "name_en": "Axial vs. Lateral Resolution",
+          "name_ar": "الدقة المحورية مقابل الدقة الجانبية",
+          "formula": "Axial = SPL / 2  |  Lateral = beam width",
+          "summary_en": "Axial resolution improves with higher frequency and shorter pulse length (best at all depths). Lateral resolution is best at the focal zone where the beam is narrowest.",
+          "summary_ar": "الدقة المحورية تتحسن بزيادة التردد وتقليل طول النبضة. الدقة الجانبية تكون الأفضل عند البؤرة حيث يكون الشعاع أضيق."
+        },
+        {
+          "name_en": "Snell's Law & Refraction",
+          "name_ar": "قانون سنيل والانكسار الصوتي",
+          "formula": "sin θₜ / sin θᵢ = c₂ / c₁",
+          "summary_en": "When sound crosses tissue boundaries obliquely at different speeds (e.g., fat 1450 vs. muscle 1580 m/s), refraction bends the beam and can duplicate structures.",
+          "summary_ar": "عند مرور الموجات بزاوية بين نسيجين مختلفي السرعة يحدث انكسار قد يسبب ازدواجية ظاهرية في الصورة."
+        }
+      ]
+    },
+    {
+      "id": "rp",
+      "title_en": "Radiation Protection & QC",
+      "title_ar": "الوقاية الإشعاعية وضبط الجودة",
+      "concepts": [
+        {
+          "name_en": "ALARA Triad",
+          "name_ar": "مثلث ALARA",
+          "formula": "Minimize Time · Maximize Distance · Use Shielding",
+          "summary_en": "As Low As Reasonably Achievable: stand back (inverse square law), limit fluoroscopy time, collimate tightly, and use proper lead shielding when appropriate.",
+          "summary_ar": "أقل جرعة ممكنة عملياً: تقليل الوقت، زيادة المسافة (قانون التربيع العكسي)، تضييق مجال الأشعة (Collimation)، واستخدام التدريع المناسب."
+        },
+        {
+          "name_en": "Deterministic vs. Stochastic Effects",
+          "name_ar": "التأثيرات الحتمية مقابل العشوائية",
+          "formula": "Deterministic: threshold | Stochastic: no threshold (LNT model)",
+          "summary_en": "Deterministic (skin erythema, cataracts) require a threshold dose and severity grows with dose. Stochastic (cancer risk) increase in probability with dose without a strict threshold.",
+          "summary_ar": "الحتمية (احمرار الجلد، إعتام العدسة) لها عتبة جرعة وتزيد شدتها. العشوائية (خطر السرطان) تزيد احتماليتها مع الجرعة بدون عتبة مؤكدة."
+        },
+        {
+          "name_en": "Half-Value Layer (HVL)",
+          "name_ar": "سمك النصف (HVL)",
+          "formula": "I / I₀ = (0.5)^(x / HVL)",
+          "summary_en": "Thickness of material (e.g., Al or Pb) needed to reduce beam intensity by 50%. Used to specify beam quality and shielding attenuation.",
+          "summary_ar": "سمك المادة (ألمنيوم أو رصاص) اللازم لخفض شدة الحزمة للنصف. يُستخدم لقياس جودة الشعاع وكفاءة التدريع."
+        },
+        {
+          "name_en": "Diagnostic Reference Levels (DRLs)",
+          "name_ar": "المستويات المرجعية التشخيصية (DRLs)",
+          "formula": "Typically 75th percentile of local/national survey",
+          "summary_en": "DRLs are optimization benchmarks (NOT legal dose limits for individual patients). Consistently exceeding them triggers protocol review.",
+          "summary_ar": "معايير لتحسين البروتوكولات وليست حدوداً قانونية للمريض الواحد. تجاوزها باستمرار يستدعي مراجعة الجهاز والبروتوكول."
+        }
+      ]
+    },
+    {
+      "id": "nm",
+      "title_en": "Nuclear Medicine & Mammography",
+      "title_ar": "الطب النووي والماموجرافي",
+      "concepts": [
+        {
+          "name_en": "Tc-99m Physical Half-Life",
+          "name_ar": "عمر النصف الفيزيائي للتكنيشيوم Tc-99m",
+          "formula": "T½ = 6.0 hours  |  Eγ = 140 keV",
+          "summary_en": "Ideal gamma-camera photon energy (140 keV) matches NaI(Tl) crystal efficiency and thin collimators; 6-hour half-life balances imaging time with low dose.",
+          "summary_ar": "طاقة 140 keV مثالية لكاميرا جاما، وعمر النصف 6 ساعات يوازن بين وقت التصوير وتقليل الجرعة."
+        },
+        {
+          "name_en": "PET Annihilation Photons",
+          "name_ar": "فوتونات الإبادة في PET",
+          "formula": "e⁺ + e⁻ → 2 × 511 keV (180° apart)",
+          "summary_en": "Positron-electron annihilation produces two opposing 511 keV photons detected in coincidence without needing a physical lead collimator.",
+          "summary_ar": "انفناء البوزيترون مع الإلكترون يُنتج فوتونين بطاقة 511 keV في اتجاهين متعاكسين (180°) يُرصدان بالتزامن."
+        },
+        {
+          "name_en": "Mammography Low-kVp Spectrum",
+          "name_ar": "طيف الماموجرافي منخفض kVp",
+          "formula": "25–32 kVp  |  Mo/Rh or W/Rh target-filter",
+          "summary_en": "Low kVp maximizes photoelectric contrast between soft-tissue densities and microcalcifications; compression reduces motion, scatter, and dose.",
+          "summary_ar": "الجهد المنخفض (25–32 kVp) يعظّم التباين بين الأنسجة والتكلسات الدقيقة؛ الضغط يقلل الحركة والتشتت والجرعة."
+        }
+      ]
+    }
+  ],
+  "mcqs": [
+    {
+      "id": "ph1",
+      "mod": "xray",
+      "q_en": "A radiographer doubles SID from 100 cm to 200 cm without changing mAs. How does beam intensity at the detector change?",
+      "q_ar": "ضاعف الفني المسافة SID من 100 سم إلى 200 سم دون تغيير mAs. كيف تتغير شدة الأشعة عند الكاشف؟",
+      "opts_en": [
+        "Drops to 50%",
+        "Drops to 25%",
+        "Doubles",
+        "Unchanged"
+      ],
+      "opts_ar": [
+        "تنخفض إلى 50%",
+        "تنخفض إلى 25%",
+        "تتضاعف",
+        "لا تتغير"
+      ],
+      "ans": 1,
+      "exp_en": "By the inverse square law (d₁/d₂)² = (100/200)² = 0.25 (25%).",
+      "exp_ar": "حسب قانون التربيع العكسي: (100/200)² = 0.25 أي 25%."
+    },
+    {
+      "id": "ph2",
+      "mod": "xray",
+      "q_en": "Where should the thicker end of the anatomy be placed to compensate for the anode heel effect?",
+      "q_ar": "أين يوضع الجزء الأسمك من العضو لتعويض تأثير كعب الأنود؟",
+      "opts_en": [
+        "Under the anode",
+        "Under the cathode",
+        "At the edge perpendicular to the axis",
+        "It makes no difference"
+      ],
+      "opts_ar": [
+        "تحت الأنود",
+        "تحت الكاثود",
+        "عند الحافة العمودية",
+        "لا يوجد فرق"
+      ],
+      "ans": 1,
+      "exp_en": "Intensity is highest toward the cathode side due to anode self-absorption.",
+      "exp_ar": "شدة الأشعة أعلى ناحية الكاثود بسبب الامتصاص الذاتي في الأنود."
+    },
+    {
+      "id": "ph3",
+      "mod": "ct",
+      "q_en": "Which CT tissue density normally measures approximately −100 to −50 HU?",
+      "q_ar": "أي نسيج يقيس عادة بين −100 و−50 وحدة هاونسفيلد (HU) في الأشعة المقطعية؟",
+      "opts_en": [
+        "Water",
+        "Acute blood",
+        "Fat",
+        "Air"
+      ],
+      "opts_ar": [
+        "الماء",
+        "الدم الحاد",
+        "الدهون",
+        "الهواء"
+      ],
+      "ans": 2,
+      "exp_en": "Fat is negative around −100 to −50 HU; air is −1000 HU; water is 0 HU; acute blood is +50 to +70 HU.",
+      "exp_ar": "الدهون تقيس حول −100 إلى −50 HU، والهواء −1000، والماء 0، والدم الحاد +50 إلى +70."
+    },
+    {
+      "id": "ph4",
+      "mod": "ct",
+      "q_en": "If CT window level (WL) is 40 and window width (WW) is 80, which HU range is displayed across the greyscale?",
+      "q_ar": "إذا كان مستوى النافذة WL = 40 وعرضها WW = 80، فما هو مدى وحدات HU المعروض؟",
+      "opts_en": [
+        "−40 to +120 HU",
+        "0 to +80 HU",
+        "+40 to +120 HU",
+        "−80 to +80 HU"
+      ],
+      "opts_ar": [
+        "−40 إلى +120",
+        "0 إلى +80",
+        "+40 إلى +120",
+        "−80 إلى +80"
+      ],
+      "ans": 1,
+      "exp_en": "Range = [WL − WW/2, WL + WW/2] = [40 − 40, 40 + 40] = 0 to +80 HU.",
+      "exp_ar": "المدى = [WL − WW/2, WL + WW/2] = [0, +80 HU]."
+    },
+    {
+      "id": "ph5",
+      "mod": "mri",
+      "q_en": "What is the approximate Larmor resonant frequency of hydrogen protons at 3.0 Tesla?",
+      "q_ar": "ما هو تردد لارمور التقريبي لبروتونات الهيدروجين عند 3.0 تسلا؟",
+      "opts_en": [
+        "42.6 MHz",
+        "63.9 MHz",
+        "127.7 MHz",
+        "255.5 MHz"
+      ],
+      "opts_ar": [
+        "42.6 MHz",
+        "63.9 MHz",
+        "127.7 MHz",
+        "255.5 MHz"
+      ],
+      "ans": 2,
+      "exp_en": "f₀ = 42.58 MHz/T × 3.0 T ≈ 127.74 MHz.",
+      "exp_ar": "f₀ = 42.58 × 3.0 ≈ 127.74 MHz."
+    },
+    {
+      "id": "ph6",
+      "mod": "mri",
+      "q_en": "True restricted diffusion in acute ischemic stroke appears as:",
+      "q_ar": "تقييد الانتشار الحقيقي في الجلطة الإقفارية الحادة يظهر كالتالي:",
+      "opts_en": [
+        "Bright DWI, Bright ADC",
+        "Bright DWI, Dark ADC",
+        "Dark DWI, Bright ADC",
+        "Dark DWI, Dark ADC"
+      ],
+      "opts_ar": [
+        "DWI ساطع وADC ساطع",
+        "DWI ساطع وADC مظلم",
+        "DWI مظلم وADC ساطع",
+        "DWI مظلم وADC مظلم"
+      ],
+      "ans": 1,
+      "exp_en": "Restricted water diffusion increases DWI signal and reduces ADC value (dark on ADC map).",
+      "exp_ar": "انحصار الماء يرفع إشارة DWI ويخفض قيمة ADC فيظهر مظلماً على خريطة ADC."
+    },
+    {
+      "id": "ph7",
+      "mod": "us",
+      "q_en": "Why does a Doppler ultrasound beam perpendicular (90°) to a vessel show almost no color flow signal?",
+      "q_ar": "لماذا لا يُظهر دوبلر الموجات فوق الصوتية تقريباً أي إشارة عند زاوية 90° مع الوعاء؟",
+      "opts_en": [
+        "Sound is absorbed by red cells",
+        "cos 90° equals 0",
+        "Nyquist limit reaches infinity",
+        "Acoustic impedance becomes negative"
+      ],
+      "opts_ar": [
+        "يمتص الدم كل الموجات",
+        "cos 90° تساوي صفر",
+        "حد نايكويست يصل إلى ما لا نهاية",
+        "المعاوقة الصوتية تصبح سالبة"
+      ],
+      "ans": 1,
+      "exp_en": "Doppler shift Δf depends on cos θ; at 90°, cos θ = 0 so Δf = 0.",
+      "exp_ar": "انزياح دوبلر يعتمد على cos θ، وعند 90° تكون القيمة صفر."
+    },
+    {
+      "id": "ph8",
+      "mod": "us",
+      "q_en": "Which probe is best suited for superficial thyroid and vascular access imaging?",
+      "q_ar": "أي مجس هو الأنسب لتصوير الغدة الدرقية والأوعية السطحية؟",
+      "opts_en": [
+        "Low-frequency curvilinear (2–5 MHz)",
+        "High-frequency linear (7–15 MHz)",
+        "Phased array (1–3 MHz)",
+        "3D convex probe"
+      ],
+      "opts_ar": [
+        "مجس منحني منخفض التردد",
+        "مجس خطي عالي التردد (7–15 MHz)",
+        "مجس قلبي phased array",
+        "مجس محدب ثلاثي الأبعاد"
+      ],
+      "ans": 1,
+      "exp_en": "High-frequency linear probes deliver optimal axial resolution for superficial structures.",
+      "exp_ar": "المجس الخطي عالي التردد يعطي أفضل دقة مكانية للتراكيب السطحية."
+    },
+    {
+      "id": "ph9",
+      "mod": "rp",
+      "q_en": "Which of the following is a deterministic radiation effect (has a threshold dose)?",
+      "q_ar": "أي مما يلي يُعد تأثيراً إشعاعياً حتمياً (له عتبة جرعة)؟",
+      "opts_en": [
+        "Radiation-induced leukemia",
+        "Skin erythema",
+        "Solid organ malignancy",
+        "Heritable genetic mutation"
+      ],
+      "opts_ar": [
+        "اللوكيميا المحرضة بالإشعاع",
+        "احمرار الجلد",
+        "أورام الأعضاء الصلبة",
+        "الطفرات الوراثية"
+      ],
+      "ans": 1,
+      "exp_en": "Skin erythema and cataracts are deterministic (threshold-dependent) tissue reactions.",
+      "exp_ar": "احمرار الجلد وإعتام العدسة تأثيرات حتمية تتطلب تجاوز عتبة جرعة معينة."
+    },
+    {
+      "id": "ph10",
+      "mod": "ct",
+      "q_en": "Increasing CT helical pitch above 1.0 (with fixed kVp and mA) generally causes:",
+      "q_ar": "رفع قيمة Pitch في الأشعة المقطعية فوق 1.0 (مع ثبات kVp وmA) يؤدي عادة إلى:",
+      "opts_en": [
+        "Higher dose and longer scan",
+        "Lower dose and faster scan",
+        "Zero noise change and narrower slice",
+        "Elimination of beam hardening"
+      ],
+      "opts_ar": [
+        "جرعة أعلى وفحص أطول",
+        "جرعة أقل وفحص أسرع",
+        "ثبات التشويش وشريحة أرق",
+        "اختفاء تصلب الحزمة"
+      ],
+      "ans": 1,
+      "exp_en": "Higher pitch moves the table faster per rotation, reducing patient exposure time and dose.",
+      "exp_ar": "زيادة الخطوة تحرّك الطاولة أسرع مع كل دورة، مما يقلل زمن التعرض والجرعة."
+    },
+    {
+      "id": "ph11",
+      "mod": "xray",
+      "q_en": "Which photon-matter interaction is primarily responsible for diagnostic subject contrast between bone and soft tissue?",
+      "q_ar": "أي تفاعل مسؤول بشكل أساسي عن التباين التشخيصي بين العظم والأنسجة الرخوة؟",
+      "opts_en": [
+        "Pair production",
+        "Photoelectric absorption",
+        "Coherent scatter",
+        "Photodisintegration"
+      ],
+      "opts_ar": [
+        "إنتاج الأزواج",
+        "الامتصاص الكهروضوئي",
+        "التشتت المتماسك",
+        "التفكك الضوئي"
+      ],
+      "ans": 1,
+      "exp_en": "Photoelectric absorption scales with Z³/E³, sharply distinguishing high-Z bone from soft tissue.",
+      "exp_ar": "الامتصاص الكهروضوئي يتناسب مع Z³/E³ مما يميّز العظم عن الأنسجة الرخوة."
+    },
+    {
+      "id": "ph12",
+      "mod": "xray",
+      "q_en": "Using an anti-scatter grid improves image contrast, but requires what exposure adjustment?",
+      "q_ar": "استخدام شبكة منع التشتت يحسّن التباين لكنه يتطلب أي تعديل في التعرض؟",
+      "opts_en": [
+        "Lower mAs",
+        "Higher mAs (Bucky factor)",
+        "Lower SID to 40 cm",
+        "Removing filtration"
+      ],
+      "opts_ar": [
+        "خفض mAs",
+        "زيادة mAs (معامل باكي)",
+        "خفض SID إلى 40 سم",
+        "إزالة الفلترة"
+      ],
+      "ans": 1,
+      "exp_en": "Grids attenuate some primary photons along with scatter, so mAs must be increased.",
+      "exp_ar": "الشبكة تمتص جزءاً من الفوتونات الأولية مع المشتتة، لذلك نرفع mAs."
+    },
+    {
+      "id": "ph13",
+      "mod": "xray",
+      "q_en": "Increasing kVp while compensating by lowering mAs (15% rule) generally does what to patient dose?",
+      "q_ar": "رفع kVp مع خفض mAs للتعويض (قاعدة 15%) يفعل ماذا بجرعة المريض؟",
+      "opts_en": [
+        "Doubles dose",
+        "Reduces dose",
+        "No change",
+        "Eliminates scatter"
+      ],
+      "opts_ar": [
+        "يضاعف الجرعة",
+        "يقلل الجرعة",
+        "لا تغيير",
+        "يلغي التشتت"
+      ],
+      "ans": 1,
+      "exp_en": "A higher-energy beam penetrates more efficiently, letting you drop mAs and reduce patient absorbed dose.",
+      "exp_ar": "الشعاع الأعلى طاقة ينفذ بكفاءة أعلى مما يسمح بخفض mAs وتقليل الجرعة."
+    },
+    {
+      "id": "ph14",
+      "mod": "ct",
+      "q_en": "If CT slice thickness is reduced from 2 mm to 1 mm at fixed mAs, how does image noise change?",
+      "q_ar": "إذا قُلّل سمك شريحة CT من 2 مم إلى 1 مم مع ثبات mAs، كيف يتغير التشويش؟",
+      "opts_en": [
+        "Decreases by half",
+        "Increases by √2 (≈41%)",
+        "No change",
+        "Quadruples"
+      ],
+      "opts_ar": [
+        "ينخفض للنصف",
+        "يزيد بمعامل √2 (≈41%)",
+        "لا يتغير",
+        "يتضاعف 4 مرات"
+      ],
+      "ans": 1,
+      "exp_en": "Noise σ ∝ 1/√(slice thickness), so halving thickness increases noise by √2.",
+      "exp_ar": "التشويش يتناسب عكسياً مع الجذر التربيعي لسمك الشريحة."
+    },
+    {
+      "id": "ph15",
+      "mod": "ct",
+      "q_en": "A chest CT reports DLP = 350 mGy·cm (adult k = 0.014). What is the estimated effective dose?",
+      "q_ar": "فحص CT للصدر سجل DLP = 350 mGy·cm (معامل k = 0.014). ما الجرعة الفعّالة التقريبية؟",
+      "opts_en": [
+        "0.49 mSv",
+        "4.9 mSv",
+        "25 mSv",
+        "49 mSv"
+      ],
+      "opts_ar": [
+        "0.49 mSv",
+        "4.9 mSv",
+        "25 mSv",
+        "49 mSv"
+      ],
+      "ans": 1,
+      "exp_en": "E = DLP × k = 350 × 0.014 = 4.9 mSv.",
+      "exp_ar": "E = 350 × 0.014 = 4.9 mSv."
+    },
+    {
+      "id": "ph16",
+      "mod": "ct",
+      "q_en": "What is the primary cause of a circular ring artifact in a 3rd-generation CT scanner?",
+      "q_ar": "ما السبب الرئيسي لأثر الحلقة في جهاز CT الجيل الثالث؟",
+      "opts_en": [
+        "Patient breathing",
+        "Faulty or miscalibrated detector element",
+        "High pitch",
+        "Contrast bolus timing"
+      ],
+      "opts_ar": [
+        "تنفس المريض",
+        "عطل أو سوء معايرة أحد الكواشف",
+        "ارتفاع Pitch",
+        "توقيت الصبغة"
+      ],
+      "ans": 1,
+      "exp_en": "A single miscalibrated detector traces a concentric circle as the gantry rotates.",
+      "exp_ar": "الكاشف غير المعايَر يرسم حلقة متحدة المركز مع دوران الجانتري."
+    },
+    {
+      "id": "ph17",
+      "mod": "mri",
+      "q_en": "Which part of k-space encodes overall image contrast?",
+      "q_ar": "أي جزء من فضاء k يخزّن التباين العام للصورة؟",
+      "opts_en": [
+        "Outer corners",
+        "Center of k-space",
+        "Top row only",
+        "Readout border"
+      ],
+      "opts_ar": [
+        "الأركان الخارجية",
+        "مركز فضاء k",
+        "الصف العلوي فقط",
+        "الحد الجانبي"
+      ],
+      "ans": 1,
+      "exp_en": "Low spatial frequencies at the center of k-space carry contrast; periphery carries sharp edge detail.",
+      "exp_ar": "الترددات المكانية المنخفضة في المركز مسؤولة عن التباين العام."
+    },
+    {
+      "id": "ph18",
+      "mod": "mri",
+      "q_en": "Which MRI pulse sequence is most sensitive for detecting micro-hemorrhage or calcification?",
+      "q_ar": "أي تسلسل MRI هو الأكثر حساسية لاكتشاف النزف الدقيق أو التكلسات؟",
+      "opts_en": [
+        "Fast Spin-Echo T1",
+        "Gradient-Echo / SWI (T2*)",
+        "STIR",
+        "Time-of-flight"
+      ],
+      "opts_ar": [
+        "T1 spin-echo",
+        "Gradient-Echo / SWI (T2*)",
+        "STIR",
+        "Time-of-flight"
+      ],
+      "ans": 1,
+      "exp_en": "Gradient-echo lacks a 180° refocusing pulse, accentuating susceptibility dephasing (T2*).",
+      "exp_ar": "غياب نبضة إعادة الطور 180° يجعل GRE شديد الحساسية لعدم تجانس المجال."
+    },
+    {
+      "id": "ph19",
+      "mod": "mri",
+      "q_en": "How does FLAIR differ from standard T2-weighted brain MRI?",
+      "q_ar": "كيف يختلف FLAIR عن T2 العادي في تصوير المخ؟",
+      "opts_en": [
+        "Enhances fat signal",
+        "Nulls free CSF signal while keeping edema bright",
+        "Removes all bone",
+        "Uses ionizing radiation"
+      ],
+      "opts_ar": [
+        "يرفع إشارة الدهون",
+        "يخمّد إشارة CSF الحر مع بقاء الوذمة ساطعة",
+        "يزيل العظم",
+        "يستخدم إشعاعاً مؤيناً"
+      ],
+      "ans": 1,
+      "exp_en": "FLAIR uses a long inversion time (TI) to null pure CSF, making periventricular lesions stand out.",
+      "exp_ar": "FLAIR يستخدم زمن انقلاب طويل لإخماد CSF فتبرز الآفات حول البطينات."
+    },
+    {
+      "id": "ph20",
+      "mod": "us",
+      "q_en": "Which factor directly determines axial resolution in ultrasound?",
+      "q_ar": "ما العامل الذي يحدد الدقة المحورية في الموجات فوق الصوتية؟",
+      "opts_en": [
+        "Beam width",
+        "Spatial pulse length (SPL / 2)",
+        "PRF",
+        "Color gain"
+      ],
+      "opts_ar": [
+        "عرض الشعاع",
+        "طول النبضة المكانية (SPL / 2)",
+        "PRF",
+        "كسب اللون"
+      ],
+      "ans": 1,
+      "exp_en": "Higher frequency shortens wavelength and SPL, improving axial resolution.",
+      "exp_ar": "رفع التردد يقصّر الطول الموجي وSPL فيحسّن الدقة المحورية."
+    },
+    {
+      "id": "ph21",
+      "mod": "us",
+      "q_en": "Why does a simple hepatic cyst show posterior acoustic enhancement?",
+      "q_ar": "لماذا يظهر الكيس الكبدي البسيط مع تعزيز صوتي خلفي؟",
+      "opts_en": [
+        "High density wall",
+        "Minimal attenuation through simple fluid",
+        "Refraction error",
+        "Reverberation"
+      ],
+      "opts_ar": [
+        "سماكة جداره",
+        "توهين قليل جداً عبر السائل البسيط",
+        "خطأ انكسار",
+        "تردد متكرر"
+      ],
+      "ans": 1,
+      "exp_en": "Sound loses very little energy crossing fluid compared to surrounding parenchyma.",
+      "exp_ar": "تفقد الموجات طاقة أقل بكثير داخل السائل مقارنة بالنسيج المحيط."
+    },
+    {
+      "id": "ph22",
+      "mod": "rp",
+      "q_en": "How many Half-Value Layers (HVLs) are required to reduce beam intensity to 12.5% of its original value?",
+      "q_ar": "كم طبقة سمك نصف (HVL) تلزم لخفض شدة الشعاع إلى 12.5% من قيمته الأصلية؟",
+      "opts_en": [
+        "1 HVL",
+        "2 HVLs",
+        "3 HVLs",
+        "4 HVLs"
+      ],
+      "opts_ar": [
+        "طبقة واحدة",
+        "طبقتان",
+        "3 طبقات",
+        "4 طبقات"
+      ],
+      "ans": 2,
+      "exp_en": "(0.5)³ = 0.125 (12.5%).",
+      "exp_ar": "(0.5)³ = 0.125 أي 12.5%."
+    },
+    {
+      "id": "ph23",
+      "mod": "rp",
+      "q_en": "What is the primary purpose of Diagnostic Reference Levels (DRLs)?",
+      "q_ar": "ما الغرض الأساسي من المستويات المرجعية التشخيصية (DRLs)؟",
+      "opts_en": [
+        "Hard legal cap per patient",
+        "Benchmark to optimize protocols",
+        "Replace ALARA",
+        "Measure MRI SAR"
+      ],
+      "opts_ar": [
+        "حد قانوني أقصى لكل مريض",
+        "معيار لتحسين ومراجعة البروتوكولات",
+        "استبدال ALARA",
+        "قياس SAR في الرنين"
+      ],
+      "ans": 1,
+      "exp_en": "DRLs identify unusually high typical doses so departments can optimize protocols.",
+      "exp_ar": "تساعد الأقسام على اكتشاف الجرعات الأعلى من المعتاد وتحسين البروتوكولات."
+    },
+    {
+      "id": "ph24",
+      "mod": "nm",
+      "q_en": "What is the energy and angle between annihilation photons in PET imaging?",
+      "q_ar": "ما طاقة والزاوية بين فوتونات الإبادة في تصوير PET؟",
+      "opts_en": [
+        "140 keV at 90°",
+        "511 keV at 180°",
+        "1000 keV at 45°",
+        "69.5 keV at 180°"
+      ],
+      "opts_ar": [
+        "140 keV عند 90°",
+        "511 keV عند 180°",
+        "1000 keV عند 45°",
+        "69.5 keV عند 180°"
+      ],
+      "ans": 1,
+      "exp_en": "Positron-electron annihilation produces two opposing 511 keV photons (180° apart).",
+      "exp_ar": "ينتج فوتونان بطاقة 511 keV متعاكسان بزاوية 180°."
+    },
+    {
+      "id": "ph25",
+      "mod": "nm",
+      "q_en": "Why does screening mammography use low tube potentials (25–32 kVp)?",
+      "q_ar": "لماذا يستخدم الماموجرافي جهد أنبوب منخفضاً (25–32 kVp)؟",
+      "opts_en": [
+        "To maximize Compton scatter",
+        "To maximize photoelectric contrast in breast tissue",
+        "To increase magnification",
+        "To eliminate compression"
+      ],
+      "opts_ar": [
+        "لزيادة تشتت كومبتون",
+        "لتعظيم التباين الكهروضوئي داخل نسيج الثدي",
+        "لزيادة التكبير",
+        "لإلغاء الضغط"
+      ],
+      "ans": 1,
+      "exp_en": "Low kVp amplifies subtle attenuation differences between soft tissue and microcalcifications.",
+      "exp_ar": "الجهد المنخفض يضخّم الفروق الطفيفة بين الأنسجة الرخوة والتكلسات الدقيقة."
+    }
+  ],
+  "hu_scale": [
+    {
+      "name_en": "Air",
+      "name_ar": "الهواء",
+      "hu": "−1000",
+      "val": -1000,
+      "color": "#020617"
+    },
+    {
+      "name_en": "Lung",
+      "name_ar": "الرئة",
+      "hu": "−700 to −500",
+      "val": -600,
+      "color": "#1e293b"
+    },
+    {
+      "name_en": "Fat",
+      "name_ar": "الدهون",
+      "hu": "−100 to −50",
+      "val": -75,
+      "color": "#334155"
+    },
+    {
+      "name_en": "Water / CSF",
+      "name_ar": "الماء / CSF",
+      "hu": "0",
+      "val": 0,
+      "color": "#475569"
+    },
+    {
+      "name_en": "Soft Tissue / Muscle",
+      "name_ar": "أنسجة رخوة / عضلات",
+      "hu": "+30 to +50",
+      "val": 40,
+      "color": "#64748b"
+    },
+    {
+      "name_en": "Acute Blood",
+      "name_ar": "دم حاد",
+      "hu": "+50 to +70",
+      "val": 60,
+      "color": "#94a3b8"
+    },
+    {
+      "name_en": "Contrast / Calcification",
+      "name_ar": "صبغة / تكلس",
+      "hu": "+150 to +400",
+      "val": 275,
+      "color": "#cbd5e1"
+    },
+    {
+      "name_en": "Cortical Bone",
+      "name_ar": "العظم القشري",
+      "hu": "+700 to +3000",
+      "val": 1000,
+      "color": "#f8fafc"
+    }
+  ],
+  "mri_signals": [
+    {
+      "tissue_en": "Fat",
+      "tissue_ar": "الدهون",
+      "t1": "Bright",
+      "t2": "Bright",
+      "flair": "Bright",
+      "dwi": "Dark/Iso"
+    },
+    {
+      "tissue_en": "Water / CSF",
+      "tissue_ar": "الماء / CSF",
+      "t1": "Dark",
+      "t2": "Bright",
+      "flair": "Dark (suppressed)",
+      "dwi": "Dark"
+    },
+    {
+      "tissue_en": "Acute Ischemic Infarct",
+      "tissue_ar": "الجلطة الإقفارية الحادة",
+      "t1": "Iso/Dark",
+      "t2": "Bright (after ~6h)",
+      "flair": "Bright",
+      "dwi": "Bright (low ADC)"
+    },
+    {
+      "tissue_en": "Cortical Bone / Air",
+      "tissue_ar": "العظم القشري / الهواء",
+      "t1": "Signal void (Dark)",
+      "t2": "Signal void (Dark)",
+      "flair": "Dark",
+      "dwi": "Dark"
+    },
+    {
+      "tissue_en": "Gray Matter",
+      "tissue_ar": "المادة الرمادية",
+      "t1": "Darker than WM",
+      "t2": "Brighter than WM",
+      "flair": "Brighter than WM",
+      "dwi": "Iso"
+    },
+    {
+      "tissue_en": "White Matter",
+      "tissue_ar": "المادة البيضاء",
+      "t1": "Brighter than GM",
+      "t2": "Darker than GM",
+      "flair": "Darker than GM",
+      "dwi": "Iso"
+    }
+  ]
+}

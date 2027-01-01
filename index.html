@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="radieye-build" content="v397 · 2027-01-01 · fix TDZ sig, remove floating dock, close sheet on pose, route poses, quiz labels, favicon">
-<script>window.RADIEYE_BUILD="v397 · 2027-01-01 · fix TDZ sig, remove floating dock, close sheet on pose, route poses, quiz labels, favicon";</script>
+<meta name="radieye-build" content="v400 · 2027-01-01 · fix TDZ sig, remove floating dock, close sheet on pose, route poses, quiz labels, favicon">
+<script>window.RADIEYE_BUILD="v400 · 2027-01-01 · fix TDZ sig, remove floating dock, close sheet on pose, route poses, quiz labels, favicon";</script>
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <title>RadiEye Anatomy</title>
@@ -244,7 +244,7 @@ setStill();</script>
 <button id="wenter" type="button" data-t="enter">Enter the body</button>
 </div><script>(function(){setLogo()})();</script>
 <div id="menu" role="dialog" aria-modal="true" aria-label="All tools" hidden><button id="mc" aria-label="Close menu">✕</button><div id="bubbles"></div>
-<div id="grid" hidden></div><div style="display:flex;justify-content:center;padding:8px 0 4px"><a href="./pro-lab.html" id="re-menu-pro-lab" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid rgba(34,211,238,0.42);background:rgba(15,23,36,0.82);color:#E8F0F7;font-size:12px;font-weight:600;text-decoration:none;">● Pro Lab</a></div></div>
+<div id="grid" hidden></div><div style="display:flex;justify-content:center;padding:8px 0 4px"><a href="./pro-lab.html" id="re-menu-pro-lab" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid rgba(34,211,238,0.42);background:rgba(15,23,36,0.82);color:#E8F0F7;font-size:12px;font-weight:600;text-decoration:none;">● Pro Lab</a><a href="./content-hub.html" id="re-menu-content-hub" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid rgba(52,211,153,0.42);background:rgba(15,23,36,0.82);color:#E8F0F7;font-size:12px;font-weight:600;text-decoration:none;margin-inline-start:8px">● Physics &amp; Cases</a></div></div>
 <div id="shell"><h2 id="st" dir="auto"></h2><div id="find"><input id="q" type="search" aria-label="Search" placeholder="Search a part…"><button id="qclose" type="button" data-t="close">Close</button><div id="ans" hidden></div><div id="hits"></div></div><div id="list"></div><div id="listcue" aria-hidden="true"></div></div></div>
 <div id="tools"><button data-v="0" data-t="front">Front</button><button data-v="1" data-t="side">Side</button><button data-v="2" data-t="back_v">Back</button><button id="sweep" aria-pressed="false" data-t="xray">X-ray</button><button id="angle" aria-pressed="false" data-t="angle">Angle</button><button id="perf" aria-pressed="false" data-t="lite">Lite</button><button id="reset" data-t="reset" type="button">Reset view</button></div><div id="read" role="status"></div>
 <header id="hd"><i id="sexbadge" hidden></i><a id="brand" href="#" aria-label="RadiEye Anatomy"><img id="lgmark" src="./icons/radieye-logo.jpg" alt="RadiEye Anatomy" decoding="async"></a><nav id="nav" aria-label="Main"><button type="button" data-grp="lab3d">Anatomy</button><button type="button" data-grp="imaging">Imaging</button><button type="button" data-grp="radiation">Radiation</button><button type="button" data-grp="cases">Cases</button><button type="button" data-grp="learning">Learning</button><button type="button" data-grp="progress">Progress</button></nav><div id="hright"><button id="sbtn" type="button" aria-label="Search a part"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="./icons/ic-search.svg#ic-search"></use></svg><span data-en="Search">Search</span></button><button id="day" type="button" aria-label="Day or night"><span id="daylbl">Night</span></button><button id="lang" type="button" aria-label="Language" style="padding:9px 4px">EN</button><button id="back" data-t="home" type="button">Home</button><button id="mb" aria-haspopup="dialog" aria-expanded="false" type="button"><span data-en="Menu">Menu</span></button></div></header>
@@ -473,9 +473,9 @@ function loadText(){
  return t("Loading 3D body…");
 }
 function open_(k){
- /* v398: a choice made in the menu closes the menu first, then opens what was chosen. The group
-    panel (#drawer, body.tool) sits over the stage as well, and the 3D path goes through go("anat"),
-    which resets the body class - but the long way round and the frame path do not, so the panel was
+ /* A choice made in the menu closes the menu first, then opens what was chosen. The group panel
+    (#drawer, body.tool) sits over the stage as well, and only the 3D path goes through go("anat"),
+    which resets the body class - the long way round and the frame path do not, so the panel was
     left standing over the tool and the choice looked like it had done nothing. Both closes go
     through the same handlers the visible back controls use. */
  if($("menu")&&!$("menu").hidden)showMenu(false);
@@ -1272,9 +1272,9 @@ function openGroup(k){
  const a=window.RadiEye3D;
  if(a&&a.parts&&a.parts().length){go("anat")}
  document.body.classList.add("tool");
- /* v398: the Body Lab sets an inline display:none on the drawer, so after one visit to the lab the
-    group panel opened invisible - the menu closed and nothing appeared, which read as the choice
-    doing nothing. The panel is shown again here, before anything is written into it. */
+ /* The Body Lab sets an inline display:none on the drawer, so after one visit to the lab the group
+    panel opened invisible - the menu closed and nothing appeared, which read as the choice doing
+    nothing. The panel is shown again here, before anything is written into it. */
  var drw=$("drawer");if(drw)drw.style.display="";
  const t=$("dtitle"),b=$("dbody"),c=$("dclose");
  if(t)t.textContent=(T[lang]&&T[lang][g.t])||g.t;
@@ -1402,10 +1402,10 @@ if("serviceWorker" in navigator&&location.protocol!="file:"){
     bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:8}
 }
 
-/* v398: the way back is visible again on a phone. The flick did not work on his device and it was
-   the only way out once these controls were hidden at v358, so all three come back: the tool
-   frame's header button, the group panel's, and the lab's arrow. The mode strip moves back to the
-   right of the arrow, as it sits on the desktop. The flick is untouched. */
+/* The way back is visible on a phone. The flick does not work on his device and it was the only way
+   out once these controls were hidden, so all three are back: the tool frame's header button, the
+   group panel's, and the lab's arrow. The mode strip sits to the right of the arrow, as on the
+   desktop. The flick gesture is untouched. */
 @media (max-width:820px){
   #labnav{left:56px;border-radius:0 22px 0 0}
 }
