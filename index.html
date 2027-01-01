@@ -223,6 +223,10 @@ html.day #menu{background:rgba(233,242,244,.93)}html.day #bubbles i{background:#
 @keyframes frspin{to{transform:rotate(360deg)}}
 #fr .frout{position:absolute;inset-inline-end:14px;inset-block-end:14px;z-index:3;padding:8px 12px;border-radius:10px;border:1px solid rgba(127,201,220,.35);background:#0e1620;color:#cfe3ea;font:inherit;font-size:12px;cursor:pointer}
 #fr .frnote{font-size:11.5px;color:#ffb37a;margin-inline-start:10px;line-height:1.3;max-width:56%;text-align:end}
+/* the home cards are a horizontal scroller; without snapping it comes to rest with a card cut in
+   half at the screen edge, which reads as a broken label rather than "there is more this way" */
+nav#cards{scroll-snap-type:x proximity;scroll-padding-inline:12px}
+nav#cards .card{scroll-snap-align:start}
 </style><link rel="stylesheet" href="./css/identity.css"><link rel="stylesheet" href="./css/d3.css">
 <link rel="stylesheet" href="./css/tracks.css">
 <link rel="stylesheet" href="./css/model-first.css">
@@ -355,7 +359,7 @@ function paintCard(){if(!pick)return;const n=pick.userData.name,s=STRUCTURES[n];
  /* the lab chip only appears for a part that actually has a stored image, and says how many */
  const L=window.RadiEyeTools&&window.RadiEyeTools.lab,lb=$("cardlab");
  if(lb){const c=L?L.forPart(n).length:0;lb.style.display=c?"":"none";lb.textContent="Imaging lab"+(c?" · "+c:"")}}
-function words(){document.documentElement.lang=lang;{const sb=document.getElementById("sexbadge");if(sb&&!sb.hidden)sb.textContent=t("fmodel");}var _dl=document.getElementById("daylbl");if(_dl)_dl.textContent=document.documentElement.classList.contains("day")?t("day"):t("night");document.documentElement.dir=lang=="ar"?"rtl":"ltr";
+function words(){document.documentElement.lang=lang;{const sb=document.getElementById("sexbadge");if(sb&&!sb.hidden)sb.textContent=t("fmodel");}var _dl=document.getElementById("daylbl");/* the label names the mode you get when you press it, not the one you are in */if(_dl)_dl.textContent=document.documentElement.classList.contains("day")?t("night"):t("day");document.documentElement.dir=lang=="ar"?"rtl":"ltr";
  Q("#nav button").forEach(function(b){if(!b.dataset.en)b.dataset.en=b.textContent.trim();var k=b.dataset.en,tr=T[lang]&&(T[lang][k]||T[lang][b.dataset.grp||b.dataset.tool]);b.textContent=tr||k});Q("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$("q").placeholder=t("ph");paintCard();if(screen!="welcome"&&screen!="home"&&screen!="anat")title()};trAll()
 
 
