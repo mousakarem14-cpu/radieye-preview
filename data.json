@@ -5230,6 +5230,240 @@
       "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "attribution": "Lucien Monfils · Wikimedia Commons",
       "license_status": "verified_in_source_text"
+    },
+    {
+      "title": "Displaced midshaft clavicle fracture",
+      "modality": "Clavicle radiograph, AP",
+      "finding": "A transverse fracture through the middle third of the clavicle with the medial fragment pulled superiorly and the lateral fragment sitting lower, so the two ends no longer line up.",
+      "normalCompare": "An intact clavicle shows one continuous S-shaped cortex from the sternoclavicular joint to the acromioclavicular joint, with no step in the superior or inferior margin.",
+      "pearl": "The pull is anatomy, not chance: sternocleidomastoid lifts the medial fragment and the weight of the arm drops the lateral one, which is why the displacement looks the same on every film.",
+      "q": {
+        "text": "Which structure pulls the medial fragment upwards in a midshaft clavicle fracture?",
+        "opts": [
+          "Sternocleidomastoid",
+          "Deltoid",
+          "Trapezius"
+        ],
+        "ans": 0,
+        "exp": "Sternocleidomastoid attaches to the medial clavicle and lifts it, while the weight of the arm pulls the lateral fragment down. The midshaft is the commonest site, and the skin over a displaced medial end is worth checking for tenting."
+      },
+      "src": "assets/cases/case-21.webp",
+      "page": "https://commons.wikimedia.org/wiki/File:Dislozierte_Claviculafraktur_links.jpg",
+      "source": "Ramessos · Wikimedia Commons (CC BY-SA 3.0)",
+      "caption": "AP radiograph of the left clavicle showing a displaced fracture of the middle third.",
+      "organ": "clavicle",
+      "difficulty": "beginner",
+      "editorial_check": {
+        "date": null,
+        "scope": [
+          "links",
+          "licences",
+          "images"
+        ]
+      },
+      "clinical_review": {
+        "date": null,
+        "reviewers": []
+      },
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "attribution": "Ramessos · Wikimedia Commons",
+      "license_status": "verified_in_source_text"
+    },
+    {
+      "title": "Fractured ribs on a chest radiograph",
+      "modality": "Chest radiograph, AP",
+      "finding": "A chest radiograph from a 54-year-old man with fractured ribs; there is a cortical irregularity in a right lateral rib. No pneumothorax is visible at this exposure.",
+      "normalCompare": "Each rib should trace a smooth curve from the costovertebral joint to the costal cartilage, with an even cortex above and below.",
+      "pearl": "A rib film is a poor test for rib injury: a fracture that is obvious to the patient's hand can be invisible on the film, so a normal radiograph does not remove the diagnosis.",
+      "q": {
+        "text": "A patient is tender over one rib after a fall and the chest radiograph is normal. What does that mean?",
+        "opts": [
+          "The rib cannot be fractured",
+          "A rib fracture is still possible and the film is often negative",
+          "The pain must be muscular because ribs show on every film"
+        ],
+        "ans": 1,
+        "exp": "Rib fractures are frequently occult on the frontal radiograph, especially undisplaced ones. The film is done to look for complications such as pneumothorax, and the decision about the rib itself rests on the examination."
+      },
+      "src": "assets/cases/case-22.webp",
+      "page": "https://commons.wikimedia.org/wiki/File:Rib_fracture_2347.jpg",
+      "source": "Doctoroftcm · Wikimedia Commons (CC0)",
+      "caption": "Chest radiograph of a 54-year-old man with fractured ribs. The fracture is subtle on this exposure and a specific rib is not labelled.",
+      "organ": "ribs_sternum",
+      "difficulty": "beginner",
+      "editorial_check": {
+        "date": null,
+        "scope": [
+          "links",
+          "licences",
+          "images"
+        ]
+      },
+      "clinical_review": {
+        "date": null,
+        "reviewers": []
+      },
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Doctoroftcm · Wikimedia Commons",
+      "license_status": "verified_in_source_text"
+    },
+    {
+      "title": "T12 compression fracture on a lateral radiograph",
+      "modality": "Thoracic spine radiograph, lateral",
+      "finding": "A thoracic vertebral body at the thoracolumbar junction has lost anterior height, giving it a wedge shape, while its posterior height is preserved and the posterior cortex stays in line.",
+      "normalCompare": "Thoracic vertebral bodies keep a rectangular profile on the lateral film, with equal anterior and posterior heights and even disc spaces above and below.",
+      "pearl": "The posterior cortex is the line to follow: a wedge that keeps it is a compression fracture, and one that breaks it is a burst fracture with a different set of risks.",
+      "q": {
+        "text": "On a lateral radiograph, what separates a simple compression fracture from a burst fracture?",
+        "opts": [
+          "Loss of anterior height",
+          "Involvement of the posterior cortex",
+          "The number of vertebrae involved"
+        ],
+        "ans": 1,
+        "exp": "Both lose anterior height. The posterior cortex is what decides: when it breaks and fragments move back, the injury is a burst fracture and the canal has to be assessed."
+      },
+      "src": "assets/cases/case-23.webp",
+      "page": "https://commons.wikimedia.org/wiki/File:T12compressionfrac.png",
+      "source": "James Heilman, MD · Wikimedia Commons (CC BY-SA 4.0)",
+      "caption": "Lateral thoracic spine radiograph showing a wedge compression fracture of T12.",
+      "organ": "thoracic_spine",
+      "difficulty": "intermediate",
+      "editorial_check": {
+        "date": null,
+        "scope": [
+          "links",
+          "licences",
+          "images"
+        ]
+      },
+      "clinical_review": {
+        "date": null,
+        "reviewers": []
+      },
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "attribution": "James Heilman, MD · Wikimedia Commons",
+      "license_status": "verified_in_source_text"
+    },
+    {
+      "title": "Superior and inferior pubic rami fractures",
+      "modality": "Pelvis radiograph, AP",
+      "finding": "Fractures through the superior pubic ramus in two places and through the inferior pubic ramus on the same side, with the pelvic ring otherwise intact. Bilateral hip replacements are present and are not part of the injury.",
+      "normalCompare": "An intact pubic ramus is a continuous smooth cortex running from the acetabulum to the symphysis, and the ring closes without a step on either side.",
+      "pearl": "In an older patient with groin pain after a fall and no obvious hip fracture, look at the pubic rami: they are a common and easily missed fragility fracture.",
+      "q": {
+        "text": "An elderly patient has groin pain after a fall and the femoral neck is intact. Where else on the film should you look?",
+        "opts": [
+          "The pubic rami",
+          "The distal tibia",
+          "The clavicle"
+        ],
+        "ans": 0,
+        "exp": "Pubic ramus fractures are a common fragility injury and are easy to overlook when attention is on the hip. They produce groin pain and the patient may still weight-bear."
+      },
+      "src": "assets/cases/case-24.webp",
+      "page": "https://commons.wikimedia.org/wiki/File:Superior_and_Inferior_Pubic_Rami_Fractures.jpg",
+      "source": "James Heilman, MD · Wikimedia Commons (CC BY-SA 4.0)",
+      "caption": "AP pelvis radiograph showing fractures of the superior and inferior pubic rami, with bilateral hip replacements also present.",
+      "organ": "pelvis",
+      "difficulty": "intermediate",
+      "editorial_check": {
+        "date": null,
+        "scope": [
+          "links",
+          "licences",
+          "images"
+        ]
+      },
+      "clinical_review": {
+        "date": null,
+        "reviewers": []
+      },
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "attribution": "James Heilman, MD · Wikimedia Commons",
+      "license_status": "verified_in_source_text"
+    },
+    {
+      "title": "Lesser trochanter avulsion fracture",
+      "modality": "Hip radiograph, AP",
+      "finding": "A small bone fragment separated from the lesser trochanter of the femur, with the rest of the proximal femur intact.",
+      "normalCompare": "The lesser trochanter is a smooth projection on the medial proximal femur with a continuous cortex and no separate fragment beside it.",
+      "pearl": "In a teenager the growth plate is the weak point, so a sudden pull from iliopsoas avulses the trochanter rather than tearing the muscle.",
+      "q": {
+        "text": "Why does an adolescent avulse the lesser trochanter rather than tear the iliopsoas muscle?",
+        "opts": [
+          "The apophysis is weaker than the tendon",
+          "The muscle is stronger in adolescents",
+          "The bone is fully fused"
+        ],
+        "ans": 0,
+        "exp": "Before the apophysis fuses it is the weakest link in the musculotendinous-bone chain, so a forceful contraction pulls the bony fragment away instead of injuring the muscle."
+      },
+      "src": "assets/cases/case-25.webp",
+      "page": "https://commons.wikimedia.org/wiki/File:Lesser_trochanter_avulsion_fracture_x-ray.jpg",
+      "source": "Dr. Pier-Luc Clermont · Wikimedia Commons (CC BY 4.0)",
+      "caption": "AP hip radiograph showing an avulsion fracture of the lesser trochanter in a 16-year-old.",
+      "organ": "femur",
+      "difficulty": "intermediate",
+      "editorial_check": {
+        "date": null,
+        "scope": [
+          "links",
+          "licences",
+          "images"
+        ]
+      },
+      "clinical_review": {
+        "date": null,
+        "reviewers": []
+      },
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Dr. Pier-Luc Clermont · Wikimedia Commons",
+      "license_status": "verified_in_source_text"
+    },
+    {
+      "title": "Supraspinatus tear with subacromial impingement",
+      "modality": "MRI shoulder, coronal",
+      "finding": "Signal change and a defect in the supraspinatus tendon at its insertion, with fluid in the subacromial space and crowding of the tendon under the acromion.",
+      "normalCompare": "A normal supraspinatus is a continuous low-signal band that reaches the greater tuberosity footprint, with no fluid between the tendon and the bone.",
+      "pearl": "The size of the defect and how far the tendon has retracted decide whether it can be repaired, so the report has to describe retraction rather than only saying torn.",
+      "q": {
+        "text": "Why does the amount of tendon retraction matter more than the word tear?",
+        "opts": [
+          "It decides whether the tendon can be brought back to its footprint at surgery",
+          "It changes the antibiotic choice",
+          "It rules out arthritis"
+        ],
+        "ans": 0,
+        "exp": "A tendon retracted a long way, with muscle atrophy and fatty infiltration, may not reach the footprint even when mobilised, which changes the operation offered. That is why the report describes the gap and the muscle, not just the defect."
+      },
+      "src": "img/organs/39_Subacromial_Impingement_with_Supraspinatus_Rupture.webp",
+      "page": "https://commons.wikimedia.org/wiki/File:Subacromial_Impingement_with_Supraspinatus_Rupture.jpg",
+      "source": "RSatUSZ · Wikimedia Commons (CC BY-SA 4.0)",
+      "caption": "Coronal MRI of the shoulder showing subacromial impingement with a tear of the supraspinatus tendon.",
+      "organ": "rotator_cuff",
+      "difficulty": "intermediate",
+      "editorial_check": {
+        "date": null,
+        "scope": [
+          "links",
+          "licences",
+          "images"
+        ]
+      },
+      "clinical_review": {
+        "date": null,
+        "reviewers": []
+      },
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "attribution": "RSatUSZ · Wikimedia Commons",
+      "license_status": "verified_in_source_text"
     }
   ],
   "IMAGES": [
