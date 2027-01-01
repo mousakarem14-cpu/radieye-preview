@@ -57,7 +57,17 @@
     .badge { display:inline-block; padding:1px 8px; border-radius:999px; border:1px solid rgba(94,234,212,.35); color:var(--acc); font-size:10px;
              max-width:100%; white-space:normal; line-height:1.6; text-align:center; overflow-wrap:anywhere; }
       .drop:not(.hide) ~ .hud-b { display:none; }
-  </style>
+    /* Latin runs inside the Arabic layout: a DICOM tag, a transfer syntax, a file extension or a
+     measurement needs its own direction, or the full stop and the brackets move to the wrong end
+     of the line. Isolation, not alignment: the value keeps its own reading order. */
+  html[lang="ar"] #meta-kv span:nth-child(even),
+  html[lang="ar"] .badge,
+  html[lang="ar"] #codec-badge,
+  html[lang="ar"] #hud-l,
+  html[lang="ar"] #hud-r,
+  html[lang="ar"] #meas-out,
+  html[lang="ar"] .ltr { direction: ltr; unicode-bidi: isolate; }
+</style>
   <script>try{var _t=localStorage.getItem("radieye_theme");if(_t==="light"||_t==="day"){document.documentElement.classList.add("day");document.documentElement.setAttribute("data-theme","light");}}catch(e){}</script>
 <link rel="stylesheet" href="./css/00-tokens.css">
 </head>
@@ -82,20 +92,20 @@
     </div>
   </header>
   <div class="warnbar">
-    <span>100% local in your browser — files are never uploaded or saved. Supports uncompressed DICOM Part 10, RLE Lossless, &amp; native 8-bit JPEG Baseline, with adapter hooks for JPEG Lossless / JPEG 2000.</span>
-    <span>Educational use only; not for clinical diagnosis.</span>
+    <span data-ar-html="<span dir=&quot;ltr&quot;>100%</span> محلي في متصفحك — لا تُرفع الملفات ولا تُحفظ. يدعم <span dir=&quot;ltr&quot;>DICOM Part 10</span> غير المضغوط، و<span dir=&quot;ltr&quot;>RLE Lossless</span>، و<span dir=&quot;ltr&quot;>JPEG Baseline</span> (8-bit)، مع وصلات لمحلّلات <span dir=&quot;ltr&quot;>JPEG Lossless / JPEG 2000</span>.">100% local in your browser — files are never uploaded or saved. Supports uncompressed DICOM Part 10, RLE Lossless, &amp; native 8-bit JPEG Baseline, with adapter hooks for JPEG Lossless / JPEG 2000.</span>
+    <span data-ar="للاستخدام التعليمي فقط؛ ليس للتشخيص السريري.">Educational use only; not for clinical diagnosis.</span>
   </div>
   <div id="err-bar" class="err" role="alert" style="padding:0 14px;background:rgba(248,113,113,.12);border-bottom:1px solid rgba(248,113,113,.3);display:none"><span id="err"></span></div>
   <main>
     <section class="stage" id="stage">
       <div class="drop" id="drop">
         <strong style="color:var(--txt);font-size:15px" data-ar="أفلت ملفًا أو أكثر">Drop one or more <code>.dcm</code data-ar="هنا"> files here</strong>
-        <span style="font-size:12px">Multi-file series are sorted automatically by Image Position (Z) / Slice Location / Instance Number.</span>
+        <span style="font-size:12px" data-ar-html="تُرتَّب السلاسل متعددة الملفات تلقائيًا حسب <span dir=&quot;ltr&quot;>Image Position (Z)</span> / <span dir=&quot;ltr&quot;>Slice Location</span> / <span dir=&quot;ltr&quot;>Instance Number</span>.">Multi-file series are sorted automatically by Image Position (Z) / Slice Location / Instance Number.</span>
         </div>
       <canvas id="cv" class="hide"></canvas>
       <div class="hud" id="hud-l"></div>
       <div class="hud-r" id="hud-r"></div>
-      <div class="hud-b" id="hud-b">Scroll: slices · Shift+Drag / Right-Drag: WW/WL · 1/2/3: Axial/Coronal/Sagittal · Space: Cine</div>
+      <div class="hud-b" id="hud-b" data-ar-html="التمرير: المقاطع · <span dir=&quot;ltr&quot;>Shift</span>+السحب أو السحب بالزر الأيمن: النافذة والمستوى · <span dir=&quot;ltr&quot;>1/2/3</span>: محوري/إكليلي/سهمي · <span dir=&quot;ltr&quot;>Space</span>: العرض المتتابع">Scroll: slices · Shift+Drag / Right-Drag: WW/WL · 1/2/3: Axial/Coronal/Sagittal · Space: Cine</div>
     </section>
     <aside>
       <div class="card">
@@ -105,7 +115,7 @@
           <button class="btn" type="button" data-plane="coronal" aria-pressed="false" disabled data-ar="إكليلي">Coronal</button>
           <button class="btn" type="button" data-plane="sagittal" aria-pressed="false" disabled data-ar="سهمي">Sagittal</button>
         </div>
-        <p class="hint" id="mpr-hint">Load 2+ aligned slices with matching dimensions to enable Coronal &amp; Sagittal MPR views.</p>
+        <p class="hint" id="mpr-hint" data-ar="حمّل مقطعين متوائمين أو أكثر بنفس الأبعاد لتفعيل المستويين الإكليلي والسهمي.">Load 2+ aligned slices with matching dimensions to enable Coronal &amp; Sagittal MPR views.</p>
       </div>
       <div class="card">
         <h3 data-ar="المقطع والعرض المتتابع">Slice &amp; Cine</h3>
@@ -204,6 +214,12 @@
     document.querySelectorAll("[data-ar]").forEach((el) => {
       if (!el.dataset.en) el.dataset.en = el.textContent;
       el.textContent = ar ? el.dataset.ar : el.dataset.en;
+    });
+    /* a Latin run inside an Arabic line needs its own ltr island, or the full stop and the
+       brackets land on the wrong side of the sentence */
+    document.querySelectorAll("[data-ar-html]").forEach((el) => {
+      if (!el.dataset.enHtml) el.dataset.enHtml = el.innerHTML;
+      el.innerHTML = ar ? el.dataset.arHtml : el.dataset.enHtml;
     });
     if (ar && !chromeOrig.size) chromeCollect();
     chromeOrig.forEach((orig, node) => {
@@ -705,7 +721,7 @@
           $("mpr-hint").textContent = `MPR ready: ${volCols}×${volRows}×${volDepth} volume.`;
         } else {
           volSpacingZ = null;
-          $("mpr-hint").textContent = "Load 2+ aligned slices with matching dimensions to enable Coronal & Sagittal MPR views.";
+          $("mpr-hint").textContent = document.documentElement.lang === "ar" ? "حمّل مقطعين متوائمين أو أكثر بنفس الأبعاد لتفعيل المستويين الإكليلي والسهمي." : "Load 2+ aligned slices with matching dimensions to enable Coronal & Sagittal MPR views.";
         }
         document.querySelectorAll("#plane-btns button").forEach((b) => {
           const p = b.dataset.plane;
