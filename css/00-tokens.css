@@ -1,0 +1,82 @@
+/* RadiEye Design Tokens & Layer Order — Single Source of Truth (v396).
+   Merges legacy v185 --obs-* variables (kept for compatibility with rights.html)
+   and the approved v1 design system tokens (--c-*, --fs-*, --sp-*, --r-*, --w-panel-*).
+   Non-breaking: older stylesheets stay unlayered. */
+@layer tokens, base, theme, fx, modules, overrides;
+
+@layer tokens {
+  :root {
+    /* Legacy v185 Obsidian palette (kept verbatim for existing consumers) */
+    --obs-bg: #0B0F17;
+    --obs-bg2: #101724;
+    --obs-surface: #141D2E;
+    --obs-glass: rgba(15, 23, 36, 0.78);
+    --obs-line: rgba(148, 163, 184, 0.16);
+    --obs-line-strong: rgba(34, 211, 238, 0.36);
+    --obs-acc: #22D3EE;
+    --obs-acc2: #67E8F9;
+    --obs-acc-ink: #0b1016;
+    --obs-txt: #E8F0F7;
+    --obs-mut: #94A3B8;
+    --obs-ok: #34D399;
+    --obs-warn: #FBBF24;
+    --obs-bad: #F87171;
+    --obs-shadow: 0 18px 42px rgba(2, 6, 14, 0.55);
+    --obs-glow: 0 0 22px rgba(34, 211, 238, 0.24);
+    --re-radius-sm: 10px;
+    --re-radius-md: 14px;
+    --re-radius-lg: 20px;
+    --re-radius-pill: 999px;
+    --re-transition-fast: 150ms cubic-bezier(.2, .8, .2, 1);
+    --re-transition-med: 260ms cubic-bezier(.2, .8, .2, 1);
+
+    /* Approved v1 Design System Tokens — Colour: night (default) */
+    --c-night-bg: #0b1016;        /* 53 uses */
+    --c-night-surface: #131c26;   /* 19 uses */
+    --c-night-line: #1d2a36;      /* panel divider */
+    --c-accent: #7fc9dc;          /* 52 uses, RadiEye cyan */
+    --c-accent-deep: #2e7f98;     /* 31 uses */
+    --c-muted: #5b6b78;           /* 25 uses */
+    --c-muted-light: #8fa3b1;     /* 16 uses */
+    --c-white: #ffffff;           /* merges #fff (18) and #ffffff (52) */
+    --c-black: #000000;           /* merges #000 and #000000 (21) */
+    --c-warn: #fbbf24;            /* 8 uses */
+    --c-ok: #34d399;              /* 7 uses */
+
+    /* Approved v1 Design System Tokens — Colour: day */
+    --c-day-bg: #f4f6f8;
+    --c-day-surface: #ffffff;
+    --c-day-line: #d6e3e8;
+    --c-day-line-2: #e3e8ed;
+    --c-day-ink: #0b1016;
+    --c-day-ink-2: #5b6b78;
+    --c-day-wash: #eef3f5;
+
+    /* Type scale: approved whole-pixel steps (no half pixels) */
+    --fs-2xs: 10px;
+    --fs-xs: 11px;
+    --fs-sm: 12px;
+    --fs-md: 13px;
+    --fs-base: 14px;
+    --fs-lg: 16px;
+    --fs-xl: 20px;
+    --fs-2xl: 24px;
+
+    /* Spacing: approved 2px grid (2px–24px) */
+    --sp-1: 2px;  --sp-2: 4px;  --sp-3: 6px;  --sp-4: 8px;
+    --sp-5: 10px; --sp-6: 12px; --sp-7: 14px; --sp-8: 16px;
+    --sp-10: 20px; --sp-12: 24px;
+
+    /* Radius */
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 16px;
+    --r-pill: 999px;
+    --r-round: 50%;
+
+    /* Panel widths: approved s / m / l scale */
+    --w-panel-s: 360px;
+    --w-panel-m: 580px;
+    --w-panel-l: 760px;
+  }
+}

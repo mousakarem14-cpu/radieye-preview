@@ -1,0 +1,44 @@
+{
+  "name": "RadiEye — Anatomy & Medical Imaging",
+  "short_name": "RadiEye",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a1116",
+  "theme_color": "#0a1116",
+  "description": "Interactive anatomy and medical imaging reference for teaching.",
+  "lang": "en",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "version": "v397",
+  "shortcuts": [
+    {
+      "name": "Pro Lab (Positioning & Sim)",
+      "short_name": "Pro Lab",
+      "description": "Open Live Positioning Simulator, Appropriateness Sim, Report Trainer & Sync",
+      "url": "./pro-lab.html"
+    },
+    {
+      "name": "DICOM Viewer (Local)",
+      "short_name": "DICOM",
+      "description": "Open private client-side DICOM viewer with anonymized 3D sync",
+      "url": "./dicom-viewer.html"
+    }
+  ]
+}

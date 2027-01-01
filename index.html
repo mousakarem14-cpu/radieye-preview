@@ -1,0 +1,1498 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="radieye-build" content="v397 · 2027-01-01 · fix TDZ sig, remove floating dock, close sheet on pose, route poses, quiz labels, favicon">
+<script>window.RADIEYE_BUILD="v397 · 2027-01-01 · fix TDZ sig, remove floating dock, close sheet on pose, route poses, quiz labels, favicon";</script>
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<title>RadiEye Anatomy</title>
+<script>
+/* one mark, one still, both chosen from the theme already on <html> before anything is fetched */
+function setHomeStill(){var el=document.getElementById("homestill");if(!el)return;
+ /* v240: the home still is rendered from the same model at a three-quarter angle, so it has a
+    skull and the same faceted look; ?still=photo puts his own image back, keyed for day */
+ var q=location.search.indexOf("still=render")>=0,d=document.documentElement.classList.contains("day");
+ document.documentElement.dataset.still=q?"render":"photo";
+ /* v322: the still is keyed in both themes. The night file used to be the opaque jpg, whose own
+    background showed as a dark rectangle around the figure with a hard edge against the page. */
+ el.src=q?"./assets/home-body-3q.webp":"./assets/home-body-keyed.webp"}
+function setStill(){var d=document.documentElement.classList.contains("day"),w=document.getElementById("wstillweb"),i=document.getElementById("wstillimg");
+ if(!w||!i)return;var t=d?"-light":"";
+ w.srcset="./welcome-390"+t+".webp 780w,./welcome-1280"+t+".webp 2560w";
+ i.srcset="./welcome-390"+t+".jpg 780w,./welcome-1280"+t+".jpg 2560w";i.src="./welcome-390"+t+".jpg";
+ i.onerror=function(){var r=document.getElementById("wstill");if(r)r.classList.add("failed")}}
+function setLogo(){var d=document.documentElement.classList.contains("day"),w=document.getElementById("lgweb"),i=document.getElementById("lgimg");
+ if(w)w.srcset=d?"./icons/radieye-logo.jpg":"./icons/radieye-logo.jpg";
+ if(i)i.src=d?"./icons/radieye-logo.jpg":"./icons/radieye-logo.jpg"}</script>
+<link rel="manifest" href="./manifest.webmanifest">
+<script>try{var _th=localStorage.getItem("radieye_theme"),_hr=new Date().getHours();if(_th?_th==="light":(_hr>=7&&_hr<19))document.documentElement.classList.add("day");document.documentElement.dataset.theme=document.documentElement.classList.contains("day")?"day":"night"}catch(e){}</script>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--a:#7fc9dc}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{overflow:hidden;color:#eaf4f5;font:14px system-ui,sans-serif;background:radial-gradient(120% 80% at 50% 35%,#20384a,#0b1016 75%) #0b1016}
+canvas{position:fixed;inset:0;touch-action:none}
+#lgw,#lgimg{display:block;width:min(72vw,360px);height:auto}
+#wstill{position:fixed;inset:0;z-index:1;display:none;pointer-events:none;background:radial-gradient(120% 80% at 50% 35%,#20384a,#0b1016 75%) #0b1016}
+html.day #wstill{background:radial-gradient(120% 80% at 50% 35%,#f4f8fa,#e6edf1 75%) #eef2f4}
+#wstill.failed .ws{display:none}
+body.w #wstill{display:block}
+/* css/identity.css sets body.w #ov{pointer-events:none}, which is what made the start screen
+   untappable. These rules outrank it, and the whole start screen is the button. */
+html body.w #ov{pointer-events:auto}
+html body.w #welcome{pointer-events:auto}
+html body.w #welcome *{pointer-events:auto}
+html body.w #wstill{pointer-events:auto}
+body.ready #wstill{display:none}
+#wstill .ws{position:absolute;inset:0;margin:0;display:block}
+#wstill img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
+html:not(.day) #wstill .ws-l{display:none}
+html.day #wstill .ws-d{display:none}
+#ov{position:fixed;inset:0;z-index:3;display:none;place-items:center;padding:16px}
+body.w #ov,body.h #ov,body.x #ov{display:grid}
+body.w #welcome,body.h #grid,body.x #shell{display:grid}#welcome,#grid,#shell{display:none}
+body:is(.w,.h,.x) :is(#tools,#sheet,#card,#read,#reset,small){display:none}
+body:is(.w,.h) #back{display:none}
+body.w #welcome{align-self:end;justify-items:center;gap:12px;margin-bottom:30px;text-shadow:0 2px 12px #000}
+canvas{transition:opacity .6s}body:is(.h,.x) canvas{opacity:.25}
+#grid{position:relative;direction:ltr;grid-template-columns:1fr 1fr;gap:12px;width:min(360px,100%)}
+.t{height:160px;display:grid;place-content:center;justify-items:center;gap:10px;border-radius:26px;-webkit-mask:radial-gradient(circle at var(--c),#0000 60px,#000 61px);mask:radial-gradient(circle at var(--c),#0000 60px,#000 61px)}
+.t:nth-child(1){--c:calc(100% + 6px) calc(100% + 6px)}.t:nth-child(2){--c:-6px calc(100% + 6px)}.t:nth-child(3){--c:calc(100% + 6px) -6px}.t:nth-child(4){--c:-6px -6px}
+.t svg{width:52px;height:52px;fill:none;stroke:var(--a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#grid #core{position:absolute;left:50%;top:50%;translate:-50% -50%;width:104px;height:104px;border-radius:50%;background:var(--a);color:#05201d;font-weight:700}
+#shell{width:min(420px,100%);gap:10px}#shell h2{margin:0;text-transform:capitalize}#shell i{height:90px;border:1px dashed #7fc9dc66;border-radius:18px;background:#0e1c26b0}
+header{z-index:6;position:fixed;top:0;inset-inline:0;display:flex;justify-content:space-between;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;pointer-events:none}
+header button{font-size:12.5px;padding:8px 10px;min-height:40px;white-space:nowrap}
+button{pointer-events:auto;font:inherit;color:inherit;background:rgba(20,38,50,.62);border:1px solid rgba(130,220,215,.2);border-radius:14px;padding:10px 14px;backdrop-filter:blur(14px);cursor:pointer;transition:.25s}
+button[aria-pressed=true]{background:var(--a);color:#05201d;font-weight:700}
+.panel{position:fixed;left:10px;right:10px;margin:auto;max-width:460px;background:rgba(14,28,38,.72);border:1px solid rgba(130,220,215,.18);border-radius:24px;backdrop-filter:blur(18px);transition:transform .45s cubic-bezier(.2,1.3,.4,1),opacity .3s}
+#sheet{bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:10px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#sheet button{padding:11px 0;font-size:12px}
+#card{bottom:calc(88px + env(safe-area-inset-bottom,0px));padding:14px;transform:translateY(30px);opacity:0;visibility:hidden}
+#card.on{transform:none;opacity:1;visibility:visible}
+#card b{font-size:18px;text-transform:capitalize}
+#region{display:block;font-style:normal;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;opacity:.62;margin-bottom:3px}
+#cands{bottom:calc(88px + env(safe-area-inset-bottom,0px));padding:12px 14px;display:none;z-index:5}
+#cands.on{display:block}
+#cands p{margin:0 0 8px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;opacity:.62}
+#candlist{display:grid;gap:6px}
+#candlist button{text-align:start;font-size:13px;padding:9px 11px}
+#candlist button b{font-weight:700}
+#candlist button span{opacity:.6;font-size:11px;margin-inline-start:6px}
+#candlist button[data-first="1"]{border-color:var(--a)}
+#card div{display:flex;gap:6px;margin-top:10px}#card div button{flex:1}
+#msg{position:fixed;top:45%;width:100%;text-align:center}
+small{position:fixed;left:12px;bottom:calc(80px + env(safe-area-inset-bottom,0px));opacity:.45;font-size:10px}
+#tools{position:fixed;right:10px;top:calc(70px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:6px}#tools button{font-size:12px;padding:9px 10px}
+#iso{width:100%;margin-top:6px}
+#filmframe{position:fixed;display:none;pointer-events:none;z-index:3;border:1px solid var(--acc);border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.35) inset}
+#read{position:fixed;left:12px;top:calc(70px + env(safe-area-inset-top,0px));max-width:60%;pointer-events:none;color:var(--a);font-weight:700}
+#find{display:none;gap:6px;grid-template-columns:1fr auto;align-items:center}body.find #find{display:grid}
+#find #hits{grid-column:1 / -1}
+#qclose{padding:12px 14px;min-height:46px;font-size:13px}body.find #shell i{display:none}
+#q{font:inherit;padding:13px;border-radius:14px;border:1px solid var(--a);background:#0e1c26;color:#fff}
+#hits{display:grid;gap:6px;max-height:50vh;overflow:auto}#hits button{text-align:start;text-transform:capitalize}
+#ans{grid-column:1/-1;max-height:40vh;overflow:auto}
+#ans[hidden]{display:none}
+.ansbox{display:grid;gap:7px;padding:10px 12px;border:1px solid var(--line,#24404d);border-radius:14px;background:color-mix(in srgb,var(--bg2,#0e1c26) 92%,transparent);color:var(--txt,#eef3f5);font-size:13px;line-height:1.5}
+.ansbox .anshead{display:flex;align-items:baseline;gap:8px;margin:0}
+.ansbox .anstag{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--a,#7fc9dc);font-weight:700}
+.ansbox .ansfrom{font-size:11px;color:var(--mut,#8fa3b1)}
+.ansbox .anssent,.ansbox .anssrc ol{margin:0;padding-inline-start:18px;display:grid;gap:5px}
+.ansbox .anssent li{font-size:13px}
+.ansbox .ansref{display:inline-block;min-width:18px;padding:0 4px;margin-inline-start:4px;border-radius:6px;border:1px solid var(--a,#7fc9dc);color:var(--a,#7fc9dc);font-size:10.5px;line-height:15px;text-align:center;text-decoration:none;vertical-align:super}
+.ansbox .anslbl{margin:2px 0 0;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut,#8fa3b1);font-weight:700}
+.ansbox .anssrc li{font-size:12.5px;display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.ansbox .anssrclink{color:var(--txt,#eef3f5);text-decoration:underline;text-underline-offset:2px}
+.ansbox .ansmeta{font-size:10.5px;color:var(--mut,#8fa3b1)}
+.ansbox .ansdecl{margin:0;font-size:12.5px;color:var(--txt,#eef3f5)}
+.ansbox .ansmore{margin:0;font-size:11.5px;color:var(--mut,#8fa3b1);line-height:1.6}
+.ansbox .ansmore a{color:var(--a,#7fc9dc)}
+.ansbox .ansnote{margin:0;font-size:10.5px;color:var(--mut,#8fa3b1);line-height:1.45;border-top:1px solid var(--line,#24404d);padding-top:6px}
+html.day .ansbox{background:#ffffffd9;color:#0f2d42}html.day .ansbox .ansnote,html.day .ansbox .ansmeta{color:#4a6a7d}
+
+html.day body{color:#0f2d42;background:radial-gradient(120% 80% at 50% 35%,#fff,#cfdfe3 75%) #cfdfe3}
+html.day :is(button,.panel,#q,#shell i){background-color:#ffffffc7;color:#0f2d42}html.day :is(button[aria-pressed=true],#grid #core){background:#2e7f98;color:#fff}
+html.day{--a:#2e7f98;color-scheme:light}html.day #welcome{text-shadow:0 1px 8px #fff}
+.t svg{width:62px;height:62px;stroke-width:1.8}.t svg .f{fill:var(--a);fill-opacity:.2;stroke:none}
+#sheet button::before{content:"";display:block;width:22px;height:22px;margin:0 auto 4px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#sheet [data-t=skin]{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='5' r='3'/><path d='M8 9h8l2 7h-3v7H9v-7H6z'/></svg>")}
+#sheet [data-t=muscles]{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 19c0-6 3-11 6-15l5 2-2 4c5-1 9 2 9 6s-4 5-8 5z'/></svg>")}
+#sheet [data-t=skeleton]{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M7 3a3 3 0 0 0-1 6 3 3 0 0 0 4 4l5 5a3 3 0 0 0 4 4 3 3 0 0 0 1-6 3 3 0 0 0-4-4L11 7a3 3 0 0 0-4-4z'/></svg>")}
+#sheet [data-t=organs]{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 21C5 16 2 12 3 8c1-5 7-5 9-1 2-4 8-4 9 1 1 4-2 8-9 13z'/></svg>")}
+#sheet [data-t=vessels]{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.500'><path d='M12 23V3M12 16L5 9V4M12 12l7-6V3'/></svg>")}
+#shell i{display:grid;place-items:center;font-style:normal;opacity:.75}#shell i:first-of-type{height:170px}body.find #onbody{display:none}
+
+canvas{transition:opacity .6s,transform .8s cubic-bezier(.2,.8,.2,1)}body.w canvas{transform:translateY(-11%) scale(.74)}
+header button,#tools button,#card button{min-height:44px}
+/* v251: the start screen said nothing and offered no way in, and in night its picture read as a
+   blank page. It now carries a name, one line and one button, and the night picture is lifted. */
+#welcome{display:grid;justify-items:center;gap:10px;text-align:center;max-width:min(560px,92vw);margin:0 auto}
+#welcome h1{margin:0;font-size:clamp(24px,7vw,40px);font-weight:800;letter-spacing:-.6px;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+#welcome p{margin:0;font-size:14px;line-height:1.5;max-width:36ch;opacity:.92;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+#welcome #wenter{margin-top:6px;font-size:15px;padding:13px 22px;min-height:48px;font-weight:700}
+html.day #welcome h1,html.day #welcome p{text-shadow:0 1px 10px rgba(255,255,255,.9)}
+html:not(.day) #wstill img{filter:brightness(1.35) contrast(1.04)}
+html:not(.day) #wstill::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,12,18,.15),rgba(4,12,18,.55));pointer-events:none}
+#sexbadge{position:fixed;inset-inline-start:12px;top:calc(152px + env(safe-area-inset-top,0px));font-style:normal;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;opacity:.7;padding:4px 9px;border:1px solid var(--line);border-radius:999px;pointer-events:none;z-index:5}
+#sexbadge[hidden]{display:none}
+/* v250: the header is 82px tall at 390 and 96px at 1280, so a column starting at 62 or 70 ran
+   under it: in Arabic the first view chip sat on the language button. Both start at 104 now. */
+#tools{right:auto;inset-inline-end:10px;top:calc(104px + env(safe-area-inset-top,0px))}
+#read{left:auto;inset-inline-start:12px;top:calc(104px + env(safe-area-inset-top,0px))}
+small{inset-inline-start:12px;left:auto}
+#core{display:grid;place-content:center;justify-items:center;line-height:1.2}#core svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+#card p{margin:6px 0 0;font-size:12.5px;line-height:1.4;opacity:.8}
+#sheet{grid-template-columns:repeat(6,1fr);gap:4px}#sheet button{font-size:11px}#sheet #more{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'/></svg>")}
+#list{display:none;gap:8px;max-height:65vh;overflow:auto;scrollbar-width:thin}body.list #list{display:grid}body.list #find{display:none}#list button{text-align:start;min-height:48px}
+/* v246: five of the fifteen tools sit below the fold on a phone, so the list fades at its edge
+   and says how many more there are. The shell also starts below the header, so the title is
+   never cut by it. */
+body.x #ov,body.list #ov{padding-top:calc(96px + env(safe-area-inset-top,0px));align-content:start}
+#list.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
+#listcue{display:none;justify-self:center;font-size:11.5px;opacity:.7;padding:2px 0 0}
+body.list #listcue.on{display:block}
+body.frtool #ov{display:none}
+html.day #fr{background:#eef2f4}
+html.day #fr>div{background:#fff;border-bottom:1px solid #d7e3e8}
+html.day #fr b{color:#0f2d42}
+#sweepline{position:fixed;left:0;right:0;height:44px;margin-top:-22px;display:none;z-index:2;touch-action:none;cursor:ns-resize}
+#sweepline::before{content:"";position:absolute;left:0;right:0;top:21px;height:2px;background:#8ff5e4;box-shadow:0 0 14px 3px #7fc9dcaa}
+#fr{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:#0b1016;padding-top:env(safe-area-inset-top,0px)}#fr[hidden]{display:none}
+#fr div{display:flex;justify-content:space-between;align-items:center;padding:8px 12px}#fr iframe{flex:1;border:0;width:100%}
+@media(min-width:900px){#card{left:auto;right:auto;inset-inline-end:90px;width:340px;margin:0;bottom:auto;top:80px}}
+@media(prefers-reduced-motion:reduce){canvas,.panel{transition:none!important}}
+
+#drawer{color:var(--txt);background:var(--bg2);position:fixed;left:10px;right:10px;margin:auto;max-width:520px;bottom:calc(var(--sheet-h,96px) + 20px + env(safe-area-inset-bottom,0px));max-height:min(52vh,480px);display:none;flex-direction:column;z-index:6;padding:0;overflow:hidden;text-align:start}
+body.tool #drawer{display:flex}
+body.tool #card{display:none}
+#dhead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg2);z-index:1}
+#drawer b{color:var(--txt)}
+#dhead b{font-size:14.5px;color:var(--txt)}
+#dhead b{font-size:14.5px}
+#dbody{overflow:auto;padding:10px 12px 18px;display:grid;gap:8px;overscroll-behavior:contain}
+#dbody .dsel{margin:0;font-size:12.5px;color:var(--txt);line-height:1.45}
+#dbody .dsel b{color:var(--acc)}
+.dlist{display:grid;gap:8px}
+.drow{border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:6px;background:rgba(255,255,255,.02)}
+.drow b{font-size:13.5px}
+.drow .sub{font-size:12px;color:var(--mut);line-height:1.45}
+.drow .kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12px;color:var(--mut)}
+.drow .kv i{font-style:normal;color:var(--txt);opacity:.75;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em}
+.drow button{justify-self:start;font-size:12px;padding:7px 12px;min-height:34px;border-radius:10px}
+#dbody .dnote{font-size:11.5px;color:var(--mut);line-height:1.5;margin:2px 0 0}
+#dbody .labstage img{display:block;width:100%;height:auto;max-height:24vh;object-fit:contain;border-radius:12px;background:#000}
+#dbody .labtabs{display:flex;flex-wrap:wrap;gap:6px}
+#dbody .labtabs button{font-size:11.5px;padding:6px 10px;min-height:30px;border-radius:9px}
+#dbody .labtabs button[aria-pressed="true"]{background:var(--acc);color:var(--acc-txt,#04211e);border-color:var(--acc)}
+#dbody .labcred{font-size:11px;color:var(--mut);line-height:1.5;margin:0}
+#dbody .labcred a{color:var(--a)}
+#dbody .labs{display:flex;flex-wrap:wrap;gap:6px}
+#dbody .labs button{font-size:11.5px;padding:6px 10px;min-height:30px;border-radius:9px}
+#dbody #dshowall{justify-self:start;font-size:12px;padding:7px 12px;min-height:34px;border-radius:10px}
+#cardrow button{font-size:12px}
+
+.lrow{border:1px solid var(--line);border-radius:12px;padding:5px 10px;display:grid;gap:1px;background:rgba(255,255,255,.02)}
+.lhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lhead b{font-size:13px}
+.lhead .lacts{display:flex;gap:5px}
+.lrow input[type=range]{width:100%;accent-color:var(--acc);height:16px;margin:0}
+.lacts button{font-size:11px;padding:2px 8px;min-height:24px;border-radius:8px}
+.plist{display:grid;grid-template-columns:1fr 1fr;gap:5px;max-height:190px;overflow:auto}
+.plist button{text-align:start;font-size:11.5px;padding:6px 8px;min-height:30px;border-radius:9px}
+.plist button[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+/* v232: with a panel open the view rail moves into the strip the panel leaves free,
+   so no button is half-covered and every one stays tappable */
+body.tool #tools{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;width:calc(100% - 20px);top:calc(104px + env(safe-area-inset-top,0px));inset-inline-end:10px;gap:6px}
+body.tool #tools button{flex:0 0 auto;min-width:54px;min-height:38px;font-size:11.5px;padding:8px 9px}
+@media(max-width:899px){body.tool #read{top:calc(116px + env(safe-area-inset-top,0px));max-width:calc(100% - 24px);font-size:12px;line-height:1.25}}
+@media(min-width:900px){body.tool #tools{flex-direction:column;flex-wrap:nowrap;width:auto;inset-inline-end:auto;right:calc(382px + 12px);top:74px}}
+@media(min-width:900px){#drawer{left:auto;right:12px;margin:0;width:370px;top:74px;bottom:auto;max-height:min(72vh,640px)}}
+#mb{margin-inline-start:8px;display:flex;align-items:center;gap:8px}#mb svg{width:20px;height:20px;fill:currentColor}
+body.w #mb{display:none}
+#menu{position:fixed;inset:0;z-index:15;overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(20px + env(safe-area-inset-bottom,0px));background:rgba(6,13,19,.86);backdrop-filter:blur(16px)}
+#menu[hidden]{display:none}
+#mc{display:block;margin-inline-start:auto;min-width:44px;min-height:44px;border-radius:50%}
+#bubbles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px;max-width:420px;margin:14px auto 0}
+#bubbles button{background:none;border:0;padding:0;backdrop-filter:none;display:grid;justify-items:center;align-content:start;gap:7px;font-size:12px;line-height:1.25;animation:bub .42s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:calc(var(--n)*28ms)}
+#bubbles i{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;border:1px solid #7fc9dc66;background:radial-gradient(circle at 35% 30%,#1f4a50,#0e1f29 70%);box-shadow:0 8px 22px #0007;transition:transform .15s}
+#bubbles button:active i{transform:scale(.9)}
+#bubbles svg{width:30px;height:30px;fill:none;stroke:var(--a);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html.day #menu{background:rgba(233,242,244,.93)}html.day #bubbles i{background:#fff;border-color:#2e7f9866}html.day #bubbles button{background:none}
+@media(prefers-reduced-motion:reduce){#bubbles button{animation:none}}
+#fr .frload{position:absolute;inset:44px 0 0;display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:#9fb6c2;background:var(--panel,#0b1016)}
+#fr .frload .sp{width:16px;height:16px;border:2px solid rgba(127,201,220,.25);border-top-color:#7fc9dc;border-radius:50%;animation:frspin .8s linear infinite}
+@keyframes frspin{to{transform:rotate(360deg)}}
+#fr .frout{position:absolute;inset-inline-end:14px;inset-block-end:14px;z-index:3;padding:8px 12px;border-radius:10px;border:1px solid rgba(127,201,220,.35);background:#0e1620;color:#cfe3ea;font:inherit;font-size:12px;cursor:pointer}
+#fr .frnote{font-size:11.5px;color:#ffb37a;margin-inline-start:10px;line-height:1.3;max-width:56%;text-align:end}
+</style><link rel="stylesheet" href="./css/identity.css"><link rel="stylesheet" href="./css/d3.css">
+<link rel="stylesheet" href="./css/tracks.css">
+<link rel="stylesheet" href="./css/model-first.css">
+
+<link rel="stylesheet" href="./css/feedback.css"><link rel="stylesheet" href="./css/00-tokens.css">
+</head><!-- v353: the welcome state is in the markup, not only in go(). Between first paint and the first
+     go() call the body had no class, so the inline rules that hide the viewer bar did not apply and the
+     bar painted unstyled on a slow connection, which reads as the old site coming back. -->
+<body class="w">
+
+<div id="wstill" aria-hidden="true">
+<picture class="ws" id="wstillpic"><source id="wstillweb" type="image/webp" sizes="(min-width:600px) 2560px, 100vw"><img id="wstillimg" sizes="(min-width:600px) 2560px, 100vw" alt=""></picture>
+<script>/* one still, the theme in use; and never a blank screen if it cannot be fetched */
+setStill();</script>
+</div>
+<div id="ov"><div id="welcome">
+<h1 id="wtitle" dir="auto">RadiEye Anatomy</h1>
+<p id="wline" dir="auto">A 3D body and its imaging, for students of anatomy and radiology.</p>
+<button id="wenter" type="button" data-t="enter">Enter the body</button>
+</div><script>(function(){setLogo()})();</script>
+<div id="menu" role="dialog" aria-modal="true" aria-label="All tools" hidden><button id="mc" aria-label="Close menu">✕</button><div id="bubbles"></div>
+<div id="grid" hidden></div><div style="display:flex;justify-content:center;padding:8px 0 4px"><a href="./pro-lab.html" id="re-menu-pro-lab" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid rgba(34,211,238,0.42);background:rgba(15,23,36,0.82);color:#E8F0F7;font-size:12px;font-weight:600;text-decoration:none;">● Pro Lab</a></div></div>
+<div id="shell"><h2 id="st" dir="auto"></h2><div id="find"><input id="q" type="search" aria-label="Search" placeholder="Search a part…"><button id="qclose" type="button" data-t="close">Close</button><div id="ans" hidden></div><div id="hits"></div></div><div id="list"></div><div id="listcue" aria-hidden="true"></div></div></div>
+<div id="tools"><button data-v="0" data-t="front">Front</button><button data-v="1" data-t="side">Side</button><button data-v="2" data-t="back_v">Back</button><button id="sweep" aria-pressed="false" data-t="xray">X-ray</button><button id="angle" aria-pressed="false" data-t="angle">Angle</button><button id="perf" aria-pressed="false" data-t="lite">Lite</button><button id="reset" data-t="reset" type="button">Reset view</button></div><div id="read" role="status"></div>
+<header id="hd"><i id="sexbadge" hidden></i><a id="brand" href="#" aria-label="RadiEye Anatomy"><img id="lgmark" src="./icons/radieye-logo.jpg" alt="RadiEye Anatomy" decoding="async"></a><nav id="nav" aria-label="Main"><button type="button" data-grp="lab3d">Anatomy</button><button type="button" data-grp="imaging">Imaging</button><button type="button" data-grp="radiation">Radiation</button><button type="button" data-grp="cases">Cases</button><button type="button" data-grp="learning">Learning</button><button type="button" data-grp="progress">Progress</button></nav><div id="hright"><button id="sbtn" type="button" aria-label="Search a part"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="./icons/ic-search.svg#ic-search"></use></svg><span data-en="Search">Search</span></button><button id="day" type="button" aria-label="Day or night"><span id="daylbl">Night</span></button><button id="lang" type="button" aria-label="Language" style="padding:9px 4px">EN</button><button id="back" data-t="home" type="button">Home</button><button id="mb" aria-haspopup="dialog" aria-expanded="false" type="button"><span data-en="Menu">Menu</span></button></div></header>
+<div id="msg" role="status" style="z-index:4;pointer-events:none">Loading the body…</div>
+
+<div id="filmframe" aria-hidden="true"></div>
+<div id="home"><img id="homestill" alt="Muscle layer of the body" decoding="async"><div id="hshadow" aria-hidden="true"></div><div id="hero"><button id="toolbtn" type="button" aria-expanded="false" aria-controls="tools4" aria-label="Tools"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="./icons/ic-layers.svg#ic-layers"></use></svg><span class="tbc" data-en="Tools">Tools</span></button><div class="tools4" id="tools4"><button class="tool" type="button" data-tool="layers"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="./icons/ic-layers.svg#ic-layers"></use></svg><span data-en="Layers">Layers</span></button><button class="tool" type="button" data-tool="poses"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="./icons/ic-poses.svg#ic-poses"></use></svg><span data-en="Poses">Poses</span></button><button class="tool" type="button" data-tool="imaging"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="./icons/ic-imaging.svg#ic-imaging"></use></svg><span data-en="Imaging">Imaging</span></button><button class="tool" type="button" data-tool="dicom"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="./icons/ic-dicom.svg#ic-dicom"></use></svg><span data-en="DICOM">DICOM</span></button></div></div><nav id="cards" aria-label="Sections"><button class="card" type="button" data-tool="articles" style="animation-delay:0.00s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="./icons/ic-articles.svg#ic-articles"></use></svg><span><b data-en="Articles">Articles</b><span class="d">Read and filter by topic</span></span></button><button class="card" type="button" data-tool="cases" style="animation-delay:0.05s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="./icons/ic-cases.svg#ic-cases"></use></svg><span><b data-en="Clinical cases">Clinical cases</b><span class="d">Worked cases and findings</span></span></button><button class="card" type="button" data-tool="ladders" style="animation-delay:0.10s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="./icons/ic-ladders.svg#ic-ladders"></use></svg><span><b data-en="Imaging ladders">Imaging ladders</b><span class="d">Step through sequences</span></span></button><button class="card" type="button" data-tool="positioning" style="animation-delay:0.15s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="./icons/ic-positioning.svg#ic-positioning"></use></svg><span><b data-en="Positioning">Positioning</b><span class="d">Projections and criteria</span></span></button><button class="card" type="button" data-tool="physio" style="animation-delay:0.20s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="./icons/ic-physiology.svg#ic-physiology"></use></svg><span><b data-en="Physiology">Physiology</b><span class="d">Joints and normal ranges</span></span></button><button class="card" type="button" data-tool="topics" style="animation-delay:0.25s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="./icons/ic-topics.svg#ic-topics"></use></svg><span><b data-en="Topics">Topics</b><span class="d">Browse by subject</span></span></button><button class="card" type="button" data-tool="quiz" style="animation-delay:0.30s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="./icons/ic-lab.svg#ic-lab"></use></svg><span><b data-en="Learning Lab">Learning Lab</b><span class="d">Quizzes and weak points</span></span></button><button class="card" type="button" data-tool="progress" style="animation-delay:0.35s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="./icons/ic-progress.svg#ic-progress"></use></svg><span><b data-en="Progress">Progress</b><span class="d">Your history and goals</span></span></button></nav></div><div class="panel" id="card"><i id="region" hidden></i><b id="name" dir="auto"></b><p id="fn" dir="auto"></p><div><button data-x data-t="xray">X-ray</button><button data-tool="cases" data-t="cases">Cases</button><button data-tool="topics" data-t="learn">Learning</button></div><div id="cardrow"><button id="cardpos" data-tool="positioning" data-t="positions">Imaging positions</button><button id="cardlab" data-tool="lab">Imaging lab</button></div><button id="iso">Isolate</button></div><div class="panel" id="cands" hidden><p id="candhead"></p><div id="candlist"></div></div>
+<nav class="panel" id="sheet"></nav>
+<section class="panel" id="drawer" aria-label="Tool"><div id="dhead"><b id="dtitle"></b><button id="dclose" class="back-model" type="button" data-t="backmodel">← Back to model</button></div><div id="dbody"></div></section>
+<div id="sweepline"></div><div id="fr" hidden><div><b id="ft"></b><button id="fx" class="back-model" data-t="backmodel">← Back to model</button></div><iframe title="RadiEye tool"></iframe></div>
+<footer id="credits" class="credits" aria-label="Credits"><b data-t="cr_t">Credits and licences</b><br><span data-t="cr_b">3D model: BodyParts3D (DBCLS), CC BY 4.0, adapted with MakeHuman (CC0) and Open Anatomy 3D. Images and cases keep their own licences.</span> <a data-t="cr_l" href="./ATTRIBUTION.md" target="_blank" rel="noopener">Full attribution list</a> <a href="./rights.html">Permissions and sources</a></footer>
+<script src="./js/dicom.js" defer></script>
+<script src="./js/misses.js"></script>
+<script src="./js/tool-config.js" defer></script>
+<script src="./js/modules/imaging-3d.js" defer></script>
+<script src="./js/modules/anatomy-layers-dissection.js" defer></script>
+<script src="./js/modules/learning-quiz.js" defer></script>
+<script src="./js/modules/spotter.js" defer></script>
+<script src="./js/modules/review-scheduler.js" defer></script>
+<script src="./js/modules/topics-articles.js" defer></script>
+<script src="./js/modules/modality-ladders.js" defer></script>
+<script src="./js/modules/imaging-lab.js" defer></script>
+<script src="./js/tools.js" defer></script>
+<script src="./js/search-answer.js" defer></script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<script type="module">
+import { AR_UI } from "./js/ar-dicts.js";
+import {STRUCTURES} from "./js/tables.js";
+import { shared as SCENE } from "./js/shared-state.js";
+/* v233: nothing three.js-shaped is fetched until the student enters the working screen.
+   The start screen is a still of this same model, so first paint carries no engine, no
+   loader, no decoder and no model. */
+let THREE=null,GLTFLoader=null,OrbitControls=null,MeshoptDecoder=null;
+/* v339: one place that says what the body load is doing. A tool tapped before the model is up
+   reads it to show real bytes, and the sheet uses it to tell a slow download from a stalled one. */
+const LOADP={state:"idle",loaded:0,total:0,files:{},abort:null};
+async function loadEngine(){
+ if(THREE)return;
+ THREE=await import("three");
+ THREE.ColorManagement.enabled=false; /* keeps the prototype's original colours */
+ ({GLTFLoader}=await import("./vendor/three/addons/loaders/GLTFLoader.js"));
+ ({OrbitControls}=await import("./vendor/three/addons/controls/OrbitControls.js"));
+ ({MeshoptDecoder}=await import("./vendor/three/addons/libs/meshopt_decoder.module.js"));
+}
+const $=i=>document.getElementById(i),Q=s=>document.querySelectorAll(s);
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+/* v366: a shared ?sex=female link used to hand a stranger her body, whose rig does not finish on a
+   phone - a frozen screen from a link anyone can send. Her body now loads only with the flag the rig
+   work uses (?rig=1); a plain link gets his body, and says so once with a way to dismiss it. */
+const SEX_WANT=new URLSearchParams(location.search).get("sex")==="female"?"female":"male";
+const SEX_RIG_OK=/[?&]rig=1\b/.test(location.search);
+const SEX_FALLBACK=SEX_WANT==="female"&&!SEX_RIG_OK;
+const SEX=SEX_FALLBACK?"male":SEX_WANT;
+/* v375: one authoritative body identity for the viewer and every tool. Internal switches opt in
+   to the female rig explicitly; plain shared URLs retain the conservative mobile fallback. */
+try{window.RADIEYE_SEX=SEX}catch(e){}
+try{SCENE.set({gender:SEX},"model-seed")}catch(e){}
+function switchBody(to, returnToLab){
+ const next=to==="female"?"female":"male";
+ const params=new URLSearchParams(location.search);
+ params.set("sex",next);
+ if(next==="female")params.set("rig","1");else params.delete("rig");
+ if(returnToLab)params.set("lab","1");else params.delete("lab");
+ location.search="?"+params.toString();
+}
+try{window.RADIEYE_SWITCH_SEX=switchBody}catch(e){}
+const T={en:{skin:"Skin",muscles:"Muscles",skeleton:"Bones",organs:"Organs",vessels:"Vessels",more:"Tools",cases:"Cases",learn:"Learning",img:"Imaging",anat:"Anatomy",home:"Home",day:"Day",night:"Night",reset:"Reset view",front:"Front",side:"Side",back_v:"Back",angle:"Angle",lite:"Lite",xray:"X-ray",iso:"Isolate",search:"Search",ph:"Search a part…",close:"Close",backmodel:"← Back to model",loading:"Loading the body…",fail:"The 3D body could not load on this device.",tap:"Tap 3 points: end, corner, end",approx:"° (approximate, on the model)",nox:"X-ray view needs a newer graphics chip.",
+ layers:"3D layers",poses:"Poses and movement",imaging:"3D imaging",dicom:"DICOM viewer",ladders:"Modality ladders",positioning:"Imaging positions",lab:"Imaging lab",teeth:"Teeth",quiz:"Quiz",spotter:"Spotter",topics:"Topics",articles:"Articles",physio:"Movement",progress:"Progress",female:"Female model",male:"Male model",cta:"Tap the figure to enter",cr_t:"Credits and licences",cr_b:"3D model: BodyParts3D (DBCLS), CC BY 4.0, adapted with MakeHuman (CC0) and Open Anatomy 3D. Images and cases keep their own licences.",cr_l:"Full attribution list",positions:"Imaging positions",scrollmore:"Scroll for more",enter:"Enter the body",wline:"A 3D body and its imaging, for students of anatomy and radiology.",fmodel:"Female model",mmodel:"Male model",underfinger:"Under your finger",nearest:"nearest"}};
+let cine=false,setSplit=()=>{},lang=(store.get("radieye_lang")==="ar"?"ar":"en"),pick=null,pickSet=new Set(),goal=null,iso=null,measuring=false,screen="welcome",G={},bandFocus=null,frameD=0;const selSubs=[],laySubs=[];
+T.ar=Object.assign(T.ar||{},AR_UI||{});T.ar.scrollmore=T.ar.scrollmore||"مرّر للمزيد";T.ar.underfinger=T.ar.underfinger||"تحت إصبعك";T.ar.nearest=T.ar.nearest||"الأقرب";T.ar.enter=T.ar.enter||"ادخل إلى الجسم";T.ar.wline=T.ar.wline||"جسم ثلاثي الأبعاد وتصويره الطبي لطلبة التشريح والأشعة.";T.ar.fmodel=T.ar.fmodel||"النموذج الأنثوي";T.ar.mmodel=T.ar.mmodel||"النموذج الذكوري";
+/* v366: the fallback note, in both languages. It is on screen for a stranger who followed a shared
+   link, so an English-only line on an Arabic screen would be the same half-done thing again. */
+T.en.sexnote=T.en.sexnote||"This link asks for the female body, which is not ready to view yet, so the male body is shown.";
+T.ar.sexnote=T.ar.sexnote||"هذا الرابط يطلب النموذج الأنثوي، وهو غير جاهز للعرض بعد، لذا يظهر النموذج الذكوري.";
+const t=k=>(T[lang]&&T[lang][k])||T.en[k]||k;
+/* v263: the skin layer is off the bar and off the body. One flag, one line to bring it back:
+   set SKIN_LAYER to true and the Skin button returns to the layer bar and the skin pass draws again. */
+const SKIN_LAYER=false;
+const C={skin:0xd9a58a,muscles:0x3b1410,skeleton:0xe8dfca,organs:0xc4706f,vessels:0xc93a3a};
+/* v242: the muscle red reads at about 1.6:1 against the night background, which is the dim
+   body the review saw. Night gets a lifted red; day keeps the approved one. */
+const MUSCLE_NIGHT=0x9c4433;const nightMats=[];
+function syncNightColors(){const day=document.documentElement.classList.contains("day");
+ nightMats.forEach(m=>{m.color.setHex(day?C.muscles:MUSCLE_NIGHT);const t=m.userData.tint||0;if(t)m.color.offsetHSL(0,0,t)})}
+window.__radieyeNight=syncNightColors;
+/* v262: the body always opens on the muscle layer: muscles on, bones off, no film or sweep, no split.
+   Nothing remembers the previous visit, so every entry starts the same way. */
+const want={skin:0,muscles:1,skeleton:0,organs:0,vessels:0};
+function resetLayers(){Object.keys(want).forEach(function(k){want[k]=k==="muscles"?1:0;
+ const b=document.querySelector('#sheet [data-t="'+k+'"]');if(b)b.setAttribute("aria-pressed",want[k]>0?"true":"false")});
+ bandFocus=null;if(typeof stopSweep=="function")stopSweep(true);
+ laySubs.forEach(function(f){try{f()}catch(e){}});if(typeof pubScene=="function")pubScene()}
+/* v243: the scene every tool reads. start() installs the real publisher once the model is up;
+   anything that changes what the student is looking at calls it. */
+let pubScene=()=>{};
+let hideCands=()=>{};
+const label=n=>(STRUCTURES[n]&&STRUCTURES[n][lang])||n.replace(/_l$/," (left)").replace(/_r$/," (right)").replace(/_/g," ");
+for(const k in C){if(k==="skin"&&!SKIN_LAYER)continue;const b=document.createElement("button");b.dataset.t=k;b.setAttribute("aria-pressed",want[k]>0);
+ b.onclick=()=>{const v=b.getAttribute("aria-pressed")!="true";b.setAttribute("aria-pressed",v);want[k]=v?(k=="skin"?.1:1):0;clear();laySubs.forEach(f=>{try{f()}catch(e){}});pubScene()};$("sheet").append(b)}
+{const b=document.createElement("button");b.id="more";b.dataset.t="more";b.onclick=()=>go("tools");$("sheet").append(b)}
+function paintCard(){if(!pick)return;const n=pick.userData.name,s=STRUCTURES[n];$("name").textContent=label(n);
+ /* v249: the region is the model's own, REG keyed by the organ the part belongs to, so nothing here
+    is guessed from where the mesh happens to sit */
+ const reg=window.RadiEyeTools&&window.RadiEyeTools.regionOf?window.RadiEyeTools.regionOf(n):"";
+ const rEl=$("region");if(rEl){rEl.textContent=reg||"";rEl.hidden=!reg}$("fn").textContent=(lang=="en"&&s&&s.fn)||"";
+ const P=window.RadiEyeTools&&window.RadiEyeTools.positioning,row=$("cardrow");
+ if(row)row.style.display=P&&P.forPart(n).length?"":"none";
+ /* the lab chip only appears for a part that actually has a stored image, and says how many */
+ const L=window.RadiEyeTools&&window.RadiEyeTools.lab,lb=$("cardlab");
+ if(lb){const c=L?L.forPart(n).length:0;lb.style.display=c?"":"none";lb.textContent="Imaging lab"+(c?" · "+c:"")}}
+function words(){document.documentElement.lang=lang;{const sb=document.getElementById("sexbadge");if(sb&&!sb.hidden)sb.textContent=t("fmodel");}var _dl=document.getElementById("daylbl");if(_dl)_dl.textContent=document.documentElement.classList.contains("day")?t("day"):t("night");document.documentElement.dir=lang=="ar"?"rtl":"ltr";
+ Q("#nav button").forEach(function(b){if(!b.dataset.en)b.dataset.en=b.textContent.trim();var k=b.dataset.en,tr=T[lang]&&(T[lang][k]||T[lang][b.dataset.grp||b.dataset.tool]);b.textContent=tr||k});Q("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$("q").placeholder=t("ph");paintCard();if(screen!="welcome"&&screen!="home"&&screen!="anat")title()};trAll()
+
+
+$("day").onclick=()=>{const d=document.documentElement.classList.toggle("day");document.documentElement.dataset.theme=d?"day":"night";store.set("radieye_theme",d?"light":"dark");setLogo();setStill();setHomeStill();const L=$("daylbl");if(L)L.textContent=d?t("day"):t("night");if(window.__radieyeNight)window.__radieyeNight();try{const d=frame&&frame.contentDocument;if(d){const day=document.documentElement.classList.contains("day");d.documentElement.classList.toggle("day",day);d.documentElement.dataset.theme=day?"day":"night";d.documentElement.setAttribute("data-theme",day?"light":"dark");d.documentElement.setAttribute("data-theme-choice",day?"light":"dark")}}catch(e){}};
+
+function clear(){iso=null;pick=null;pickSet.clear();$("card").classList.remove("on");hideCands();selSubs.forEach(f=>{try{f(null)}catch(e){}});pubScene({structure:null,organ:null})}
+/* ---- screens ---- */
+const GROUPS={img:["imaging","lab","ladders","positioning","dicom"],cases:["cases","quiz","spotter"],learn:["topics","articles","physio","progress"],
+ tools:["layers","poses","imaging","lab","ladders","positioning","dicom","cases","quiz","spotter","topics","articles","physio","progress"]};
+function title(){$("st").textContent=screen=="search"?"":t(screen=="tools"?"more":screen)}
+let ctlRef=null;
+/* v239: motion. Two rules hold everywhere: reduced motion wins, and the Lite setting
+   skips the screen fade rather than stutter. Nothing here blocks input. */
+const CAM_MS=700;
+const REDUCED=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const LITE=()=>{const p=document.getElementById("perf");return !!(p&&p.getAttribute("aria-pressed")==="true")};
+const SCREEN_SEL={home:"#home",search:"#shell",welcome:"#wstill",tools:"#shell",list:"#shell"};
+function screenIn(s){
+ if(REDUCED()||LITE())return;
+ const el=document.querySelector(SCREEN_SEL[s]||"#home");if(!el)return;
+ el.classList.remove("scr-in");void el.offsetWidth;el.classList.add("scr-in");
+ el.addEventListener("animationend",function(){el.classList.remove("scr-in")},{once:true})}
+function go(s){screen=s;if(s=="home"||s=="welcome"){try{clearPageHash()}catch(e){}}if(s=="anat"){need3D();resetLayers()}const v={welcome:"w",home:"h",anat:""}[s];document.body.className=v===undefined?"x"+(s=="search"?" find":" list"):v;
+ if(ctlRef){ctlRef.autoRotate=s=="welcome"&&!matchMedia("(prefers-reduced-motion: reduce)").matches;ctlRef.autoRotateSpeed=1.2}
+ if(s!="anat"){measuring=false;$("angle").setAttribute("aria-pressed",false);stopSweep(true)}
+ if(v===undefined){title();if(GROUPS[s]){$("list").replaceChildren(...GROUPS[s].map(k=>btn(k,()=>open_(k))),...(s=="tools"?[btn(SEX=="male"?"female":"male",()=>switchBody(SEX=="male"?"female":"male",false))]:[]));$("list").scrollTop=0;requestAnimationFrame(listCue)}}
+ /* v243: going back keeps the selection. Home hides the card and leaves the camera where it is,
+    so stepping back to the body returns to the same part, framed the same way. Only the start
+    screen drops it. */
+ if(s=="welcome"){clear();resetView()}
+ if(s=="home"){$("card").classList.remove("on");setHomeStill()}
+ if(s=="anat"&&pick)$("card").classList.add("on");screenIn(s)}
+function btn(k,f){const b=document.createElement("button");b.dataset.t=k;b.textContent=t(k);b.onclick=f;return b}
+function listCue(){const l=$("list"),c=$("listcue");if(!l||!c)return;
+ const over=Math.max(0,l.scrollHeight-l.clientHeight);if(over<=4){l.classList.remove("more");c.classList.remove("on");c.textContent="";return}
+ const per=l.scrollHeight/Math.max(1,l.children.length),hidden=Math.max(1,l.children.length-Math.round(l.clientHeight/per));
+ l.classList.add("more");c.classList.add("on");c.textContent=t("scrollmore")+" · "+hidden+" ↓"}
+$("list")&&$("list").addEventListener("scroll",listCue,{passive:true});
+addEventListener("resize",listCue);
+/* ---- tools from the full app, opened over the stage ---- */
+const frame=$("fr").querySelector("iframe");let paused=false;
+/* v276: a note in the tool sheet's own header, so a tool that had to open the long way round says
+   why on the screen instead of looking like the tap did nothing. */
+function frNote(text){
+ try{
+  var fr=$("fr");if(!fr)return;
+  var n=document.getElementById("frnote");
+  if(!n){n=document.createElement("span");n.id="frnote";n.className="frnote";var head=fr.firstElementChild;if(head)head.appendChild(n);else fr.insertBefore(n,fr.firstChild);}
+  n.textContent=text||"";n.hidden=!text;
+ }catch(e){}
+}
+/* the tool's own page, used when the one model is not up: same route as before v240 */
+/* v356: the tool frame is kept alive and paused instead of being blanked. It earned the default on the
+   served site: documents, DOM nodes and listeners flat over five open/close cycles, heap 8.6 to 8.9 MB
+   against 8.5 to 10.4 with about:blank, and model requests per open down from 6-7 to zero after the
+   first. ?keepframe=0 restores the old behaviour for comparison. */
+const KEEPFRAME=!/[?&]keepframe=0\b/.test(location.search);
+function legacyOpen(k){
+ stopSweep(true);paused=true;closeTools();document.body.classList.add("frtool");
+ $("ft").textContent=t(k);$("ft").dataset.t=k;
+ /* v246: the full-app route is a document of its own, so the theme is handed to it rather than
+    inherited; without this it opens dark on a light page. */
+ frame.onload=()=>{try{const d=frame.contentDocument;if(!d)return;const day=document.documentElement.classList.contains("day");
+  d.documentElement.classList.toggle("day",day);d.documentElement.dataset.theme=day?"day":"night";
+  /* the full app reads its own palette from data-theme, so both are set */
+  d.documentElement.setAttribute("data-theme",day?"light":"dark");d.documentElement.setAttribute("data-theme-choice",day?"light":"dark")}catch(e){}};
+ if(KEEPFRAME&&frame.dataset.tool===k&&frame.dataset.ready==="1"){
+  /* already loaded with this tool: show it and let it run again */
+  $("fr").hidden=false;
+  try{frame.contentWindow.postMessage({type:"radieye-frame",hidden:false},"*")}catch(e){}
+  return;
+ }
+ if(KEEPFRAME){frame.dataset.tool=k;frame.dataset.ready="0";
+  frame.addEventListener("load",function(){frame.dataset.ready="1"},{once:true});
+  frame.src="./app.html#tool="+k;}
+ else{frame.src="./app.html?t="+Date.now()+"#tool="+k}
+ $("fr").hidden=false}
+/* v276: a tool tapped before the body is up used to do nothing at all if the body failed, and
+   nothing visible for as long as it took. It opens in its own page after four seconds or on a
+   failed load, and the sheet says which of the two happened. */
+/* v339: the sheet opens at once with the real byte count, and the clock no longer decides anything.
+   A download that keeps moving is waited for however long it takes; a download whose bytes stop
+   changing for eight seconds is a failure and goes to the tool's own page with the reason. The parse
+   stage after the download is never counted as a stall: meshopt decompression is silent on a weak
+   phone and can take seconds. The way out is on screen the whole time, and the fetch is aborted at
+   the moment of the switch so the bytes are not paid for twice. */
+function frLoading(show,text){
+ try{
+  var fr=$("fr");if(!fr)return;
+  var ld=document.getElementById("frload");
+  if(!ld){ld=document.createElement("div");ld.id="frload";ld.className="frload";
+   ld.innerHTML='<span class="sp"></span><b></b>';fr.appendChild(ld)}
+  ld.querySelector("b").textContent=text||"";
+  ld.hidden=!show;
+  var f=fr.querySelector("iframe");if(f)f.hidden=!!show;
+ }catch(e){}
+}
+function frOffer(label,fn){
+ try{
+  var fr=$("fr");if(!fr)return null;
+  var b=document.getElementById("frout");
+  if(!b){b=document.createElement("button");b.id="frout";b.className="frout";b.type="button";fr.appendChild(b)}
+  b.textContent=label;b.hidden=false;b.onclick=fn;return b;
+ }catch(e){return null}
+}
+function frOfferOff(){var b=document.getElementById("frout");if(b){b.hidden=true;b.onclick=null}}
+function loadText(){
+ var p=LOADP;
+ if(p.state=="parse")return t("Preparing the model…");
+ if(p.state=="download"&&p.total>0){
+  var pct=Math.min(100,Math.round(p.loaded/p.total*100));
+  return t("Loading 3D body…")+" "+pct+"%";
+ }
+ if(p.state=="download"&&p.loaded>0)return t("Loading 3D body…")+" "+(p.loaded/1048576).toFixed(1)+" MB";
+ return t("Loading 3D body…");
+}
+function open_(k){
+ if(!started){
+  var settled=false,ui=0,lastBytes=-1,lastChange=Date.now();
+  var stop=function(){if(ui){clearInterval(ui);ui=0}frOfferOff()};
+  var toOwnPage=function(why){
+   if(settled)return;settled=true;stop();
+   /* stop paying for bytes we are not going to use */
+   try{if(LOADP.abort&&!LOADP.abort.signal.aborted)LOADP.abort.abort()}catch(e){}
+   frLoading(false);legacyOpen(k);frNote(why);
+  };
+  stopSweep(true);paused=true;closeTools();document.body.classList.add("frtool");
+  $("ft").textContent=t(k);$("ft").dataset.t=k;$("fr").hidden=false;
+  frLoading(true,loadText());frNote("");
+  frOffer(t("Open it in its own page"),function(){toOwnPage("")});
+  ui=setInterval(function(){
+   if(settled)return;
+   frLoading(true,loadText());
+   if(LOADP.state=="download"){
+    if(LOADP.loaded!==lastBytes){lastBytes=LOADP.loaded;lastChange=Date.now()}
+    else if(Date.now()-lastChange>8000){
+     toOwnPage(t("The 3D body stopped loading, so this tool opens in its own page."));
+    }
+   }else{lastChange=Date.now()}   /* parse: silence is not failure */
+  },250);
+  need3D().then(function(){
+   if(settled)return;settled=true;stop();frLoading(false);
+   $("fx").click();frNote("");open_(k);
+  }).catch(function(){
+   toOwnPage(t("The 3D body did not load on this device, so this tool opens in its own page."));
+  });
+  return;
+ }
+ if(k==="poses"&&typeof window.RadiEyePoseOpen==="function"){frNote("");go("anat");if(window.RadiEyePoseOpen())return}
+ if(window.RadiEyeTools&&window.RadiEyeTools[k]&&window.RadiEye3D){frNote("");go("anat");window.RadiEyeTools[k].open();return}
+ legacyOpen(k);
+}
+$("fx").onclick=()=>{
+ if(KEEPFRAME){
+  /* hide, do not blank: the frame keeps its loaded app, and it is told to release the render loop */
+  $("fr").hidden=true;frNote("");paused=false;document.body.classList.remove("frtool");
+  try{frame.contentWindow.postMessage({type:"radieye-frame",hidden:true},"*")}catch(e){}
+  try{clearPageHash()}catch(e){}
+  return;
+ }
+ $("fr").hidden=true;frNote("");frame.src="about:blank";paused=false;document.body.classList.remove("frtool");try{clearPageHash()}catch(e){}};
+addEventListener("keydown",e=>{if(e.key!="Escape")return;if(!$("fr").hidden)$("fx").click();else if(document.body.classList.contains("tool")&&window.RadiEyeTools){const T=window.RadiEyeTools;Object.keys(T).forEach(k=>{try{T[k].close&&T[k].close()}catch(e){}})}});
+let resetView=()=>{},stopSweep=()=>{};
+addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("button");if(!b||b.disabled)return;const r=b.getBoundingClientRect(),d=document.createElement("span");d.className="rip";d.style.left=(e.clientX-r.left)+"px";d.style.top=(e.clientY-r.top)+"px";b.appendChild(d);setTimeout(()=>d.remove(),650)});
+async function enterApp(){if(screen!="welcome"||cine)return;cine=true;
+ /* v240: the home is a still, so the tap starts the transition at once. The splash and the home
+    are on screen together for one 220 ms cross-fade; nothing waits for a model that is not shown. */
+ document.body.classList.add("enter");if(ctlRef)ctlRef.autoRotate=false;
+ setTimeout(()=>{go("home");document.body.classList.remove("enter");cine=false},220)}
+addEventListener("keydown",e=>{if((e.key=="Enter"||e.key==" ")&&screen=="welcome"){e.preventDefault();enterApp()}});
+$("ov").onclick=()=>{if(screen=="welcome")enterApp()};
+/* v251: the start screen speaks the same language as the rest of the page, and the model in use is
+   named instead of left to be guessed */
+(function(){
+ const line=$("wline");if(line)line.textContent=t("wline");
+ const badge=$("sexbadge");
+ if(badge){const f=SEX==="female";badge.hidden=!f;badge.textContent=f?t("fmodel"):""}
+})();
+$("homestill").onclick=()=>{if(screen=="home")go("anat")};$("wstill").onclick=()=>{if(screen=="welcome")enterApp()};
+/* v233: the whole start screen is the button, and a tap that lands on the page rather than on
+   the overlay still enters. Controls keep their own taps. */
+addEventListener("pointerup",e=>{if(screen!="welcome"||cine)return;if(e.target&&e.target.closest&&e.target.closest("button,a"))return;enterApp()});$("back").onclick=()=>go("home");
+$("lang").onclick=()=>{lang=lang=="en"?"ar":"en";store.set("radieye_lang",lang);$("lang").textContent=lang=="en"?"EN":t("English");words();trAll();if(window.__radieyeRelabel)window.__radieyeRelabel()};
+/* v252: a language chosen once stays chosen. The chrome is put into it at start-up, and the
+   language button says what it will switch to, not what is on now. */
+if(lang!=="en"){$("lang").textContent=t("English");words();trAll()}
+Q("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+Q("[data-tool]").forEach(b=>b.onclick=()=>{if(document.body.classList.contains("toolopen"))closeTools();open_(b.dataset.tool)});
+function closeTools(){document.body.classList.remove("toolopen");const t=$("toolbtn");if(t)t.setAttribute("aria-expanded","false")}
+$("toolbtn").onclick=e=>{e.stopPropagation();const open=!document.body.classList.contains("toolopen");
+ document.body.classList.toggle("toolopen",open);$("toolbtn").setAttribute("aria-expanded",String(open))};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("toolopen"))closeTools()});
+addEventListener("keydown",e=>{
+ if(e.key!=="Escape")return;
+ if(document.getElementById("cands")&&!document.getElementById("cands").hidden){hideCands();return}
+ if(closeSearch())return;
+ if(document.body.classList.contains("tool")){const d=document.getElementById("dclose");if(d)d.click();return}
+ if(!document.getElementById("fr").hidden){const x=document.getElementById("fx");if(x)x.click()}
+});
+addEventListener("pointerdown",e=>{if(!document.body.classList.contains("toolopen"))return;if(e.target.closest&&(e.target.closest("#tools4")||e.target.closest("#toolbtn")))return;closeTools()},true);
+const coreBtn=$("core");if(coreBtn)coreBtn.onclick=()=>{go("search");$("q").value="";list()};
+$("sbtn").onclick=()=>{go("search");$("q").value="";list()};
+function closeSearch(){if(screen!=="search")return false;$("q").value="";sHits=[];paintHits();go(pick?"anat":"home");return true}
+/* v306b: the route is the open page, so it goes when the page goes */
+$("qclose")&&$("qclose").addEventListener("click",function(){try{clearPageHash()}catch(e){}});
+$("qclose")&&($("qclose").onclick=closeSearch);
+let list=()=>{};$("q").oninput=()=>{list();askSearch()};
+/* v239: the same box also searches the content, off the main thread. The worker indexes
+   data.json and content/feed.json, normalises Arabic and expands abbreviations; the part
+   list above keeps working exactly as before and the content hits follow it, each one
+   labelled with the section it belongs to. */
+let sHits=[],sWorker=null;
+try{sWorker=new Worker("./js/search-worker.js");
+ sWorker.onmessage=function(e){var d=e.data||{};if(d.type!=="hits")return;
+  if(d.q!==$("q").value.trim())return; sHits=d.hits||[];
+  if(window.RadiEyeAnswer){if(d.ans)window.RadiEyeAnswer.paint(d.ans);else window.RadiEyeAnswer.clear()}
+  paintHits()};
+}catch(e){sWorker=null}
+function askSearch(){var q=$("q").value.trim();
+ if(!sWorker||q.length<2){if(sHits.length){sHits=[];paintHits()}if(window.RadiEyeAnswer)window.RadiEyeAnswer.clear();return}
+ sWorker.postMessage({type:"query",q:q})}
+function paintHits(){var h=$("hits");if(!h)return;
+ h.querySelectorAll(".hitsec").forEach(function(b){b.remove()});
+ /* the part list is capped so the content hits are not pushed off the screen */
+ if(sHits.length){var pb=[...h.querySelectorAll("button:not(.hitsec)")];pb.slice(10).forEach(function(b){b.remove()})}
+ /* v253: the same key can come back twice (an organ matches by name and by one of its own
+    questions), so the list shows each result once */
+ var _seen={};sHits=sHits.filter(function(x){var k=(x.key||"")+"|"+(x.t||x.a||"");if(_seen[k])return false;_seen[k]=1;return true});
+ sHits.forEach(function(x){var b=document.createElement("button");b.className="hitsec";
+  var t=document.createElement("span"),m=document.createElement("small");
+  t.textContent=x.t||x.a||"";m.textContent=x.sec||"";b.appendChild(t);b.appendChild(m);
+  b.onclick=function(){var k=x.key||"";
+   if(k.indexOf("organ:")===0){var _o=k.slice(6);
+    /* v259: the sheet reads its organ from the store, and the store only got one when the 3D
+       model was already built and a part got picked. On the search route the model can still be
+       unloaded, so the hit put nothing in the store and the sheet opened with no organ at all:
+       no picture, no caption, no credit. The hit names the organ itself, so the sheet opens
+       first and the organ then goes into the store: opening the sheet publishes the scene, and a
+       publish with nothing picked writes organ:null over anything set before it. */
+    try{window.RadiEyeShared&&window.RadiEyeShared.set({organ:_o})}catch(e){}
+    try{window.RadiEyeSelectOrgan&&window.RadiEyeSelectOrgan(_o)}catch(e){}open_("sheet")}
+   else if(k.indexOf("case:")===0)open_("cases");
+   else if(k.indexOf("topic:")===0)open_("topics");
+   else if(k.indexOf("article:")===0)open_("articles");
+   else if(k.indexOf("ladder:")===0)open_("ladders");
+   else if(k==="tool:positioning")open_("positioning")};
+  h.appendChild(b)})}
+/* v306: every source in an answer names the page its sentence is printed on, and the same page
+   opens from the address bar, so a link in an answer can be copied, shared and reopened cold:
+   #/organ/<id>, #/read/<article id>, #/case/<case title>, #/topic/<topic key>. A tap opens the
+   page here instead of reloading the site; the href is still a real link if the panel cannot open. */
+/* v306b: the address follows the page a source opened, so the reader can share or reload the page
+   they are on; closing the page takes the route back out, so a reload lands where the reader is. */
+function pageHash(kind,id){return "#/"+kind+"/"+encodeURIComponent(id)}
+function setPageHash(kind,id){
+ var h=pageHash(kind,id);
+ try{if(location.hash!==h)history.replaceState(null,"",location.pathname+location.search+h)}catch(e){}}
+function clearPageHash(){
+ if(!/^#\/(organ|read|case|topic)\//.test(location.hash||""))return;
+ try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+function openPage(kind,id){
+ if(!id&&kind!=="positions")return false;
+ setPageHash(kind,id);
+ if(kind==="organ"){
+  try{window.RadiEyeShared&&window.RadiEyeShared.set({organ:id})}catch(e){}
+  try{window.RadiEyeSelectOrgan&&window.RadiEyeSelectOrgan(id)}catch(e){}
+  open_("sheet");return true}
+ if(kind==="read"||kind==="case"||kind==="topic"){
+  open_(kind==="read"?"articles":(kind==="case"?"cases":"topics"));
+  var tool=kind==="read"?"article":kind,tries=0;
+  (function apply(){
+   tries++;
+   var T=window.RadiEyeTools;
+   if(T&&T.openAt&&document.body.classList.contains("tool")){try{T.openAt(tool,id)}catch(e){}return}
+   if(tries<120)setTimeout(apply,500)})();
+  return true}
+ return false}
+window.RadiEyeOpenPage=openPage;
+(function(){
+ function route(){
+  /* v311: a tool link has to open its own tool. #tool=progress and #tool=teeth were being sent here by
+     the other page and then ignored, so they landed wherever the reader happened to be. */
+  var tk=/^#tool=([a-z0-9]+)$/i.exec(location.hash||"");
+  if(tk){(function open(n){n=n||0;
+    var k=tk[1],T=window.RadiEyeTools;
+    /* v313: the tool that has a card on the home screen is opened by its own card, which is the exact
+       path a reader takes; the registry call only works once the tool screen is up, which is why
+       #tool=progress used to land on the start screen and #tool=teeth nowhere at all. */
+    var card=document.querySelector('[data-tool="'+k+'"]');
+    if(card){try{card.click()}catch(e){}return}
+    if(T&&T[k]&&T[k].open&&document.body.classList.contains("tool")){try{T[k].open()}catch(e){}return}
+    if(!document.body.classList.contains("tool")){var any=document.querySelector('[data-tool]');if(any){try{any.click()}catch(e){}}}
+    if(n<40)setTimeout(function(){open(n+1)},400)})(0);
+   return}
+  var m=/^#\/(organ|read|case|topic)\/(.+)$/.exec(location.hash||"");if(!m)return;
+  var id;try{id=decodeURIComponent(m[2])}catch(e){id=m[2]}
+  if(screen==="welcome"){try{go("home")}catch(e){}}
+  openPage(m[1],id)}
+ addEventListener("hashchange",route);
+ /* the cold route has to wait for the boot below it: calling it here read `started` before its
+    declaration and threw "Cannot access 'started' before initialization", which left a cold link on
+    the start screen */
+ setTimeout(function(){ if(location.hash) route(); }, 800);
+
+ /* v373 poses-port: a URL hook for the pose tools while the main model has no pose UI yet.
+    ?pose=lElbow:145 or ?pose=rKnee:135,lF3a:60 applies those rig keys through the same rig the tools
+    will use, with the repaint already wired. Nothing runs unless the parameter is there, and it drives
+    the page to the model itself so a pasted link shows a posed body with no taps. */
+ (function(){
+  var m=/(?:^|[?&])pose=([^&]*)/.exec(location.search);
+  if(!m)return;
+  var want=[];
+  decodeURIComponent(m[1]).split(",").forEach(function(part){
+    var kv=part.split(":"); if(!kv[0])return;
+    var deg=parseFloat(kv[1]); want.push([kv[0].trim(), isFinite(deg)?deg:0]);
+  });
+  if(!want.length)return;
+  var tries=0;
+  (function step(){
+    tries++;
+    var A=window.RadiEye3D, T=window.RadiEyeTools;
+    var E=document.getElementById("enter")||document.querySelector("#wenter");
+    if(!A&&E&&E.offsetParent!==null){ try{E.click()}catch(e){} }
+    if(!A&&T&&T.lab3&&T.lab3.open){ try{T.lab3.open()}catch(e){} }
+    if(A&&A.rig){
+      A.rig().then(function(r){ want.forEach(function(p){ try{ r.set(p[0], p[1]); }catch(e){} }); }).catch(function(){});
+      return;
+    }
+    if(tries<120)setTimeout(step,250);
+  })();
+ })();
+
+ /* v371: the body switch lives in the Body Lab, and a reader who uses it comes back to the lab:
+    the switch reloads the page to load the other body, so the lab is reopened once the model is up.
+    This sits outside route(), which only runs when the address carries a hash. */
+ if(/[?&]lab=1\b/.test(location.search)){(function open(n){n=n||0;
+   var T=window.RadiEyeTools,E=document.getElementById("enter")||document.querySelector("#wenter");
+   if(window.RadiEye3D&&T&&T.lab3){try{T.lab3.open();return}catch(e){}}
+   if(!window.RadiEye3D&&E&&E.offsetParent!==null){try{E.click()}catch(e){}}
+   if(n<60)setTimeout(function(){open(n+1)},400)})(0);}
+
+})();
+words();go("welcome");$("msg").dataset.t="loading";$("msg").textContent=t("loading");
+/* nothing is loading until the student asks for the model: the start screen is a still */
+$("msg").style.display="none";
+async function start(){
+ await loadEngine();
+ const MOB=innerWidth<=820,DPRCAP=MOB?1.5:2;const R=new THREE.WebGLRenderer({antialias:!MOB,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,DPRCAP));R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;document.body.prepend(R.domElement);
+ const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.05,50),ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.minDistance=.3;ctl.maxDistance=16;ctl.enablePan=true;ctlRef=ctl;
+ /* v240: matte, natural light. Key from the upper left so the body's own shading matches the
+    home shadow, a neutral sky, and a warm fill instead of the teal rim that flattened it. */
+ const PI=Math.PI;S.add(new THREE.HemisphereLight(0xf4f6f8,0x3a2620,.62*PI));
+ const key=new THREE.DirectionalLight(0xfff3e6,1.55*PI);key.position.set(-2.2,3.6,2.8);key.castShadow=true;key.shadow.mapSize.set(MOB?512:1024,MOB?512:1024);S.add(key);
+ const rim=new THREE.DirectionalLight(0xffe4cc,.5*PI);rim.position.set(2.6,1.1,-2.4);S.add(rim);
+ const body=new THREE.Group();S.add(body);
+ const L=new GLTFLoader();await MeshoptDecoder.ready;L.setMeshoptDecoder(MeshoptDecoder);
+ /* v339: the six layer files are fetched here rather than by loadAsync, for two reasons the fallback
+    sheet needs: real byte counts while the download runs, and a handle that can stop it the moment a
+    student is moved to the tool's own page, so the same bytes are not paid for twice on a slow link.
+    The sizes below are the shipped files, used only when a response arrives without a length. */
+ const SIZES={male:{skin:94336,muscles:2978960,skeleton:732088,organs:1086388,vessels:636556},
+              female:{skin:136020,muscles:2890048,skeleton:719848,organs:1327192,vessels:650256}};
+ const KEYS=Object.keys(C);
+ const recount=()=>{let l=0,t=0;for(const f of Object.values(LOADP.files)){l+=f.l||0;t+=f.t||0}LOADP.loaded=l;LOADP.total=t};
+ async function fetchLayer(k){
+  const url="./models/v86/"+SEX+"-"+k+".glb";
+  const res=await fetch(url,{signal:LOADP.abort.signal});
+  if(!res.ok)throw new Error("HTTP "+res.status+" for "+url);
+  const total=Number(res.headers.get("content-length"))||(SIZES[SEX]&&SIZES[SEX][k])||0;
+  const reader=res.body.getReader();const chunks=[];let got=0;
+  for(;;){const{done,value}=await reader.read();if(done)break;chunks.push(value);got+=value.length;
+   LOADP.files[k]={l:got,t:total};recount();
+   /* test-only: a deterministic silence where a slow network would be */
+   const flag="";
+   if(flag&&got>1048576&&!LOADP._held){
+    LOADP._held=true;
+    if(flag==="fail")await new Promise(()=>{});
+    else await new Promise(r=>setTimeout(r,10000));
+   }}
+  const buf=new Uint8Array(got);let o=0;for(const c of chunks){buf.set(c,o);o+=c.length}
+  return buf.buffer;
+ }
+ LOADP.state="download";LOADP.files={};LOADP.loaded=0;LOADP.total=0;LOADP.abort=new AbortController();
+ /* test-only hooks: a deterministic silence, so the stall and parse states can be proven on demand
+    instead of waiting for a slow network. They do nothing unless the flag is in the URL and no
+    control in the app can reach them. ?teststall=1 stops reading for 10 s after the first MB,
+    ?teststall=fail stops for good, ?testparse=1 holds the parse state for 4 s. */
+ const TESTSTALL=""; /* v389: test-only URL flag disabled in release build */
+ const TESTPARSE=false; /* v389: test-only URL flag disabled in release build */
+ if(TESTSTALL||TESTPARSE)window.__LOADP=LOADP;
+ LOADP.test=TESTSTALL||(TESTPARSE?"parse":"");
+ let loaded;
+ try{
+  loaded=await Promise.all(KEYS.map(async k=>{
+   const buf=await fetchLayer(k);
+   if(TESTPARSE){LOADP.state="parse";await new Promise(r=>setTimeout(r,4000))}
+   return await new Promise((res,rej)=>L.parse(buf,"",res,rej));
+  }));
+  LOADP.state="done";
+ }catch(e){LOADP.state=(LOADP.abort&&LOADP.abort.signal.aborted)?"cancelled":"failed";throw e}
+ Object.keys(C).forEach((k,i)=>{const g=loaded[i].scene;G[k]=g;body.add(g);
+  g.traverse(o=>{if(o.isMesh){if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();
+   /* a touch of tonal variation per part, so the body is not one flat colour; colour only, no cost */
+   const nm=o.name||"";let h=0;for(let i=0;i<nm.length;i++)h=(h*31+nm.charCodeAt(i))%997;const tint=(h%7-3)/300;o.material=new THREE.MeshStandardMaterial({color:C[k],roughness:1,metalness:0,transparent:want[k]<1,opacity:want[k],side:k=="skeleton"?THREE.DoubleSide:THREE.FrontSide});o.userData.layer=k;o.castShadow=k=="skeleton";if(k==="skin"&&!SKIN_LAYER)o.visible=false;o.userData.name=(o.name||o.parent.name).replace(/_\d+$/,"");if(tint)o.material.color.offsetHSL(0,0,tint);if(k==="muscles"){o.material.userData.tint=tint;nightMats.push(o.material)}}})});
+ syncNightColors();
+ R.localClippingEnabled=true;const mP=new THREE.Plane(new THREE.Vector3(1,0,0),0),sP=new THREE.Plane(new THREE.Vector3(-1,0,0),0);body.traverse(o=>{if(o.isMesh&&o.material){o.material.clippingPlanes=[o.userData.layer=="skeleton"?sP:mP];o.userData.bp=o.material.clippingPlanes}});setSplit=(a,b)=>{mP.constant=a;sP.constant=b};
+ /* v261: every mesh carries a half-body clipping plane, bones on one side of the midline and
+    every other layer on the other. That is the split comparison, and it was switched on at
+    load with both planes at 0, so the body was always drawn as two halves: skeleton on the
+    left, muscle on the right. The model is two units tall, so 9 clears the whole body; nothing
+    calls setSplit to turn the comparison on, so the body loads whole. */
+setSplit(9,9);
+const box=new THREE.Box3().setFromObject(body),size=box.getSize(new THREE.Vector3()),sc=2/size.y,c=box.getCenter(new THREE.Vector3());
+ body.scale.setScalar(sc);body.position.set(-c.x*sc,-box.min.y*sc,-c.z*sc);
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(1,64),new THREE.ShadowMaterial({opacity:.35}));floor.rotation.x=-PI/2;floor.receiveShadow=true;S.add(floor);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(.56,.57,96),new THREE.MeshBasicMaterial({color:0x7fc9dc,transparent:true,opacity:.35}));ring.rotation.x=-PI/2;ring.position.y=.002;S.add(ring);
+ const home=()=>{const ph=innerWidth<=820,b=document.body.classList,hh=(b.contains("h")||b.contains("lab3")||b.contains("sheet3"))&&ph;return {t:new THREE.Vector3(0,hh?.82:.93,0),p:new THREE.Vector3(0,hh?1.22:(ph?1.0:1.05),Math.max(hh?5.4:(ph?5.2:4.3),2.4/cam.aspect))}};
+ const meshes=[];body.traverse(o=>{if(o.isMesh)meshes.push(o)});
+ function fit(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();try{dirty=true}catch(e){}}
+ addEventListener("resize",fit);fit();cam.position.set(2.8,1.5,6);ctl.target.set(0,.93,0);goal=home();$("msg").remove();
+ resetView=()=>{bandFocus=null;goal=home()};$("reset").onclick=()=>{clear();stopSweep(true);resetView()};
+ ctl.addEventListener("start",()=>goal=null);ctl.autoRotate=screen=="welcome"&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+ /* v260: a pick frames at least one body region, not just the part. Framing a small organ by
+    its own box put the camera at 1.8 units, which is at the skin: the torso filled the screen,
+    went soft, and the organ read as a blob. The trunk is about 2.2 units tall, so half of it
+    (1.1) is the tightest a pick frames; a part bigger than that frames by its own size. */
+ const PICK_SPAN=1.1;
+ const pickDist=r=>{const span=Math.max(r,PICK_SPAN);
+  /* the span fills about 0.8 of the frame, so a pick reads as a region: a chest for the heart,
+     the whole body for the skeleton, and never the skin of the trunk filling the screen */
+  return Math.max(1.8,span/(2*0.8*Math.tan(cam.fov*Math.PI/360)),fitDistance(span))};
+ function select(o,front){stopSweep(true);const k=o.userData.layer;if(!want[k])document.querySelector('#sheet [data-t="'+k+'"]').click();
+  clear();pick=o;pickSet=new Set([o]);paintCard();$("card").classList.add("on");
+  const b=new THREE.Box3().setFromObject(o),m=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length();
+  /* v245: the body is two units tall, so a distance under about 1.8 puts the camera inside the
+   trunk: every later tap then lands on whichever mesh fills the screen. A pick keeps enough
+   distance to hold the part in its surroundings. */
+ const dir=front?new THREE.Vector3(0,0,1):cam.position.clone().sub(ctl.target).normalize(),d=pickDist(r);
+  const aim=m.clone();const fo=frameOffset(d);aim.x-=fo.x;aim.y-=fo.y; /* keeps the part in the strip an open panel leaves free */
+  frameD=d;
+  goal={t:aim,p:aim.clone().add(dir.multiplyScalar(d))};
+  bandFocus=null;selSubs.forEach(f=>{try{f(pick)}catch(e){}});pubScene()}
+ const parts=new Map();meshes.forEach(o=>{if(o.userData.layer!="skin"&&!parts.has(o.userData.name))parts.set(o.userData.name,o)});
+ list=()=>{const q=$("q").value.trim().toLowerCase();$("hits").replaceChildren(...[...parts].filter(([n])=>[label(n),STRUCTURES[n]?.en,STRUCTURES[n]?.ar,n].some(x=>x&&x.toLowerCase().includes(q))).slice(0,30).map(([n,o])=>{const b=document.createElement("button");b.textContent=label(n);b.onclick=()=>{go("anat");select(o,true)};return b}))};
+ if(screen=="search")list();
+ /* touching the model takes the camera off autopilot at once, never a tug of war */
+ctl.addEventListener&&ctl.addEventListener("start",function(){goal=null});
+const ray=new THREE.Raycaster();let down;
+ R.domElement.addEventListener("pointerdown",e=>down=[e.clientX,e.clientY]);
+ R.domElement.addEventListener("pointerup",e=>{if(screen=="welcome"&&down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<=8){const cr=R.domElement.getBoundingClientRect(),nx=(e.clientX-cr.left)/cr.width*2-1,ny=1-(e.clientY-cr.top)/cr.height*2;const bb=new THREE.Box3().setFromObject(body);let x0=9,x1=-9,y0=9,y1=-9;for(const x of[bb.min.x,bb.max.x])for(const y of[bb.min.y,bb.max.y])for(const z of[bb.min.z,bb.max.z]){const v=new THREE.Vector3(x,y,z).project(cam);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)}if(nx>=x0&&nx<=x1&&ny>=y0&&ny<=y1)enterApp();return}if(screen!="anat"||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return;
+  /* v245: the ray is cast from the camera as it is now, not as it was at the last render: a
+     tap during or right after a camera move used to be answered from the old position. */
+  cam.updateMatrixWorld();
+  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
+  /* v245: a layer faded to a ghost is not a target. The tap goes to the first surface that is
+     actually visible, and only falls back to a faint one when nothing solid is under it. */
+  const hits=ray.intersectObject(body,true).filter(h=>h.object.userData.layer!="skin"&&(iso?h.object===iso:want[h.object.userData.layer]>0));
+  const solid=hits.filter(h=>(h.object.material.opacity||0)>=0.5), pool=solid.length?solid:hits;
+  const hit=pool[0];
+  if(measuring){if(hit)mark(hit.point);return}
+  if(!hit){clear();return}
+  /* v249: more than one named part under the finger means the tap cannot honestly choose one, so
+     the parts are offered in the order the ray met them and the student picks */
+  const cands=[],seen=new Set();
+  for(const h of pool){const n=h.object.userData.name;if(seen.has(n))continue;seen.add(n);cands.push(h.object);if(cands.length>=3)break}
+  if(cands.length>1){showCandidates(cands);return}
+  hideCandidates();select(hit.object,false)});
+function hideCandidates(){const c=$("cands");if(c){c.classList.remove("on");c.hidden=true}}
+hideCands=hideCandidates;
+function showCandidates(list){
+ const box=$("cands"),head=$("candhead"),row=$("candlist");
+ if(!box||!row)return;
+ head.textContent=t("underfinger");
+ row.replaceChildren(...list.map((o,i)=>{
+  const b=document.createElement("button");
+  b.type="button";b.dataset.first=i===0?"1":"0";
+  const reg=(window.RadiEyeTools&&window.RadiEyeTools.regionOf&&window.RadiEyeTools.regionOf(o.userData.name))||"";
+  const sub=[reg,i===0?t("nearest"):""].filter(Boolean).join(" · ");
+  b.innerHTML="<b>"+label(o.userData.name)+"</b>"+(sub?"<span>"+sub+"</span>":"");
+  b.onclick=()=>{hideCandidates();select(o,false)};
+  return b}));
+ box.hidden=false;box.classList.add("on")}
+const marks=new THREE.Group();S.add(marks);let P=[];
+ function wipe(){marks.clear();P=[];$("read").textContent=measuring?t("tap"):""}
+ function mark(p){if(P.length==3)wipe();P.push(p.clone());const d=new THREE.Mesh(new THREE.SphereGeometry(.014,12,12),new THREE.MeshBasicMaterial({color:0x7fc9dc,depthTest:false}));d.position.copy(p);d.renderOrder=2;marks.add(d);
+  if(P.length>1){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(P.slice(-2)),new THREE.LineBasicMaterial({color:0x7fc9dc,depthTest:false}));l.renderOrder=2;marks.add(l)}
+  if(P.length==3)$("read").textContent=(P[0].clone().sub(P[1]).angleTo(P[2].clone().sub(P[1]))*180/PI).toFixed(1)+t("approx")}
+ $("angle").onclick=()=>{measuring=!measuring;$("angle").setAttribute("aria-pressed",measuring);stopSweep(true);clear();wipe()};
+ $("iso").onclick=()=>{
+  iso=iso?null:pick;
+  $("iso").setAttribute("aria-pressed",iso?"true":"false");
+  /* v253: an isolated part in a whole-body frame was a sliver in an empty canvas; reframe() never
+     comes closer than the whole-body fit, so isolating fits the part itself and aims it into the
+     free strip beside the panel, and letting go frames it in its surroundings again */
+  {const f=pick;if(f)goal=(()=>{const b=new THREE.Box3().setFromObject(f),c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length(),d=iso?Math.max(.35,fitDistance(r)*1.15):Math.max(1.8,r*3.2,fitDistance(r)),dir=cam.position.clone().sub(ctl.target).normalize(),fo=frameOffset(d),aim=c.clone();aim.x-=fo.x;aim.y-=fo.y;frameD=d;return{t:aim,p:aim.clone().add(dir.multiplyScalar(d))}})()}
+ };
+ Q("[data-v]").forEach(b=>b.onclick=()=>{const m=ctl.target.clone(),d=cam.position.distanceTo(m),a=b.dataset.v*PI/2;goal={t:m,p:m.clone().add(new THREE.Vector3(Math.sin(a)*d,0,Math.cos(a)*d))}});
+ let sv=0,st=0,from=0,k=1,sig="";
+ (()=>{
+  const Q_TIERS=["low","balanced","high"];
+  const Q_LABELS={low:"Quality: Low",balanced:"Quality: Mid",high:"Quality: High"};
+  const lowEnd=(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);
+  let qTier=lowEnd?"low":"balanced";
+  try{const saved=localStorage.getItem("radieye_quality");if(Q_TIERS.includes(saved))qTier=saved;}catch(_e){}
+  function dprFor(t){return t==="low"?1:(t==="high"?Math.min(devicePixelRatio||1,2):Math.min(devicePixelRatio||1,1.5));}
+  function applyQ(t){
+   if(!Q_TIERS.includes(t))return;
+   qTier=t;
+   try{localStorage.setItem("radieye_quality",t);}catch(_e){}
+   R.setPixelRatio(dprFor(t));
+   key.castShadow=(t!=="low");
+   R.shadowMap.enabled=(t!=="low");
+   const b=$("perf");
+   if(b){b.textContent=Q_LABELS[t];b.setAttribute("aria-pressed",t==="low"?"true":"false");b.dataset.quality=t;}
+   sig="";try{fit();}catch(_e){}
+  }
+  window.RADIEYE_QUALITY={get:()=>qTier,effective:()=>qTier,tiers:Q_TIERS,set:applyQ};
+  const pb=$("perf");
+  if(pb){pb.onclick=()=>{const nxt=Q_TIERS[(Q_TIERS.indexOf(qTier)+1)%Q_TIERS.length];applyQ(nxt);};}
+  R.domElement.addEventListener("webglcontextlost",()=>{applyQ("low");});
+  applyQ(qTier);
+ })();
+ /* ---- X-ray sweep: RadiEye's thickness estimate (Beer-Lambert), ported from the app viewer ---- */
+ const gl=R.getContext(),xok=R.capabilities.isWebGL2&&!!(gl.getExtension("EXT_color_buffer_float")||gl.getExtension("EXT_color_buffer_half_float"));
+ const VS="varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}",DVS="varying float d;void main(){vec4 m=modelViewMatrix*vec4(position,1.);d=-m.z;gl_Position=projectionMatrix*m;}",DFS="varying float d;void main(){gl_FragColor=vec4(d,0.,0.,1.);}";
+ const opts={type:THREE.HalfFloatType},front=new THREE.WebGLRenderTarget(2,2,opts),back=new THREE.WebGLRenderTarget(2,2,opts),acc=new THREE.WebGLRenderTarget(2,2,{type:THREE.HalfFloatType,depthBuffer:false});
+ const dF=new THREE.ShaderMaterial({vertexShader:DVS,fragmentShader:DFS,side:THREE.FrontSide}),dB=new THREE.ShaderMaterial({vertexShader:DVS,fragmentShader:DFS,side:THREE.BackSide});
+ const aM=new THREE.ShaderMaterial({uniforms:{f:{value:front.texture},b:{value:back.texture},mu:{value:1}},vertexShader:VS,fragmentShader:"uniform sampler2D f,b;uniform float mu;varying vec2 vUv;void main(){float a=texture2D(f,vUv).r,z=texture2D(b,vUv).r;gl_FragColor=vec4(mu*((a>0.&&z>a)?z-a:0.),0.,0.,1.);}",blending:THREE.AdditiveBlending,transparent:true,depthTest:false,depthWrite:false});
+ const oM=new THREE.ShaderMaterial({uniforms:{a:{value:acc.texture},g:{value:1},k:{value:.72}},vertexShader:VS,fragmentShader:"uniform sampler2D a;uniform float g;uniform float k;varying vec2 vUv;void main(){float v=clamp((1.-exp(-texture2D(a,vUv).r*g))/.95,0.,1.);gl_FragColor=vec4(vec3(pow(v,k)),1.);}",depthTest:false,depthWrite:false});
+ const quad=new THREE.PlaneGeometry(2,2),aS=new THREE.Scene(),oS=new THREE.Scene(),qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);aS.add(new THREE.Mesh(quad,aM));oS.add(new THREE.Mesh(quad,oM));
+ /* v232: one accumulation pass, three weightings. The model is surface geometry, not voxels,
+    so these are weighted renderings that read like each modality, not real slices. */
+ const MOD={
+  xray:{mu:[["skeleton",5.2],["muscles",1.3],["organs",1.3],["skin",1.3],["vessels",1.9]],g:2.4,k:.72},
+  ct:{mu:[["skeleton",9.5],["muscles",1.1],["organs",1.5],["skin",.7],["vessels",1.7]],g:3.4,k:.5},
+  mri:{mu:[["skeleton",1.1],["muscles",2.8],["organs",3.4],["skin",1.3],["vessels",1.5]],g:2.6,k:.88}
+ },AIR=/^(lung_|bronchi|trachea|larynx|pharynx)/;
+ let modality="xray";
+ /* v243: the scene the whole screen shares. Seven fields, one publisher, one follower:
+    the model, the organ sheet, imaging, the section cut and a projection all read this record,
+    so none of them can disagree about what the student has in hand. */
+ const camAngles=()=>{const d=new THREE.Vector3().copy(cam.position).sub(ctl.target);const r=d.length()||1;
+  return {az:Math.round(Math.atan2(d.x,d.z)*180/PI),el:Math.round(Math.asin(Math.max(-1,Math.min(1,d.y/r)))*180/PI),dist:+r.toFixed(2)}};
+ const organOfName=n=>(window.RadiEyeTools&&window.RadiEyeTools.organOf)?window.RadiEyeTools.organOf(n):null;
+ pubScene=extra=>{/* v259: the selection fields are only published when there is a pick. A publish
+  from a layer, a camera move or a sheet opening has nothing to say about the selection, and
+  writing organ:null there wiped the organ a search hit had just put in the store, which is why
+  the organ sheet opened from search with no picture. A real deselect clears through clear(). */
+  const patch={layers:{...want},view:modality,camera:camAngles(),cut:{on:!!(slicing||sv>0),level:+(slicing?sliceT:sv).toFixed(3)}};
+  if(pick){patch.structure=pick.userData.name;patch.organ=organOfName(pick.userData.name)}
+  if(extra)Object.assign(patch,extra);SCENE.set(patch,"model")};
+ const samePick=list=>{if(list.length!==pickSet.size)return false;return list.every(n=>{const o=parts.get(n);return o&&pickSet.has(o)})};
+ SCENE.on(ev=>{
+  if(ev.source==="model"||ev.source==="seed")return;
+  const st=ev.state,ch=ev.changed;
+  /* the selection: one store, so a hit in search, an organ in the sheet and the model agree */
+  if(ch.indexOf("structure")>=0){
+   const n=st.structure;
+   if(n&&parts.has(n)){if(!pick||pick.userData.name!==n||pickSet.size!==1)select(parts.get(n),true)}
+   else if(!n&&pick)clear()}
+  else if(ch.indexOf("organ")>=0){
+   const ms=(st.organ&&window.RadiEyeTools&&window.RadiEyeTools.meshesOfOrgan)?window.RadiEyeTools.meshesOfOrgan(st.organ):[];
+   const list=ms.filter(n=>parts.has(n));
+   if(list.length){if(!samePick(list)){if(list.length===1)select(parts.get(list[0]),true);else window.RadiEye3D.selectMany(list)}}
+   else if(pick)clear()}
+  /* the layers, with the opacity each one is set to */
+  if(ch.indexOf("layers")>=0&&st.layers){let hit=false;
+   Object.keys(want).forEach(k=>{if(typeof st.layers[k]=="number"&&want[k]!==st.layers[k]){want[k]=st.layers[k];hit=true;
+    const b=document.querySelector('#sheet [data-t="'+k+'"]');if(b)b.setAttribute("aria-pressed",want[k]>0?"true":"false")}});
+   if(hit){dirty=true;laySubs.forEach(f=>{try{f()}catch(e){}})};
+   paintCard()}
+  /* the imaging weighting */
+  if(ch.indexOf("view")>=0&&st.view&&MOD[st.view]&&st.view!==modality){modality=st.view;bandFocus=iso||pick||null;
+   if(!(sv>0))setSweep(1,true);dirty=true;if(window.RadiEyeTools)Object.keys(window.RadiEyeTools).forEach(k=>{try{const t=window.RadiEyeTools[k];if(t&&t.render&&document.body.classList.contains("tool"))t.render()}catch(e){}})}
+  /* the section: on, and how deep */
+  if(ch.indexOf("cut")>=0&&st.cut){if(st.cut.on){slicing=true;sliceSetup();sliceT=Math.max(0,Math.min(1,+st.cut.level||0));slicePlane();bandFocus=iso||pick||null;if(!(sv>0))setSweep(1,true)}
+   else{slicing=false;stopSweep(true);bandFocus=null}dirty=true}
+  /* the view the student is looking from */
+  if(ch.indexOf("camera")>=0&&st.camera&&st.camera.az!=null){const r=st.camera.dist||cam.position.distanceTo(ctl.target);
+   const A=st.camera.az*PI/180,E=(st.camera.el||0)*PI/180,t2=ctl.target.clone();
+   goal={t:t2,p:t2.clone().add(new THREE.Vector3(Math.sin(A)*Math.cos(E),Math.sin(E),Math.cos(A)*Math.cos(E)).multiplyScalar(r))}}
+  /* the projection, applied through the same door the positioning panel uses */
+  if(ch.indexOf("projection")>=0&&st.projection&&window.RadiEyeTools&&window.RadiEyeTools.positioning&&window.RadiEyeTools.positioning.apply){
+   try{window.RadiEyeTools.positioning.apply(st.projection)}catch(e){}}
+ });
+ const line=$("sweepline");
+ function setSweep(to,now){if(to&&!xok){$("read").textContent=t("nox");return}from=sv;st=to;k=0;if(now||matchMedia("(prefers-reduced-motion: reduce)").matches){sv=to;k=1}$("sweep").setAttribute("aria-pressed",to>0);pubScene()}
+ stopSweep=now=>{if(sv||st)setSweep(0,now)};
+ $("sweep").onclick=()=>{bandFocus=null;setSweep(st>0?0:1)};
+ document.querySelector("[data-x]").onclick=()=>{clear();resetView();setSweep(1)};
+ line.onpointerdown=e=>line.setPointerCapture(e.pointerId);
+ line.onpointermove=e=>{if(line.hasPointerCapture(e.pointerId)){sv=st=Math.max(.02,Math.min(1,e.clientY/innerHeight));k=1}};
+ function film(){const size=R.getDrawingBufferSize(new THREE.Vector2());
+  const s=[cam.matrixWorld.elements.map(v=>v.toFixed(3)),size.x,size.y,iso?iso.uuid:"",slicing?sliceT.toFixed(3):"-"].join();
+  if(s!==sig){sig=s;[front,back,acc].forEach(x=>x.setSize(size.x,size.y));
+   const vis=meshes.map(o=>[o.visible,o.material]);marks.visible=floor.visible=ring.visible=false;R.shadowMap.autoUpdate=false;
+   R.setRenderTarget(acc);R.setClearColor(0,1);R.clear();
+   const spec=MOD[modality]||MOD.xray;
+   [dB,dF].forEach(m=>{m.clippingPlanes=slicing?slicePlanes():null;m.needsUpdate=true});
+   const groups=[...spec.mu.map(([l,mu])=>[o=>o.userData.layer==l&&!AIR.test(o.userData.name),mu]),[o=>AIR.test(o.userData.name),.12]];
+   for(const [test,mu] of groups){for(const [m,target] of [[dB,back],[dF,front]]){meshes.forEach(o=>o.visible=(!iso||o===iso)&&test(o));S.overrideMaterial=m;R.setRenderTarget(target);R.setClearColor(0,0);R.clear();R.render(S,cam)}
+    S.overrideMaterial=null;aM.uniforms.mu.value=mu;R.setRenderTarget(acc);R.autoClear=false;R.render(aS,qc);R.autoClear=true}
+   [dB,dF].forEach(m=>{m.clippingPlanes=null});
+   meshes.forEach((o,i)=>o.visible=vis[i][0]);marks.visible=floor.visible=ring.visible=true;R.shadowMap.autoUpdate=true;R.setRenderTarget(null)}
+  let top=Math.round(innerHeight*sv),bot=0,left=0,right=innerWidth;
+  /* a collimated field is a thin part seen through the whole body: it needs its own gain */
+  const spec2=MOD[modality]||MOD.xray;
+  oM.uniforms.g.value=bandFocus?spec2.g:spec2.g*.85;oM.uniforms.k.value=spec2.k;
+  if(bandFocus){const bb=bandOf(bandFocus);if(bb){top=Math.min(innerHeight,Math.round(bb[1]));bot=Math.max(0,Math.round(bb[0]));left=Math.round(bb[2]);right=Math.round(bb[3])}}
+  /* the field's top edge must clear the view rail, the same way the readout does */
+  const rb=railBottom();if(rb>0&&top<rb+4)top=Math.min(innerHeight-2,rb+4);
+  const band=Math.max(0,top-bot),wide=Math.max(0,right-left);
+  showFilmFrame(left,top,wide,band);
+  if(band>0&&wide>0){R.setScissorTest(true);R.setScissor(left,innerHeight-top,wide,band);R.setClearColor(0x03070a,1);R.clear();R.autoClear=false;R.render(oS,qc);R.autoClear=true;R.setScissorTest(false)}}
+ /* v232: the one model's public surface. Every tool panel drives the student's own selection,
+    camera and layers through this; no tool loads a model of its own. */
+ /* the selected part's own rectangle on screen: its projected vertices, trimmed of stray
+    outliers, so the field encloses the part itself and not the empty corners of its box */
+ const _bp=new THREE.Vector3(),_bv=new THREE.Vector3();
+ /* v369: a collimated field can now be several meshes (a chest is two rib cages), so the few places
+   that read the field as one mesh go through these */
+const bfList=o=>(Array.isArray(o)?o:[o]).filter(Boolean);
+const bfBox=o=>{const b=new THREE.Box3();bfList(o).forEach(x=>b.expandByObject(x));return b};
+const bfName=o=>Array.isArray(o)?bfList(o).map(x=>x.userData.name).join("+"):((o&&o.userData.name)||"");
+const bfVerts=o=>bfList(o).reduce((n,x)=>n+((x&&x.geometry&&x.geometry.attributes&&x.geometry.attributes.position)?x.geometry.attributes.position.count:0),0);
+/* v368: a frame can be one part or several (a chest is both rib cages, an elbow is two bones),
+   so the band takes a list and pools their vertices */
+const bandOf=o=>{const xs=[],ys=[];const objs=(Array.isArray(o)?o:[o]).filter(Boolean);
+  if(!objs.length)return null;
+  const put=()=>{_bv.copy(_bp).project(cam);const px=(_bv.x+1)/2*innerWidth,py=(1-_bv.y)/2*innerHeight;
+   if(isFinite(px)&&isFinite(py)){xs.push(px);ys.push(py)}};
+  objs.forEach(ob=>{ob.updateWorldMatrix(true,true);
+   ob.traverse(m=>{const g=m.isMesh&&m.geometry&&m.geometry.attributes&&m.geometry.attributes.position;if(!g)return;
+    const pos=g,step=Math.max(1,Math.floor(pos.count/600));
+    for(let i=0;i<pos.count;i+=step){_bp.set(pos.getX(i),pos.getY(i),pos.getZ(i)).applyMatrix4(m.matrixWorld);put()}})});
+  if(!xs.length){const bb=new THREE.Box3();objs.forEach(ob=>bb.expandByObject(ob));
+   for(const x of[bb.min.x,bb.max.x])for(const y of[bb.min.y,bb.max.y])for(const z of[bb.min.z,bb.max.z]){_bp.set(x,y,z);put()}}
+  if(!xs.length)return null;
+  /* 2nd and 98th percentile: a handful of stray vertices cannot stretch the field */
+  xs.sort((a,b)=>a-b);ys.sort((a,b)=>a-b);
+  const q=(arr,f)=>arr[Math.min(arr.length-1,Math.max(0,Math.round((arr.length-1)*f)))];
+  const x0=q(xs,.02),x1=q(xs,.98),y0=q(ys,.02),y1=q(ys,.98);
+  const my=Math.max(10,(y1-y0)*.12),mx=Math.max(10,(x1-x0)*.12);
+  return[Math.max(0,y0-my),Math.min(innerHeight,y1+my),Math.max(0,x0-mx),Math.min(innerWidth,x1+mx)]};
+ /* v232: a cut plane. The model is a surface, so a plane through it shows the surface where
+    the plane passes: a section of the mesh, not a voxel slice. The near half is taken away so the
+    student looks into the body, and the plane follows the camera as they turn it. */
+ const sliceA=new THREE.Plane(new THREE.Vector3(0,0,-1),0),sliceB=new THREE.Plane(new THREE.Vector3(0,0,1),0),sliceC=new THREE.Vector3(0,.93,0);
+ let slicing=false,sliceT=.5,sliceExt=1.8;
+ const sliceSetup=()=>{const f=iso||pick;
+  if(f){const b=new THREE.Box3().setFromObject(f);sliceC.copy(b.getCenter(new THREE.Vector3()));sliceExt=Math.max(.2,b.getSize(new THREE.Vector3()).length())}
+  else{sliceC.set(0,.93,0);sliceExt=1.8}};
+ const slicePlane=()=>{const d=new THREE.Vector3();cam.getWorldDirection(d);
+  const c=sliceC.clone().add(d.clone().multiplyScalar((sliceT-.5)*sliceExt*.9)),half=Math.max(.004,sliceExt*.022);
+  sliceA.setFromNormalAndCoplanarPoint(d,c.clone().add(d.clone().multiplyScalar(-half)));
+  sliceB.setFromNormalAndCoplanarPoint(d.clone().negate(),c.clone().add(d.clone().multiplyScalar(half)))};
+ /* the model itself stays whole; the cut lives in the film pass, so a student sees the body and the section together */
+ const slicePlanes=()=>[sliceA,sliceB];
+ /* a black film on a light page reads as a seam unless it is framed like a film */
+ const filmFrame=$("filmframe");
+ const showFilmFrame=(l,t,w,h)=>{if(!filmFrame)return;filmFrame.style.display="block";filmFrame.style.left=l+"px";filmFrame.style.top=(t-h)+"px";filmFrame.style.width=w+"px";filmFrame.style.height=h+"px"};
+ const hideFilmFrame=()=>{if(filmFrame)filmFrame.style.display="none"};
+ let railB=0,railT=0;
+ const railBottom=()=>{if(!document.body.classList.contains("tool"))return 0;const el=$("tools");if(!el)return 0;
+  const now=performance.now();if(now-railT>300){railB=el.getBoundingClientRect().bottom;railT=now}return railB};
+ const sysOf=n=>(STRUCTURES[n]&&STRUCTURES[n].sys)||"";
+ /* v232: an open panel covers part of the screen, so a framed part is shifted into the free strip.
+    The inset is measured from the panel itself, the same way the layer bar's height is measured. */
+ const panelInset=()=>{
+  const dr=$("drawer");
+  if(dr&&document.body.classList.contains("tool")){
+   const r=dr.getBoundingClientRect();
+   if(r.height>0)return innerWidth>=900?{x:Math.max(0,innerWidth-r.left),y:0}:{x:0,y:Math.max(0,innerHeight-r.top)};
+  }
+  /* v260: the organ sheet is a panel too. It is a left column on a wide screen and a bottom sheet
+     on a phone, and a pick made while it is open used to be framed for the whole screen, so the
+     organ sat behind the sheet instead of in the strip that is actually visible. */
+  /* v264: the part card is a panel too, and on a phone it is a bottom card that covers the lower
+     half of the screen. A pick framed for the whole screen put the part behind the card, so the
+     highlight was drawn where nobody could see it and the tap read as "it did not light up". */
+  const cd=$("card");
+  if(cd&&cd.classList.contains("on")){
+   const r=cd.getBoundingClientRect();
+   if(r.height>0&&r.top>innerHeight*0.3)return{x:0,y:Math.max(0,innerHeight-r.top)};
+  }
+  const sh=$("shleft");
+  if(sh&&document.body.classList.contains("sheet3")){
+   const r=sh.getBoundingClientRect();
+   /* only the phone shape needs this: there the sheet is a bottom sheet and the free strip is what
+      is left above it. On a wide screen the sheet is a left column and the part already sits in the
+      middle, clear of it, so shifting there only pushed the body under the right-hand panels. */
+   if(r.height>0&&r.top>innerHeight*0.3)return{x:0,y:Math.max(0,innerHeight-r.top)};
+  }
+  return{x:0,y:0}};
+ const frameOffset=d=>{const ins=panelInset();if(!ins.x&&!ins.y)return{x:0,y:0};
+  const visH=2*d*Math.tan(cam.fov*PI/360),visW=visH*cam.aspect;
+  return{x:ins.x/2/innerWidth*visW,y:ins.y/2/innerHeight*visH}};
+ /* with a panel open the free strip is shorter, so the camera backs off enough for the whole
+    part to sit in that strip rather than being cut by the panel's edge */
+ const fitDistance=r=>{const ins=panelInset();
+  const free=ins.y>0?Math.max(.3,(innerHeight-ins.y)/innerHeight):(ins.x>0?Math.max(.4,(innerWidth-ins.x)/innerWidth):1);
+  const need=r/.68/free;
+  return need/(2*Math.tan(cam.fov*PI/360))};
+ window.__dbg={R:()=>R,S:()=>S,meshes:()=>meshes,cam:()=>cam};
+ /* v243: one selection. A search hit names an organ from data.json, the model knows it by mesh
+  name, so this is the single place the two are joined; the store then carries it to every tool. */
+ window.RadiEyeSelectOrgan=function(id){
+  if(!parts.size||!id)return false;
+  const names=[...parts.keys()];
+  let hit=names.filter(n=>n===id);
+  if(!hit.length){const s=id.replace(/s$/,"");hit=names.filter(n=>n===s||n.indexOf(s+"_")===0)}
+  if(!hit.length)return false;
+  return hit.length===1?window.RadiEye3D.select(hit[0]):window.RadiEye3D.selectMany(hit)};
+ let dentalP=null;
+ /* v373 poses-port: the joint stick lives on the main model now. The Body Lab's pose door calls this
+   first; only if it cannot open does the old poses frame get used. */
+window.RadiEyePoseOpen=function(){ try{ if(document.body.classList.contains("tool")){ var dc=document.getElementById("dclose"); if(dc&&typeof dc.onclick==="function"){dc.onclick();}else{document.body.classList.remove("tool");} } var card=document.getElementById("card"); if(card)card.classList.remove("on"); }catch(_e){} import("./js/pose-panel.js").then(function(m){ return m.open(); }).catch(function(e){ console.warn("pose panel:",e); }); return true; };
+window.RadiEyePoseClose=function(){ import("./js/pose-panel.js").then(function(m){ m.close(); }).catch(function(){}); };
+window.RadiEye3D={
+  /* v372 poses-port: the pose rig on the main model. Lazy: nothing is fetched or built until a pose
+     tool asks for it, so the anatomy screen costs the same as before for a reader who never poses. */
+  rig:async(onProgress)=>{
+    if(window.__rig)return window.__rig;
+    const m=await import("./js/rig.js");
+    window.__rig=m.makeRig({THREE:THREE,scene:S,gender:(window.RADIEYE_SEX==="female"?"female":"male"),markDirty:markDirty,
+      yieldUI:()=>new Promise(r=>requestAnimationFrame(()=>r()))});
+    const ok=await window.__rig.build(onProgress);
+    if(!ok)throw new Error("the pose rig could not be built");
+    return window.__rig;
+  },
+  selected:()=>pick?{name:pick.userData.name,label:label(pick.userData.name),sys:sysOf(pick.userData.name),layer:pick.userData.layer}:null,
+  parts:()=>[...parts].map(([n,o])=>({name:n,label:label(n),sys:sysOf(n)||o.userData.layer})),
+  /* v284: the dental layer. The body ships the teeth as one fused mesh, so a single tooth cannot be
+     put on the model; teeth.glb holds each tooth as its own mesh, named tooth_11 to tooth_48 in FDI
+     numbering. Loaded the first time the Teeth tool asks for it, never at load: it is 1.08 MB and
+     nothing else needs it. Returns the number of teeth added, 0 if the file did not load. */
+  dental:()=>{
+   if(!dentalP) dentalP=(async()=>{
+    try{
+     const g=await L.loadAsync("./models/v86/teeth.glb"), root=g.scene, add=[];
+     root.traverse(o=>{ if(o.isMesh && /^tooth_\d\d$/.test((o.name||"").trim())) add.push(o); });
+     const host=(parts.get("teeth")&&parts.get("teeth").parent)||body;
+     add.forEach(o=>{
+      const nm=o.name.trim();
+      if(!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+      o.material=new THREE.MeshStandardMaterial({color:C.skeleton,roughness:1,metalness:0});
+      o.userData.name=nm; o.userData.layer="skeleton";
+      host.add(o); parts.set(nm,o);
+     });
+     const fused=parts.get("teeth"); if(fused) fused.visible=false;
+     pubScene(); return add.length;
+    }catch(e){ return 0 }
+   })();
+   return dentalP;
+  },
+  select:n=>{const o=parts.get(n);if(o){select(o,true);return true}return false},
+  selectMany:names=>{
+   const list=(Array.isArray(names)?names:[names]).map(n=>parts.get(n)).filter(Boolean);
+   if(!list.length)return false;
+   stopSweep(true);const k=list[0].userData.layer;if(!want[k])document.querySelector('#sheet [data-t="'+k+'"]').click();
+   clear();pick=list[0];pickSet=new Set(list);paintCard();$("card").classList.add("on");
+   const box=new THREE.Box3();list.forEach(o=>box.expandByObject(o));
+   const c=box.getCenter(new THREE.Vector3()),r=box.getSize(new THREE.Vector3()).length();
+   const d=pickDist(r),fo=frameOffset(d),aim=c.clone();aim.x-=fo.x;aim.y-=fo.y;
+   frameD=d;goal={t:aim,p:aim.clone().add(new THREE.Vector3(0,0,1).multiplyScalar(d))};
+   bandFocus=null;selSubs.forEach(f=>{try{f(pick)}catch(e){}});pubScene();return true},
+  selectedNames:()=>[...pickSet].map(o=>o.userData.name),
+  clear:()=>clear(),
+  layers:()=>({...want}),
+  setLayer:(k,v)=>{const b=document.querySelector('#sheet [data-t="'+k+'"]');if(b&&(b.getAttribute("aria-pressed")=="true")!=!!v)b.click()},
+  camera:()=>({pos:cam.position.toArray(),target:ctl.target.toArray()}),
+  /* the projection's own view, framed on the part in hand; layers are left exactly as they are */
+  /* v368: name is the projection's own frame - a part name or a list of them. It is framed close,
+     because a wrist is a wrist whatever else is on screen; with no name the old loose framing stays,
+     so tapping a part on the model still behaves as it did. */
+project:(az,el,name,key,pad)=>{
+   let focus=null,box=null;
+   if(Array.isArray(name)){const list=name.map(n=>typeof n=="string"?parts.get(n):n).filter(Boolean);focus=list.length?list:null}
+   else focus=name?(typeof name=="string"?parts.get(name):name):(iso||pick);
+   if(focus){box=new THREE.Box3();
+    if(Array.isArray(focus)){focus.forEach(o=>box.expandByObject(o));if(box.isEmpty())box=null}
+    else box.setFromObject(focus)}
+   const target=box?box.getCenter(new THREE.Vector3()):ctl.target.clone();
+   const r=box?Math.max(.1,box.getSize(new THREE.Vector3()).length()):1;
+   /* framed so the part reads with its surroundings, and on a phone it sits above the drawer */
+   /* a named region is fitted on its longest side, not on the box diagonal: the diagonal is about
+     1.7x the longest side, which framed a wrist from far enough to keep the whole body in shot */
+   const sz=box?box.getSize(new THREE.Vector3()):null;
+   const rn=sz?Math.max(sz.x,sz.y,sz.z):r;
+   const d=(name?Math.max(.5,Math.min(6,fitDistance(rn)*1.15)):Math.max(2.6,Math.min(9,Math.max(r*4.2,fitDistance(r)))))*(pad>0?pad:1),A=az*PI/180,E=(el||0)*PI/180;
+   const aim=target.clone();const fo=frameOffset(d);aim.x-=fo.x;aim.y-=fo.y;frameD=d;
+   goal={t:aim,p:aim.clone().add(new THREE.Vector3(Math.sin(A)*Math.cos(E),Math.sin(E),Math.cos(A)*Math.cos(E)).multiplyScalar(d))};
+   bandFocus=focus||null;if(!(sv>0))setSweep(1,true);if(key)SCENE.set({projection:key},"model");return true},
+  collimate:()=>bandFocus?bandOf(bandFocus):null,
+  /* v232: 3D imaging. The modality changes the weighting of the one accumulation pass;
+     with nothing selected the field covers the whole body instead of a part. */
+  setModality:m=>{if(!MOD[m])return false;modality=m;bandFocus=iso||pick||null;if(!(sv>0))setSweep(1,true);pubScene();return true},
+  repaint:()=>{paintCard()},
+  modality:()=>modality,
+  sliceOn:v=>{slicing=!!v;if(slicing){sliceSetup();slicePlane();bandFocus=iso||pick||null;setSweep(1,true)}else{bandFocus=null}pubScene();return slicing},
+  sliceDepth:t=>{sliceT=Math.max(0,Math.min(1,+t||0));slicePlane();pubScene();return sliceT},
+  slice:()=>({on:slicing,depth:sliceT}),
+  bounds:()=>{if(!bandFocus)return null;const b=bfBox(bandFocus),c=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3());return{name:bfName(bandFocus),min:b.min.toArray().map(v=>+v.toFixed(3)),max:b.max.toArray().map(v=>+v.toFixed(3)),size:z.toArray().map(v=>+v.toFixed(3)),verts:bfVerts(bandFocus)}},
+  reset:()=>{bandFocus=null;resetView()},
+  reframe:()=>{const focus=iso||pick;if(!focus)return false;
+   const box=new THREE.Box3().setFromObject(focus),t=box.getCenter(new THREE.Vector3());
+   const r=box.getSize(new THREE.Vector3()).length();
+   const d=Math.max(frameD||cam.position.distanceTo(ctl.target),fitDistance(r)),dir=cam.position.clone().sub(ctl.target).normalize();
+   const fo=frameOffset(d),aim=t.clone();aim.x-=fo.x;aim.y-=fo.y;
+   goal={t:aim,p:aim.clone().add(dir.multiplyScalar(d))};return true},
+  onSelect:f=>{selSubs.push(f);return selSubs.length},
+  onLayers:f=>{laySubs.push(f);return laySubs.length},
+  setOpacity:(k,v)=>{if(!(k in want))return false;const x=Math.max(0,Math.min(1,+v||0));want[k]=x;
+   const b=document.querySelector('#sheet [data-t="'+k+'"]');if(b)b.setAttribute("aria-pressed",x>0?"true":"false");
+   laySubs.forEach(f=>{try{f()}catch(e){}});pubScene();return true},
+  onlyLayer:k=>{if(!(k in want))return false;Object.keys(want).forEach(x=>{want[x]=x===k?(x=="skin"?.1:1):0;
+   const b=document.querySelector('#sheet [data-t="'+x+'"]');if(b)b.setAttribute("aria-pressed",x===k?"true":"false")});
+   laySubs.forEach(f=>{try{f()}catch(e){}});pubScene();return true}
+ };
+ /* v259: the seed keeps an organ the record already holds. Opening the organ sheet from a search hit
+    starts the 3D engine, and the seed used to write organ:null there, which left the sheet with no
+    picture on that route while the tap route (engine already up) showed one. */
+ const seeded=SCENE.get();
+ SCENE.set({structure:pick?pick.userData.name:seeded.structure,organ:pick?organOfName(pick.userData.name):seeded.organ,layers:{...want},view:modality,
+  camera:camAngles(),cut:{on:!!(slicing||sv>0),level:+(slicing?sliceT:sv).toFixed(3)},projection:null,pose:null},"seed");
+ window.RadiEyeScene=()=>SCENE.get();
+ let last=performance.now(),firstFrame=false,dirty=true;
+ /* v240: a phone that is not being touched is not being drawn. Anything that can change the
+    picture marks the frame dirty; without a mark the loop returns before touching the GPU,
+    which is what keeps an idle anatomy screen from heating the device. */
+ const markDirty=()=>{dirty=true};
+ addEventListener("pointerdown",markDirty,true);addEventListener("pointermove",e=>{if(e.buttons)dirty=true},true);
+ addEventListener("wheel",markDirty,{passive:true});addEventListener("keydown",markDirty);addEventListener("resize",markDirty);
+ ctl.addEventListener("change",markDirty);
+ (function tick(now){requestAnimationFrame(tick);const raw=Math.min(.5,(now-last)/1000||0),dt=Math.min(raw,.05);last=now||last;if(paused)return;if(screen==="home"){last=now||last;return}
+ let work=dirty||!!goal||ctl.autoRotate||sv>0||!!bandFocus||slicing||measuring;dirty=false;
+  if(goal){/* v239: one duration-based ease instead of a per-frame lerp, so a move starts slow
+   and settles in about 700 ms without overshoot. Reduced motion snaps in one frame. */
+  const tnow=now||performance.now();
+  if(goal._t0===undefined){goal._t0=tnow;goal._ft=ctl.target.clone();goal._fp=cam.position.clone()}
+  const p=REDUCED()?1:Math.min(1,(tnow-goal._t0)/CAM_MS);
+  const e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+  ctl.target.copy(goal._ft).lerp(goal.t,e);cam.position.copy(goal._fp).lerp(goal.p,e);
+  if(p>=1){goal=null;pubScene()}}
+  const focus=iso||pick,focusOn=o=>iso?o===iso:(pickSet.size>1?pickSet.has(o):o===focus);
+  meshes.forEach(o=>{const m=o.material,l=o.userData.layer;
+   if(m.opacity!==undefined&&m.userData._o===undefined)m.userData._o=m.opacity;
+   /* the chosen part stays solid and everything else fades, so it cannot hide behind another layer */
+   const near=Math.max(0,Math.min(1,(cam.position.distanceTo(ctl.target)-1.15)/2.2)); /* 1 far, 0 close */
+   const to=iso?(o===iso?1:0):!focus?want[l]:focusOn(o)?1:Math.min(want[l],(l=="skin"?.05:.13)*(focus?(0.4+0.6*near):1));
+   /* v313: the muscle set carries no muscles of the head, face or neck, so the muscle view left the
+      head empty. The skull and the mandible stay solid whenever the skin is off and the muscles are on,
+      so the figure still reads as a person. Nothing else changes. */
+   const headBone=(l==="skeleton")&&/^(skull|mandible)$/.test(o.name||"");
+   const muscleView=!focus&&!iso&&want.muscles>0&&!(want.skin>0);
+   const t2=headBone&&muscleView?1:to;
+   if(Math.abs(t2-m.opacity)>0.003)work=true;
+   m.opacity+=(t2-m.opacity)*Math.min(1,(raw||0)*7.2);o.visible=m.opacity>.02;m.depthWrite=m.opacity>.9;o.renderOrder=focusOn(o)?0:1;
+   if(t2>=0.999&&m.opacity>0.995){if(m.transparent){m.transparent=false;m.needsUpdate=true}}
+   else if(!m.transparent){m.transparent=true;m.needsUpdate=true}
+   m.emissive.setHex(focusOn(o)?(document.documentElement.classList.contains("day")?0x2e7f98:0x1f5f74):0)});
+  if(k<1){k=Math.min(1,k+dt/1.6);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;sv=k>=1?st:from+(st-from)*e}
+  if(slicing)slicePlane();
+  if(!work&&firstFrame)return;
+  ctl.update();R.setClearColor(0,0);R.render(S,cam);if(!firstFrame){firstFrame=true;document.body.classList.add("ready");document.dispatchEvent(new Event("radeye-first-frame"))}if(sv>0||bandFocus)film();
+  line.style.display=sv>0&&!bandFocus?"block":"none";line.style.top=Math.min(sv,.995)*innerHeight+"px"})()}
+let started=null;
+function begin(){if(!started)started=start().catch(e=>{console.error(e);const m=$("msg");if(m){m.style.display="";m.dataset.t="fail";m.textContent=t("fail")}throw e});return started}
+function need3D(){if(!started){const m=$("msg");if(m){m.style.display="";m.dataset.t="loading";m.textContent=t("loading")}}
+ return begin().then(()=>{started=started||Promise.resolve();return true})}
+/* the still steps aside the moment the real model has drawn its first frame */
+document.addEventListener("radeye-first-frame",()=>document.body.classList.add("ready"),{once:true});
+/* v251: the model switch is a page load with ?sex=, and it used to land back on the start screen
+   with nothing to say what had happened. A sex in the URL goes straight to the body, which also
+   starts the model loading instead of waiting for a tap that the visitor already made. */
+if(new URLSearchParams(location.search).get("sex")){setTimeout(()=>{if(screen==="welcome")go("anat")},0)}
+
+/* ---- his circle menu: one circle per tool, kept as it was ---- */
+/* v236: five circles, the way he grouped them. A circle opens a group, not a tool, so the
+   menu cannot grow back into a wall of icons; every row inside a group opens something real
+   on the one body, or says plainly that it is the old screen. */
+const CIRCLES=[
+ {k:"lab3d",ic:"M9 3h6M10 3v6L4 20h16L14 9V3M7 15h10",t:"3D anatomy lab"},
+ {k:"imaging",ic:"M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10",t:"Imaging"},
+ {k:"radiation",ic:"M12 12m-3 0a3 3 0 106 0a3 3 0 10-6 0M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1",t:"Radiation"},
+ {k:"cases",ic:"M7 5h10v14H7zM9 3h6v4H9zM10 10h4M10 14h4",t:"Cases"},
+ {k:"learning",ic:"M4 6h7v13H4zM13 6h7v13h-7zM4 6l8-3 8 3",t:"Learning"},
+ {k:"progress",ic:"M4 20V9M10 20V4M16 20v-7M22 20H2",t:"Progress"}
+];
+const GROUP_MENU={
+ lab3d:{t:"3D anatomy lab",items:[["lab3","Body Lab","Layers, poses and dissection"],["positioning","Imaging positions","Projections and what each one shows"],["lab","Imaging lab","Practise positioning on the body"],["poses","Positions and poses","Move the body through its normal ranges"],["sheet","Organ sheet","One organ at a time, on the model"],["dissect","Dissection","Peel from skin to the deep structures"],["muscle","Muscle atlas","Muscles by region and action"],["teeth","Teeth","Dental anatomy and numbering"]]},
+ radiation:{t:"Radiation",items:[["radiation","Dose per study","Dose for each study, with a kVp and mAs simulator"]]},
+ imaging:{t:"Imaging",items:[["imaging","X-ray, CT and MRI","See the selection in the modality you pick"],["ladders","Modality ladders","Step through the sequence for a finding"],["dicom","DICOM viewer","Open a scan from this device"],["measure","Measurements","Measure on the model"]]},
+ cases:{t:"Cases",items:[["cases","Cases","Worked cases and their findings"],["spotter","Spotter","Find the abnormality on the model"]]},
+ learning:{t:"Learning",items:[["quiz","Quiz","Questions with the answer explained"],["topics","Topics","Browse by subject"],["articles","Articles","Read and filter by topic"],["physio","Movement","Joints and normal ranges"]]},
+ progress:{t:"Progress",items:[["progress","Progress","What you have worked through"],["review","Review due","Questions to go back over"]]}
+};
+[...CIRCLES].forEach((c,n)=>{const b=document.createElement("button");b.style.setProperty("--n",n);
+ b.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+c.ic+'"/></svg></i><span></span>';
+ b.lastChild.textContent=c.t;b.lastChild.dataset.en=c.t;b.dataset.group=c.k;
+ b.onclick=()=>{showMenu(false);openGroup(c.k)};$("bubbles").append(b)});
+window.__radieyeT=t;
+(function(){var m=document.getElementById("menu");if(!m)return;var p=document.createElement("p");p.id="buildstamp";p.textContent="Build "+(window.RADIEYE_BUILD||"unknown");p.style.cssText="margin:8px 14px 14px;font-size:10.5px;line-height:1.35;color:#7f96a3;letter-spacing:.02em";m.appendChild(p);})();
+function trAll(){Q("[data-en]").forEach(function(e){var en=e.dataset.en;e.textContent=(T[lang]&&T[lang][en])||en})}
+function openGroup(k){
+ const g=GROUP_MENU[k];if(!g)return;
+ const a=window.RadiEye3D;
+ if(a&&a.parts&&a.parts().length){go("anat")}
+ document.body.classList.add("tool");
+ const t=$("dtitle"),b=$("dbody"),c=$("dclose");
+ if(t)t.textContent=(T[lang]&&T[lang][g.t])||g.t;
+ if(c)c.onclick=()=>{document.body.classList.remove("tool");const r=$("read");if(r)r.textContent="";if(window.RadiEye3D&&window.RadiEye3D.reframe)window.RadiEye3D.reframe()};
+ if(b){
+  b.innerHTML='<p class="dsel" data-en="'+(a?"On the one model":"The model loads when you enter")+'">'+(a?"On the one model":"The model loads when you enter")+'</p><div class="dlist">'+
+   g.items.map(it=>'<div class="drow"><b data-en="'+it[1]+'">'+it[1]+'</b><span class="sub" data-en="'+it[2]+'">'+it[2]+'</span>'+
+     '<button type="button" data-en="Open" data-go-tool="'+it[0]+'">Open</button></div>').join("")+'</div>'+
+   '<button type="button" id="dbackmenu" data-en="Back to the menu">Back to the menu</button>';
+  const bm=$("dbackmenu");if(bm)bm.onclick=()=>{document.body.classList.remove("tool");showMenu(true)};
+  trAll();
+  b.querySelectorAll("[data-go-tool]").forEach(btn=>btn.onclick=()=>{
+   const key=btn.getAttribute("data-go-tool");
+   if(key=="sex"){switchBody(SEX==="male"?"female":"male",false);return}
+   if(window.RadiEyeTools&&window.RadiEyeTools[key]&&window.RadiEye3D){open_(key);return}
+   document.body.classList.remove("tool");open_(key);
+  });
+ }
+}
+Q("[data-grp]").forEach(b=>b.onclick=()=>{showMenu(false);openGroup(b.getAttribute("data-grp"))});
+function showMenu(on){var m=$("menu");
+ /* v242: the dialog lived inside the splash overlay, which is display:none once the site is
+    open, so on a phone the only route to the six header groups opened an invisible box.
+    Move it out to the body the first time it is needed. */
+ if(m&&m.parentElement!==document.body)document.body.appendChild(m);
+ m.hidden=!on;$("mb").setAttribute("aria-expanded",on);(on?$("mc"):$("mb")).focus()}
+$("mb").onclick=()=>showMenu(true);$("mc").onclick=()=>showMenu(false);
+$("menu").onclick=e=>{if(e.target.id=="menu"||e.target.id=="bubbles")showMenu(false)};
+addEventListener("keydown",e=>{if(e.key=="Escape"&&!$("menu").hidden)showMenu(false)});
+
+if("serviceWorker" in navigator&&location.protocol!="file:"){
+ const had=navigator.serviceWorker.controller;let reloading=false;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||reloading)return;reloading=true;location.reload()});
+ navigator.serviceWorker.register("./sw.js").then(reg=>{
+  const kick=()=>{if(reg.waiting)reg.waiting.postMessage({type:"SKIP_WAITING"})};
+  kick();
+  reg.addEventListener("updatefound",()=>{const w=reg.installing;if(!w)return;
+   w.addEventListener("statechange",()=>{if(w.state==="installed")kick()})});
+  /* a tab left open all day still gets the new build */
+  setInterval(()=>{reg.update().catch(()=>{})},30*60*1000);
+  addEventListener("online",()=>reg.update().catch(()=>{}));
+ }).catch(()=>{})}
+</script><script src="./js/tracks.js"></script>
+<!-- feedback: one launcher and an empty panel; js/feedback.js builds the conversation and the report -->
+<div id="fbroot">
+  <button id="fblaunch" type="button" aria-expanded="false" aria-controls="fbpanel">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.6-4.3A8 8 0 0 1 13 4a8 8 0 0 1 8 8Z"/><path d="M9 11h.01M13 11h.01M17 11h.01"/></svg>
+    <span>Help</span>
+  </button>
+  <section id="fbpanel" role="dialog" aria-label="RadiEye help" hidden></section>
+</div>
+<script src="./js/feedback.js" defer></script>
+<script>
+(function () {
+  if (!(document.currentScript && true)) {}
+  var m = /[?&]sex=(male|female)\b/.exec(location.search) || [];
+  if (m[1] !== "female" || /[?&]rig=1\b/.test(location.search)) return;
+  function say(el) {
+    var ar = document.documentElement.lang === "ar" || document.documentElement.getAttribute("dir") === "rtl";
+    el.textContent = ar ? "هذا الرابط يطلب النموذج الأنثوي، وهو غير جاهز للعرض بعد، لذا يظهر النموذج الذكوري."
+      : "This link asks for the female body, which is not ready to view yet, so the male body is shown.";
+    var x = el.querySelector("button");
+    if (x) x.setAttribute("aria-label", ar ? "إغلاق" : "Dismiss");
+  }
+  function put() {
+    var have = document.getElementById("sex-note");
+    if (have) { say(have); return; }
+    var b = document.createElement("div");
+    b.id = "sex-note"; b.setAttribute("role", "status");
+    b.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9999;" +
+      "padding:10px 42px 10px 12px;border-radius:12px;background:#10202f;color:#cfe3ea;border:1px solid rgba(127,201,220,.35);" +
+      "font:13px/1.4 system-ui,-apple-system,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45)";
+    var x = document.createElement("button");
+    x.type = "button"; x.textContent = "\u2715"; 
+    x.style.cssText = "position:absolute;top:4px;right:6px;background:none;border:0;color:#9fb6c2;font-size:16px;line-height:1;padding:8px;cursor:pointer";
+    x.onclick = function () { b.remove(); };
+    b.appendChild(x);
+    document.documentElement.appendChild(b);
+    say(b);
+  }
+  put();
+  addEventListener("DOMContentLoaded", put);
+  setTimeout(put, 2000);
+})();
+</script>
+<style>
+/* v357: with a tool open, the tool owns the phone. The landing header was still drawn above the frame
+   (96px of it) with a sliver of the landing's own panel showing under the logo, so the old screen
+   looked like it was bleeding through the tool and the tool lost a fifth of the screen to it. The
+   frame's own header carries the way back ("Back to the model"), so the landing chrome goes while a
+   tool is open and comes back the moment the frame closes. */
+@media (max-width:820px){
+  body.frtool #hd{display:none}
+  body.frtool #fr{inset:0;height:100dvh;border-radius:0}
+}
+
+/* v357: the Body Lab stacked the way out, the mode strip and the sheet in one column pinned to the
+   bottom, so the column started at y=348 of an 844px phone and the body was a 266px band with its
+   legs behind the panel. The way out and the six modes are one bar at the bottom now, and the sheet
+   opens over the model only when a mode is tapped. Measured at 390x844: the model's band goes from
+   82-348 (266px) to 82-792 (710px). Nothing here touches the renderer: the canvas and the camera are
+   exactly as they were. */
+@media (max-width:820px){
+  #lab3:not([hidden]){display:block;padding:0}
+  /* the landing's layer rail sat behind the sheet; with the sheet shut it would float over the body */
+  html[data-lab="1"] #sheet{display:none}
+  /* the way out, at the start of the same bar the modes sit in */
+  #labback{position:absolute;top:auto;left:0;bottom:0;width:56px;
+    height:calc(56px + env(safe-area-inset-bottom,0px));padding:0 0 env(safe-area-inset-bottom,0px);
+    min-height:0;margin:0;justify-content:center;font-size:0;
+    border:0;border-top:1px solid var(--line);border-radius:22px 0 0 0;background:var(--bg);z-index:7}
+  #labback::before{content:"←";font-size:19px;line-height:1;color:var(--acc,#5cc4e0)}
+  #labnav{position:absolute;left:56px;right:0;bottom:0;height:calc(56px + env(safe-area-inset-bottom,0px));
+    margin:0;padding:0 6px env(safe-area-inset-bottom,0px);display:flex;align-items:stretch;gap:2px;
+    overflow-x:auto;border-top:1px solid var(--line);border-radius:0 22px 0 0;background:var(--bg);z-index:7}
+  #labnav .tool{flex:0 0 auto;height:100%;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:3px;font-size:9.5px}
+  #labnav .tool .ic{width:22px;height:22px}
+  /* the sheet: shut until a mode is tapped, then it comes up over the model with its own scroll */
+  #labmain{position:absolute;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));
+    max-height:0;overflow:hidden;margin:0;padding:0;border:0;border-radius:0;background:var(--bg);
+    z-index:6;transition:max-height .24s ease}
+  body.labopen #labmain{max-height:52dvh;overflow:auto;padding:14px 16px;border-top:1px solid var(--line)}
+  #labnote{position:absolute;left:10px;right:10px;top:auto;
+    bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:8}
+}
+
+/* v358: back is a gesture on a phone. The visible "Back to model" controls came out - the frame's
+   own header, the drawer's, and the lab's arrow - and the way back is a swipe in from the edge.
+   The strip is 22px and only arms when there is something to go back to; a pointer that starts
+   there is swallowed so the body does not start turning under the swipe, and a vertical drag in
+   the strip is released at once so the page still scrolls. The armed edge follows the document's
+   direction: the start edge, left in English, right in Arabic. */
+@media (max-width:820px){
+  body.frtool #fx{display:none}
+  #dclose{display:none}
+  #labback{display:none}
+  #labnav{left:0;border-radius:22px 22px 0 0}
+}
+</style>
+<script>
+/* v357: the lab's sheet opens from its own mode strip, so the body is the screen until a mode is
+   asked for. The strip is rebuilt on every render, so the listener sits on the strip itself; the
+   same mode tapped again shuts the sheet, and leaving the lab clears the state. */
+(function () {
+  function wire() {
+    var nav = document.getElementById("labnav");
+    if (!nav || nav.__labwire) return !!nav;
+    nav.__labwire = true;
+    nav.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("[data-lab-mode]") : null;
+      if (!b) return;
+      var open = document.body.classList.contains("labopen");
+      var active = b.getAttribute("aria-pressed") === "true";
+      document.body.classList.toggle("labopen", active ? !open : true);
+    }, true);
+    return true;
+  }
+  if (!wire()) {
+    var t = setInterval(function () { if (wire()) clearInterval(t); }, 400);
+    setTimeout(function () { clearInterval(t); }, 60000);
+  }
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.closest && e.target.closest("#labback")) document.body.classList.remove("labopen");
+  }, true);
+  new MutationObserver(function () {
+    if (document.body.classList.contains("labopen") && !document.body.classList.contains("lab3")) document.body.classList.remove("labopen");
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+})();
+/* v360: back is a fast flick from anywhere on the screen, not a swipe in a 22px strip. A flick is
+   a horizontal gesture that covers ground quickly: at least 24px, at least 1.6x more horizontal
+   than vertical, in the back direction for the document's direction, at 0.5 px/ms or faster. It
+   only arms when there is something to go back to, so on the plain model screen a drag still turns
+   the body. The moment the gesture qualifies it is swallowed, so the body stops turning on the way
+   out, and a second finger cancels it so a pinch never goes back. */
+(function () {
+  var MIN_DIST = 24, MIN_SPEED = 0.5, RATIO = 1.6, WINDOW = 80;
+  function rtl() { return (document.documentElement.getAttribute("dir") || "").toLowerCase() === "rtl"; }
+  function side() { return rtl() ? "right" : "left"; }
+  function go() {
+    if (document.body.classList.contains("lab3") && window.RadiEyeTools && window.RadiEyeTools.lab3) {
+      return function () { window.RadiEyeTools.lab3.close(); };
+    }
+    var fr = document.getElementById("fr");
+    if (fr && !fr.hidden) return function () { var x = document.getElementById("fx"); if (x) x.click(); };
+    if (document.body.classList.contains("tool")) return function () { var d = document.getElementById("dclose"); if (d) d.click(); };
+    var m = document.getElementById("menu");
+    if (m && !m.hidden) return function () { var c = document.getElementById("mc"); if (c) c.click(); };
+    return null;
+  }
+  var id = null, sx = 0, sy = 0, lx = 0, lt = 0, t0 = 0, fired = false, act = null;
+  addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (id !== null) { fired = false; act = null; id = null; return; }   /* a second finger: a pinch, not a back */
+    var f = go();
+    if (!f) return;
+    id = e.pointerId; act = f; fired = false;
+    sx = lx = e.clientX; sy = e.clientY; lt = t0 = e.timeStamp;
+  }, true);
+  addEventListener("pointermove", function (e) {
+    if (e.pointerId !== id || !act) return;
+    var dx = e.clientX - sx, dy = e.clientY - sy;
+    var inward = side() === "left" ? dx : -dx;
+    var dt = e.timeStamp - lt, span = e.timeStamp - t0;
+    var speed = dt > 0 ? Math.abs(e.clientX - lx) / dt : 0;
+    lx = e.clientX; lt = e.timeStamp;
+    if (fired) { e.stopPropagation(); return; }
+    if (inward >= MIN_DIST && Math.abs(dx) > Math.abs(dy) * RATIO && speed >= MIN_SPEED && span <= 400) {
+      fired = true; e.stopPropagation();
+    }
+  }, true);
+  addEventListener("pointerup", function (e) {
+    if (e.pointerId !== id) return;
+    var f = fired ? act : null;
+    id = null; fired = false; act = null;
+    if (f) { e.stopPropagation(); f(); }
+  }, true);
+  addEventListener("pointercancel", function () { id = null; fired = false; act = null; }, true);
+})();
+/* v358: the tool frame covers the phone, so its swipes happen in its own document; it asks the
+   landing to take the step back, and only that frame may ask. */
+addEventListener("message", function (e) {
+  if (e.origin !== location.origin) return;
+  var fr = document.getElementById("fr");
+  if (!fr || fr.hidden) return;
+  var ifr = fr.querySelector("iframe");
+  if (!ifr || e.source !== ifr.contentWindow) return;
+  if (e.data && e.data.type === "radieye-back") { var x = document.getElementById("fx"); if (x) x.click(); }
+});
+</script>
+<script src="./js/share-state.js" defer></script>
+</body></html>
