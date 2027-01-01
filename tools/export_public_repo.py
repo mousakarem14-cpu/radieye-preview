@@ -14,6 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # Explicitly excluded from public deployment
 EXCLUDE_EXACT = {
     "data.json",
+    "backend/radieye.db",
+    ".env",
+    "review-console.html",
     "firestore.rules",
     "jsconfig.json",
     "review/R11-clinical-review-sheet.csv",
