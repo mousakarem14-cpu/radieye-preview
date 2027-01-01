@@ -8486,7 +8486,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     if (o.origin) {
       mBox.classList.remove("hide");
-      mBox.innerHTML = [["Layer", o.layer], ["Origin", arField(o, "origin")], ["Insertion", arField(o, "insertion")], ["Action", arField(o, "action")], ["Innervation", arField(o, "innervation")]]
+      mBox.innerHTML = [[window.arUI("Layer", "الطبقة"), o.layer], [window.arUI("Origin", "المنشأ"), arField(o, "origin")], [window.arUI("Insertion", "المرتكز"), arField(o, "insertion")], [window.arUI("Action", "الحركة"), arField(o, "action")], [window.arUI("Innervation", "التعصيب"), arField(o, "innervation")]]
         .filter(([, v]) => v)
         .map(([k, v]) => `<span><b>${esc(k)}</b></span><span>${esc(v)}</span>`)
         .join("");
