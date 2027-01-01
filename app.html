@@ -8721,6 +8721,19 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     return out;
   }
+  /* section headers: the app names each screen in English in its own markup; in Arabic the same
+     names come from here so a screen cannot be half-translated */
+  var AR_SECTION = {
+    "One case, several modalities": "حالة واحدة بعدة وسائل",
+    "Projections and error cases": "المساقط وحالات الخطأ",
+    "Joint ranges and body regions": "مدى المفاصل ومناطق الجسم",
+    "Core concepts": "المفاهيم الأساسية",
+    "Imaging positions": "وضعيات التصوير",
+    "Physiology": "الفسيولوجيا",
+    "Topics": "الموضوعات",
+    "Cases": "الحالات"
+  };
+  function arSection(txt) { return (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI && AR_SECTION[txt]) ? AR_SECTION[txt] : txt; }
   function renderSection(name) {
     window.RADIEYE_SECTION = name;
     lastSection = SECTION_LABELS[name] || name;
@@ -8733,7 +8746,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (name === "ladders") {
       lastSection = "Modality ladders";
       eyebrow.textContent = "Modality ladders";
-      title.textContent = "One case, several modalities";
+      title.textContent = arSection("One case, several modalities");
       list.innerHTML = '<p class="small">Loading the ladders…</p>';
       go("section");
       list.scrollTop = 0;
@@ -8742,7 +8755,7 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
     if (name === "positioning") {
-      eyebrow.textContent = "Imaging positions"; title.textContent = "Projections and error cases";
+      eyebrow.textContent = arSection("Imaging positions"); title.textContent = arSection("Projections and error cases");
       Object.entries(DATA.EX).forEach(([k, p]) => {
         const specs = (p.specs || []).map(([a, b]) => `<span>${esc(a)}</span><span>${esc(b)}</span>`).join("");
         html += item(i++, p.title, p.summary_en, `<div class="kv">${specs}</div><p><b>Criteria:</b> ${esc(p.criteria_en)}</p>${EX_POSE[k] ? `<p class="chips" style="margin-top:8px"><button class="chip" type="button" data-pose="${k}">Show pose in 3D</button><button class="chip" type="button" data-lab="${k}">See X-ray</button></p>` : ""}`);
@@ -8803,7 +8816,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
       };
     } else if (name === "physio") {
-      eyebrow.textContent = "Physiology"; title.textContent = "Joint ranges and body regions";
+      eyebrow.textContent = arSection("Physiology"); title.textContent = arSection("Joint ranges and body regions");
       const joints = Object.entries(DATA.PHYS_JOINTS).map(([key, j]) => ({ key, ...j }));
       html += item(i++, "Goniometry basics", "How to measure a joint angle", "<p>A goniometer has a centre (fulcrum), a fixed arm and a moving arm. Place the fulcrum over the joint's axis of motion, align the fixed arm with the bone that stays still and the moving arm with the bone that moves.</p><p>Measure at the start position, usually 0&deg; for a neutral joint, and again at the end of the range. Record the angle in degrees, keep the same position each time, and compare both sides when possible.</p>");
       joints.forEach((j) => {
@@ -8872,7 +8885,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (tIn) { tIn.addEventListener("input", updTemp); updTemp(); }
       };
     } else if (name === "topics") {
-      eyebrow.textContent = "Topics"; title.textContent = "Core concepts";
+      eyebrow.textContent = arSection("Topics"); title.textContent = arSection("Core concepts");
       html += `<p class="eyebrow eyebrow-row rise" style="--i:${i}">Structured learning paths</p>`;
       html += item(i++, "3-week starter study path", "Follow a focused sequence from core chest/abdomen to MSK",
         `<p><b>Week 1 — Chest &amp; Abdomen:</b> Explore Lungs, Heart, Liver, Kidneys &amp; Bowel, then practice PA/Lateral Chest and Erect Abdomen in the Projection Lab.</p>
@@ -8895,7 +8908,7 @@ document.addEventListener("DOMContentLoaded", function () {
       let casesDone = loadCasesDone();
       const caseSys = (c) => (c.organ && DATA.SYS[c.organ]) ? DATA.SYS[c.organ] : "General";
       const sysSet = ["All", ...new Set(DATA.CASES.map(caseSys))];
-      eyebrow.textContent = "Cases"; title.textContent = `Reading the image · ${casesDone.size}/${DATA.CASES.length} reviewed`;
+      eyebrow.textContent = arSection("Cases"); title.textContent = (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI) ? `قراءة الصورة · تمت مراجعة ${casesDone.size} من ${DATA.CASES.length}` : `Reading the image · ${casesDone.size}/${DATA.CASES.length} reviewed`;
       html += `<div class="chips cases-filter-row" style="margin:0 0 8px"><button class="chip" type="button" onclick="window.refreshRadiEyeFeed && window.refreshRadiEyeFeed()">Refresh live feed</button>${sysSet.map((s) => `<button class="chip${s === "All" ? " on" : ""}" type="button" data-case-filter="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
       DATA.CASES.forEach((c, idx) => {
         const sysName = caseSys(c);
@@ -12276,6 +12289,20 @@ window.showRadiEyeToast = function(msg) {
     } else {
       head = "RadiEye";
       tail = "Start from the body map";
+    }
+    /* the pill at the top of every screen names where you are; in Arabic it says it in Arabic */
+    var AR_PILL = {
+      "Interactive 3D": "المجسم التفاعلي",
+      "Organ map": "خريطة الأعضاء",
+      "Organ detail": "تفاصيل العضو",
+      "Learn": "التعلّم",
+      "Start from the body map": "ابدأ من خريطة الجسم",
+      "Whole body": "الجسم كاملًا"
+    };
+    if (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI) {
+      head = AR_PILL[head] || head;
+      tail = AR_PILL[tail] || tail;
+      if (screen.key === "map") tail = organs().length + " عضوًا";
     }
     main.textContent = head;
     sub.textContent = tail ? " · " + tail : "";
