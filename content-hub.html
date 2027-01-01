@@ -305,7 +305,62 @@
       btn.classList.add("active");
       ["physics","quiz","cases","artifacts"].forEach(k => $("pane-" + k).classList.toggle("hidden", k !== btn.dataset.tab));
     });
-    $("lang-btn").onclick = () => { lang = lang === "en" ? "ar" : "en"; renderAll(); };
+
+    /* the chrome of this page in Arabic. Units and technical terms (kVp, mAs, HU, SID, T1/T2, DICOM,
+       WW/WL, HVL) stay as they are; the content itself already carries its own Arabic fields. */
+    const CHROME_AR = {
+      "RadiEye Physics & Content Hub": "RadiEye — مركز الفيزياء والمحتوى",
+      "Pro Lab": "المختبر الاحترافي",
+      "Print": "طباعة",
+      "Physics Lab (33)": "مختبر الفيزياء (33)",
+      "Physics Quiz (25)": "اختبار الفيزياء (25)",
+      "Expanded Cases (20)": "حالات موسّعة (20)",
+      "Inverse Square Law + mAs": "قانون التربيع العكسي + mAs",
+      "d₁ (cm)": "d₁ (سم)",
+      "d₂ (cm)": "d₂ (سم)",
+      "CT Window (WW / WL)": "نافذة المقطعي (WW / WL)",
+      "Brain": "المخ",
+      "Stroke": "السكتة الدماغية",
+      "Lung": "الرئة",
+      "Bone": "العظم",
+      "Abd": "البطن",
+      "US Doppler Angle": "زاوية دوبلر في الموجات فوق الصوتية",
+      "Angle θ:": "الزاوية θ:",
+      "HVL Attenuation": "توهين نصف القيمة (HVL)",
+      "Thickness (x)": "السماكة (x)",
+      "CT Effective Dose": "الجرعة الفعّالة للمقطعي",
+      "Region": "المنطقة",
+      "Head (0.0021)": "الرأس (0.0021)",
+      "Neck (0.0059)": "الرقبة (0.0059)",
+      "Chest (0.014)": "الصدر (0.014)",
+      "Abd/Pelvis (0.015)": "البطن والحوض (0.015)",
+      "CT Hounsfield Units (HU) Scale": "مقياس وحدات هاونسفيلد (HU)",
+      "MRI Tissue Signal Cheat Sheet": "جدول إشارات الرنين المغناطيسي",
+      "5-min Exam": "اختبار 5 دقائق",
+      "Reset": "إعادة الضبط"
+    };
+    const chromeOrig = new Map();
+    function chromeCollect() {
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = w.nextNode())) {
+        const el = n.parentElement;
+        if (!el || el.closest("script,style,[dir=ltr]")) continue;
+        const t = n.nodeValue.trim();
+        if (t && CHROME_AR[t] && !chromeOrig.has(n)) chromeOrig.set(n, n.nodeValue);
+      }
+    }
+    function chromeApply() {
+      if (lang === "ar" && !chromeOrig.size) chromeCollect();
+      chromeOrig.forEach((orig, node) => {
+        const t = orig.trim();
+        node.nodeValue = lang === "ar" ? orig.replace(t, CHROME_AR[t]) : orig;
+      });
+      document.documentElement.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+      document.documentElement.setAttribute("lang", lang);
+    }
+
+    $("lang-btn").onclick = () => { lang = lang === "en" ? "ar" : "en"; renderAll(); chromeApply(); };
 
     Promise.all([
       fetch("./content/physics-bank.json").then(r => r.json()),
