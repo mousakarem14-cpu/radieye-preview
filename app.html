@@ -571,6 +571,7 @@ document.addEventListener("DOMContentLoaded", function () {
     "From the channel": "من القناة", Bone: "العظام", Foot: "القدم", Spine: "العمود الفقري",
     Knee: "الركبة", "Lower limb": "الطرف السفلي", General: "عام"
   });
+  const REG_AR_UI = { Head: "الرأس", Neck: "الرقبة", Thorax: "الصدر", Abdomen: "البطن", Pelvis: "الحوض" };
   window.RADIEYE_TAX = function (k) {
     return (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI && TAX_AR[k]) ? TAX_AR[k] : k;
   };
@@ -8965,21 +8966,21 @@ document.addEventListener("DOMContentLoaded", function () {
             ? `<figure style="margin:8px 0 10px;background:var(--glass);border:1px solid var(--line);border-radius:14px;overflow:hidden"><img src="${esc(c.img)}" alt="${esc(c.title)}" loading="lazy" decoding="async" style="display:block;width:100%;max-height:300px;object-fit:contain;background:#05080b"><figcaption style="padding:7px 11px;font-size:11px;opacity:.78">${esc(c.level)} · ${esc(c.licence || "")}</figcaption></figure>`
             : "";
           const rootLine = c.root
-            ? `<b>Affected root:</b> ${esc(c.root)} <span class="small" style="color:var(--mut)">${esc(c.rootBasis || "")}</span>`
-            : `<b>Affected root:</b> the source does not name one. <span class="small" style="color:var(--mut)">${esc(c.rootBasis || "")}</span>`;
+            ? `<b>${AR_CASE ? "الجذر المصاب:" : "Affected root:"}</b> ${esc(c.root)} <span class="small" style="color:var(--mut)">${esc(c.rootBasis || "")}</span>`
+            : `<b>${AR_CASE ? "الجذر المصاب:" : "Affected root:"}</b> ${AR_CASE ? "المصدر لا يسمّي جذرًا." : "the source does not name one."} <span class="small" style="color:var(--mut)">${esc(c.rootBasis || "")}</span>`;
           html += `<div data-case-sys="${esc(sysName)}" data-case-title="${esc(c.title)}">` + item(i++, c.title, `${esc(c.level)} · ${esc(c.type)}`,
             `${img}
              <p>${rootLine}</p>
-             <p><b>Expected findings at ${esc(c.level)}</b> <span class="small" style="color:var(--mut)">— the textbook expectation for this level, not this case's own findings</span></p>
-             <ul class="small" style="margin:6px 0 6px 18px"><li><b>Dermatome:</b> ${esc(exp.dermatome || "")}</li><li><b>Myotome:</b> ${esc(exp.myotome || "")}</li><li><b>Reflex:</b> ${esc(exp.reflex || "")}</li></ul>
-             <p class="small" style="color:var(--mut)">Source for the expected findings: ${esc(exp.source || "")}</p>
-             <p><b>What the image shows:</b> ${esc(c.imageShows || "")}</p>
-             ${c.published ? `<p><b>What the source reports:</b> ${esc(c.published)}</p>` : ""}
-             ${c.correlation ? `<div class="reveal-box warnbox"><b>Correlation point:</b> ${esc(c.correlation)}</div>` : ""}
-             ${c.teaching ? `<p><b>Teaching note:</b> ${esc(c.teaching)}</p>` : ""}
-             <div class="chips" style="margin-top:8px"><button class="chip" type="button" data-hl-region="${esc(c.region)}" data-hl-level="${esc(c.level)}">Highlight the ${esc(c.level ? c.level + " level" : c.region + " region")} in the model</button></div>
-             <p class="small" style="color:var(--warn)">Highlighting shows the ${esc(c.level)} disc with the two vertebrae either side of it. Where a model has no per-level spine, it falls back to the ${esc(c.region)} region and the status line says so.</p>
-             <p class="small" style="color:var(--mut)"><b>Licence:</b> ${esc(c.licence || "")}<br><b>Attribution:</b> ${esc(c.attribution || "")}</p>`) + `</div>`;
+             <p><b>${AR_CASE ? "النتائج المتوقعة في المستوى" : "Expected findings at"} ${esc(c.level)}</b> <span class="small" style="color:var(--mut)">${AR_CASE ? "— ما يتوقعه الكتاب لهذا المستوى، وليست نتائج هذه الحالة" : "— the textbook expectation for this level, not this case's own findings"}</span></p>
+             <ul class="small" style="margin:6px 0 6px 18px"><li><b>${AR_CASE ? "الحزمة الجلدية:" : "Dermatome:"}</b> ${esc(exp.dermatome || "")}</li><li><b>${AR_CASE ? "الحزمة العضلية:" : "Myotome:"}</b> ${esc(exp.myotome || "")}</li><li><b>${AR_CASE ? "المنعكس:" : "Reflex:"}</b> ${esc(exp.reflex || "")}</li></ul>
+             <p class="small" style="color:var(--mut)">${AR_CASE ? "مصدر النتائج المتوقعة:" : "Source for the expected findings:"} ${esc(exp.source || "")}</p>
+             <p><b>${AR_CASE ? "ما تُظهره الصورة:" : "What the image shows:"}</b> ${esc(c.imageShows || "")}</p>
+             ${c.published ? `<p><b>${AR_CASE ? "ما يذكره المصدر:" : "What the source reports:"}</b> ${esc(c.published)}</p>` : ""}
+             ${c.correlation ? `<div class="reveal-box warnbox"><b>${AR_CASE ? "نقطة الترابط:" : "Correlation point:"}</b> ${esc(c.correlation)}</div>` : ""}
+             ${c.teaching ? `<p><b>${AR_CASE ? "ملاحظة تعليمية:" : "Teaching note:"}</b> ${esc(c.teaching)}</p>` : ""}
+             <div class="chips" style="margin-top:8px"><button class="chip" type="button" data-hl-region="${esc(c.region)}" data-hl-level="${esc(c.level)}">${AR_CASE ? "أبرِز " + esc(c.level ? "مستوى " + c.level : "منطقة " + (REG_AR_UI[c.region] || c.region)) + " في المجسم" : "Highlight the " + esc(c.level ? c.level + " level" : c.region + " region") + " in the model"}</button></div>
+             <p class="small" style="color:var(--warn)">${AR_CASE ? `الإبراز يُظهر القرص ${esc(c.level)} مع الفقرتين على جانبيه. وإذا لم يكن للمجسم عمود فقري بمستويات، يرجع إلى منطقة ${esc(REG_AR_UI[c.region] || c.region)} ويذكر ذلك في سطر الحالة.` : `Highlighting shows the ${esc(c.level)} disc with the two vertebrae either side of it. Where a model has no per-level spine, it falls back to the ${esc(c.region)} region and the status line says so.`}</p>
+             <p class="small" style="color:var(--mut)"><b>${AR_CASE ? "الترخيص:" : "Licence:"}</b> ${esc(c.licence || "")}<br><b>${AR_CASE ? "النسبة:" : "Attribution:"}</b> ${esc(c.attribution || "")}</p>`) + `</div>`;
           return;
         }
         const isDone = casesDone.has(c.title);
