@@ -15,6 +15,42 @@
     return Object.keys(t).map(function (k) { return { id: k, d: t[k] }; });
   }
 
+  /* The full page a topic carries when the feed has one. Same shape app.html draws:
+     h, p and list blocks, then the Sources line. A block type neither side draws is
+     refused by scripts/validate-feed.mjs, so nothing here has to guess what to do with it.
+     The landing does not always have the sections in memory yet, so the first card that
+     needs one fetches the feed once and draws again. */
+  var topicSections = null, sectionsLoading = false;
+  function loadTopicSections(cb) {
+    if (window.RADIEYE_TOPIC_SECTIONS) { topicSections = window.RADIEYE_TOPIC_SECTIONS; cb(); return; }
+    if (sectionsLoading) return;
+    sectionsLoading = true;
+    fetch("./content/feed.json", { cache: "force-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (f) { topicSections = (f && f.topicSections) || {}; sectionsLoading = false; cb(); })
+      .catch(function () { topicSections = {}; sectionsLoading = false; });
+  }
+  function topicPage(id) {
+    var all = window.RADIEYE_TOPIC_SECTIONS || topicSections || {};
+    var sec = all[id];
+    if (!sec) return "";
+    var out = "";
+    (sec.sections || []).forEach(function (b) {
+      if (!b) return;
+      if (b.h) out += "<p><b>" + deps.esc(b.h) + "</b></p>";
+      if (b.p) out += "<p>" + deps.esc(b.p) + "</p>";
+      if (b.list && b.list.length) out += '<ul class="small" style="margin:6px 0 6px 18px">' +
+        b.list.map(function (x) { return "<li>" + deps.esc(x) + "</li>"; }).join("") + "</ul>";
+    });
+    if (sec.refs && sec.refs.length) {
+      out += '<p class="small" style="opacity:.75;margin:10px 0 0">Sources</p>';
+      out += sec.refs.map(function (r) {
+        return '<div class="linkrow"><a href="' + deps.esc(r.url) + '" target="_blank" rel="noopener">' + deps.esc(r.label) + "</a></div>";
+      }).join("");
+    }
+    return out;
+  }
+
   function renderTopics() {
     var body = deps.$("dbody"), a = deps.api();
     if (!body) return;
@@ -24,11 +60,13 @@
       var t = list.filter(function (x) { return x.id === topicId; })[0];
       if (t) {
         var meshes = TOPIC_REGION[t.id] || [];
+        var page = topicPage(t.id);
         var html = '<div class="drow"><b>' + deps.esc(t.d.name) + "</b>" +
           '<span class="sub">' + deps.esc(t.d.summary || "") + "</span>" +
-          (t.d.notes ? '<span class="sub">' + deps.esc(t.d.notes) + "</span>" : "") +
+          (!page && t.d.notes ? '<span class="sub">' + deps.esc(t.d.notes) + "</span>" : "") +
           (meshes.length ? '<button type="button" data-topicregion="1">Show this region on the model</button>' : "") +
           '<button type="button" data-topicback="1">All topics</button></div>';
+        html += page;
         (t.d.links || []).forEach(function (l) {
           html += '<p class="labcred"><a href="' + deps.esc(l.url) + '" target="_blank" rel="noopener">' + deps.esc(l.label || l.url) + "</a></p>";
         });
@@ -38,6 +76,7 @@
         if (rg) rg.onclick = function () { var m = TOPIC_REGION[t.id] || []; if (m.length && a && a.selectMany) a.selectMany(m); };
         var bk = body.querySelector("[data-topicback]");
         if (bk) bk.onclick = function () { topicId = ""; renderTopics(); };
+        if (!page) loadTopicSections(function () { if (topicId) renderTopics(); });
         return;
       }
       topicId = "";

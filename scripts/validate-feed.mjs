@@ -153,5 +153,5 @@ const counts = { pending: 0, approved: 0, rejected: 0 };
 console.log(`OK: ${FEED_PATH} is valid.`);
 console.log(`  cases: ${(feed.cases || []).length} · organLessons: ${Object.keys(feed.organLessons || {}).length} · references: ${(feed.references || []).length}`);
 console.log(`  topicSections: ${Object.keys(feed.topicSections || {}).length}`);
-console.log(`  articles: ${(feed.articles || []).length} (pending ${counts.pending}, editorially_checked ${counts.approved}, rejected ${counts.rejected})`);
+console.log(`  articles: ${(feed.articles || []).length} (pending ${counts.pending}, editorially_checked ${counts.editorially_checked || 0}, rejected ${counts.rejected})`);
 console.log(`  updatedAt: ${feed.updatedAt || "(missing)"}`);
