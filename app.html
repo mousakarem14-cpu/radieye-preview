@@ -8464,9 +8464,10 @@ document.addEventListener("DOMContentLoaded", function () {
         const want = MOD_OF_KEY[key];
         /* v124: two empty cards are empty for an anatomy reason rather than a sourcing one, so they say
            which examination does show the organ instead of reading like a gap in the collection. */
-        const emptyNote = EMPTY_MOD_NOTE[id + "|" + (want || "")] || `No ${label} image has been added for this organ yet. The text above describes how it looks.`;
+        const emptyNote = EMPTY_MOD_NOTE[id + "|" + (want || "")] || ((window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI) ? `لم تُضَف صورة ${label} لهذا العضو بعد. النص أعلاه يصف شكله.` : `No ${label} image has been added for this organ yet. The text above describes how it looks.`);
         imgCards(want ? organImgs.filter((im) => im.modality === want) : [], $("o-images"), emptyNote);
-        out.textContent = o[key];
+        /* the tab already names the modality, so the paragraph carries no label of its own */
+        out.textContent = arField(o, key.replace("_en", ""));
         out.style.animation = "none"; void out.offsetWidth; out.style.animation = "";
       });
       tabs.appendChild(b);
