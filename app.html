@@ -8948,6 +8948,7 @@ document.addEventListener("DOMContentLoaded", function () {
          as written. Organ names come from the data's own Arabic field. */
       const AR_CASE = !!(window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI);
       const arOrgan = (id, fallback) => (AR_CASE && id && BY_ID[id] && BY_ID[id].ar) ? BY_ID[id].ar : fallback;
+      const oneColon = (v) => (AR_CASE && typeof v === "string") ? v.replace(/^\s*([^:]{1,24}):\s*/, "$1 \u2014 ") : v;
       const BY_ID = Object.fromEntries((DATA.ORGANS || []).map((o) => [o.id, o]));
       const loadCasesDone = () => { try { return new Set(JSON.parse(localStorage.getItem("radieye_cases_done") || "[]")); } catch (_) { return new Set(); } };
       const saveCasesDone = (s) => { try { localStorage.setItem("radieye_cases_done", JSON.stringify([...s])); } catch (_) {} clearSectionCache(); };
@@ -8972,7 +8973,7 @@ document.addEventListener("DOMContentLoaded", function () {
             `${img}
              <p>${rootLine}</p>
              <p><b>${AR_CASE ? "النتائج المتوقعة في المستوى" : "Expected findings at"} ${esc(c.level)}</b> <span class="small" style="color:var(--mut)">${AR_CASE ? "— ما يتوقعه الكتاب لهذا المستوى، وليست نتائج هذه الحالة" : "— the textbook expectation for this level, not this case's own findings"}</span></p>
-             <ul class="small" style="margin:6px 0 6px 18px"><li><b>${AR_CASE ? "الحزمة الجلدية:" : "Dermatome:"}</b> ${esc(exp.dermatome || "")}</li><li><b>${AR_CASE ? "الحزمة العضلية:" : "Myotome:"}</b> ${esc(exp.myotome || "")}</li><li><b>${AR_CASE ? "المنعكس:" : "Reflex:"}</b> ${esc(exp.reflex || "")}</li></ul>
+             <ul class="small" style="margin:6px 0 6px 18px"><li><b>${AR_CASE ? "الحزمة الجلدية:" : "Dermatome:"}</b> ${esc(oneColon(exp.dermatome) || "")}</li><li><b>${AR_CASE ? "الحزمة العضلية:" : "Myotome:"}</b> ${esc(oneColon(exp.myotome) || "")}</li><li><b>${AR_CASE ? "المنعكس:" : "Reflex:"}</b> ${esc(oneColon(exp.reflex) || "")}</li></ul>
              <p class="small" style="color:var(--mut)">${AR_CASE ? "مصدر النتائج المتوقعة:" : "Source for the expected findings:"} ${esc(exp.source || "")}</p>
              <p><b>${AR_CASE ? "ما تُظهره الصورة:" : "What the image shows:"}</b> ${esc(c.imageShows || "")}</p>
              ${c.published ? `<p><b>${AR_CASE ? "ما يذكره المصدر:" : "What the source reports:"}</b> ${esc(c.published)}</p>` : ""}
