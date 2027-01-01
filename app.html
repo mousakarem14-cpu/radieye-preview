@@ -527,7 +527,87 @@ document.addEventListener("DOMContentLoaded", function () {
 
 <script src="./articles.js"></script>
 <script type="module">
-  const AR_UI={},AR_UI2={},AR_UI3={},AR_TERMS={},AR_ALIAS={},AR_EXTRA={},AR_MOD={},AR_SYS={};
+  import { AR_UI, AR_UI2, AR_UI3, AR_TERMS, AR_ALIAS, AR_EXTRA, AR_MOD, AR_SYS } from "./js/ar-dicts.js";
+  /* the interface labels live in js/ar-dicts.js, not in this markup, so a new page shell picks them
+     up by importing the same file and calling RADIEYE_AR_SWEEP. Anything the dictionaries do not
+     cover yet is added here and nowhere else. */
+  const AR_SUPP = {
+    "Find the organ": "ابحث عن العضو",
+    "Open the dock": "افتح الشريط",
+    "Dissect the model": "شريحة في المجسم",
+    "Chest X-Ray": "أشعة الصدر",
+    "Cross-sections": "المقاطع العرضية",
+    "Learning progress": "تقدّم التعلّم",
+    "Quiz scores": "نتائج الاختبارات",
+    "Clinical cases & quizzes": "الحالات والاختبارات",
+    "Medical imaging": "التصوير الطبي",
+    "DICOM slice viewer": "عارض شرائح DICOM",
+    "X-ray sweep": "مسح بالأشعة",
+    "Movements": "الحركات",
+    "Raise the arm": "ارفع الذراع",
+    "Bend the elbow": "اثنِ المرفق",
+    "Turn the neck": "أدر الرقبة",
+    "Bend the lower back": "اثنِ أسفل الظهر",
+    "Start with the heart": "ابدأ بالقلب",
+    "Description": "الوصف",
+    "Model": "المجسم",
+    "Teeth": "الأسنان",
+    "opens the full site": "يفتح الموقع كاملًا",
+    "3D Anatomy": "التشريح ثلاثي الأبعاد",
+    "Tap Chest X-Ray to show the estimate.": "اضغط على أشعة الصدر لعرض التقدير.",
+    "Scroll for more": "مرّر للمزيد",
+    "Scroll for more ↓": "مرّر للمزيد ↓"
+  };
+  const AR_LABELS = Object.assign({}, AR_EXTRA, AR_UI, AR_UI2, AR_UI3, AR_SYS, AR_MOD, AR_SUPP);
+  window.RADIEYE_AR_LABEL = function (en) {
+    return (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI && AR_LABELS[en]) ? AR_LABELS[en] : en;
+  };
+  (function arChromeSweep() {
+    if (!(window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI)) return;
+    /* content keeps its own words: nothing inside a card body, an article, a figure or a case is swept */
+    const CONTENT = "article, figcaption, pre, code, script, style, .item .inner, .art-card, .case-body, .ladder-step";
+    const ATTRS = ["title", "aria-label", "placeholder"];
+    function sweep(root) {
+      if (!root || (root.nodeType !== 1 && root.nodeType !== 9)) return;
+      if (root.nodeType === 1 && root.closest(CONTENT)) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(n) {
+          const t = n.nodeValue;
+          if (!t || !AR_LABELS[t.trim()]) return NodeFilter.FILTER_REJECT;
+          const p = n.parentElement;
+          if (!p || p.closest(CONTENT)) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      const hits = []; let n;
+      while ((n = walker.nextNode())) hits.push(n);
+      hits.forEach((node) => {
+        const t = node.nodeValue, s = t.trim(), i = t.indexOf(s);
+        node.nodeValue = t.slice(0, i) + AR_LABELS[s] + t.slice(i + s.length);
+      });
+      if (root.querySelectorAll) root.querySelectorAll("[title],[aria-label],[placeholder]").forEach((el) => {
+        if (el.closest(CONTENT)) return;
+        ATTRS.forEach((a) => { const v = el.getAttribute(a); if (v && AR_LABELS[v.trim()]) el.setAttribute(a, AR_LABELS[v.trim()]); });
+      });
+    }
+    window.RADIEYE_AR_SWEEP = sweep;
+    let queued = false;
+    const obs = new MutationObserver((muts) => {
+      if (queued) return;
+      const roots = [];
+      muts.forEach((m) => { if (m.target && m.target.nodeType === 1) roots.push(m.target); });
+      if (!roots.length) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; roots.forEach(sweep); });
+    });
+    if (document.body) {
+      obs.observe(document.body, { childList: true, subtree: true });
+      sweep(document.body);
+      /* panels and the 3D dock build themselves after the first paint, so sweep again once they settle */
+      setTimeout(() => sweep(document.body), 1500);
+      setTimeout(() => sweep(document.body), 5000);
+    }
+  })();
   import { MESH_SYSTEM, STRUCTURES, CSV_CAT, LIMB_SPLIT } from "./js/tables.js";
   import { radiEyeStore } from "./js/store.js";
   window.RADIEYE_STORE = radiEyeStore;
@@ -658,20 +738,23 @@ document.addEventListener("DOMContentLoaded", function () {
     ["credits", "Credits & licences", "Every source, its licence and how the site uses it"],
     ["privacy", "Privacy & data", "Local storage, safety, and deleting your data"]
   ];
+  /* the menu sheet is chrome: in Arabic its groups, entries and tool names read Arabic, and every
+     section it opens is named the same way as the section header it lands on */
   const AR_MENU = {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+    ladders: ["سلالم الوسائل", "حالة واحدة تُرى بالأشعة السينية والمقطعية والرنين، بالترتيب"],
+    positioning: ["وضعيات التصوير", "كيف تضع المريض في المساقط الشائعة"],
+    physio: ["الفسيولوجيا", "حركة المفاصل ومداها الطبيعي"],
+    topics: ["الموضوعات", "شرح مختصر في التصوير والسلامة"],
+    articles: ["المقالات", "مقالات تعليمية في انتظار المراجعة السريرية"],
+    dicom: ["عارض DICOM (محلي)", "افتح ملفات .dcm من جهازك مع النافذة ووحدات HU والقياس"],
+    quickquiz: ["اختبار من 10 أسئلة", "عشرة أسئلة عشوائية من أسئلة الأعضاء المئة"],
+    sources: ["المصادر والمراجعة", "من أين يأتي المحتوى والصور، ومن راجعه"],
+    effects: ["المؤثرات والحركة", "حلقة اللمس والاهتزاز ومؤثرات الضغط والدوران البطيء: شغّلها أو أوقفها"],
+    appearance: ["المظهر", "نهاري أو ليلي أو حسب الجهاز"],
+    credits: ["الحقوق والتراخيص", "كل مصدر وترخيصه وطريقة استخدام الموقع له"],
+    privacy: ["الخصوصية والبيانات", "التخزين المحلي والسلامة وحذف بياناتك"],
+    cases: ["الحالات", "حالات تصوير تعليمية مع أسئلة"],
+    guess: ["خمّن التشخيص", "شاهد الصورة أولًا ثم اختر. يحتاج اتصالًا لصور جديدة"]
   };
   let menuSheet = null;
   function closeMenu() { if (menuSheet) { menuSheet.remove(); menuSheet = null; $("open-menu").focus(); } }
@@ -1018,7 +1101,7 @@ document.addEventListener("DOMContentLoaded", function () {
     bst.textContent = "Build " + (window.RADIEYE_BUILD || "unknown");
     panel.appendChild(bst);
     const GROUPS = [["Cases and practice", ["guess", "cases", "quickquiz"]], ["Read", ["ladders", "positioning", "physio", "topics", "articles"]], ["Tools", ["viewer", "dicom"]], ["Settings and about", ["appearance", "effects", "sources", "credits", "privacy"]]];
-    const AR_GROUP = ["", "", "", ""];
+    const AR_GROUP = ["الحالات والتدريب", "القراءة", "الأدوات", "الإعدادات وحول الموقع"];
     const order = GROUPS.flatMap((g) => g[1]);
     const rank = (k) => (order.indexOf(k) + 1) || 99;
     let lastGroup = -1;
@@ -1029,21 +1112,23 @@ document.addEventListener("DOMContentLoaded", function () {
       if (gi > lastGroup) {
         lastGroup = gi;
         const head = document.createElement("h3"); head.className = "mgroup";
-        head.textContent = GROUPS[gi][0];
+        head.textContent = (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI) ? AR_GROUP[gi] : GROUPS[gi][0];
         panel.appendChild(head);
       }
       if (k === "articles" && !hasApprovedArticles()) return; // nothing approved: no menu entry, no empty section
       const b = document.createElement("button"); b.type = "button"; b.dataset.menu = k;
-      const arM = null; b.innerHTML = `<b>${esc(arM ? arM[0] : t)}</b><span>${esc(arM ? arM[1] : d)}</span>`;
+      const arM = (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI) ? AR_MENU[k] : null; b.innerHTML = `<b>${esc(arM ? arM[0] : t)}</b><span>${esc(arM ? arM[1] : d)}</span>`;
       b.addEventListener("click", () => { const m = menuSheet; menuSheet = null; m.remove(); if (k === "guess") openGuess(); else if (k === "appearance") openAppearance(); else if (k === "credits") openCredits(); else if (k === "sources") openSources(); else if (k === "privacy") openPrivacy(); else if (k === "quickquiz") window.openRadiEyeQuickQuiz && window.openRadiEyeQuickQuiz(ORGANS, openOrgan); else if (k === "dicom") location.href = "./dicom-viewer.html"; else if (k === "effects") { window.RadiEyeFx && window.RadiEyeFx.toggle(); } else openSection(k); });
       panel.appendChild(b);
     });
+    const TOOLS_AR = { "Spotter": "تحديد العلامة", "Review due": "مراجعة مستحقة", "Quick search": "بحث سريع", "Heartbeat": "نبض القلب", "X-ray beam effect": "تأثير شعاع الأشعة", "Probe a point": "اسبر نقطة", "Auto-scan slices": "مسح الشرائح تلقائيًا", "Auto-rotate": "دوران تلقائي", "Graphics quality": "جودة الرسوميات", "English + Arabic": "الإنجليزية والعربية" };
+    const AR_ON = !!(window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI);
     const TOOLS = [["Spotter", "#v-spotter-btn"], ["Review due", "#sr-review"], ["Quick search", "#q-search-btn"], ["Heartbeat", "#re-heart-btn", "layers"], ["X-ray beam effect", "#re-beam-btn", "xray"], ["Probe a point", "#probe-btn", "xray"], ["Auto-scan slices", "#cut-autoscan", "views"], ["Auto-rotate", "#v-rot", "views"], ["Graphics quality", "#v-quality", "views"], ["English + Arabic", "#v-bilingual-btn"]];
-    const th = document.createElement("h3"); th.className = "mgroup"; th.textContent = "All tools"; panel.appendChild(th);
+    const th = document.createElement("h3"); th.className = "mgroup"; th.textContent = AR_ON ? "كل الأدوات" : "All tools"; panel.appendChild(th);
     const grid = document.createElement("div"); grid.id = "tool-grid"; panel.appendChild(grid);
     x.after(th, grid);
     TOOLS.forEach(([label, sel, tab]) => {
-      const t = document.createElement("button"); t.type = "button"; t.textContent = label; grid.appendChild(t);
+      const t = document.createElement("button"); t.type = "button"; t.textContent = AR_ON ? (TOOLS_AR[label] || label) : label; grid.appendChild(t);
       t.addEventListener("click", () => {
         closeMenu();
         if (tab) go("viewer");
@@ -14214,7 +14299,7 @@ addEventListener("load", function () {
 /* X-ray sweep button and draggable scan line, plus a fallback for images that fail to load. */
 (function () {
   var host = document.getElementById("viewer-host");
-  var ar = function () { return (document.documentElement.lang || "").indexOf("ar") === 0; };
+  var ar = function () { return !!(window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI) || (document.documentElement.lang || "").indexOf("ar") === 0; };
   if (host) {
     var btn = document.createElement("button"), line = document.createElement("div");
     btn.id = "sweep-btn"; btn.type = "button"; btn.setAttribute("aria-pressed", "false");
