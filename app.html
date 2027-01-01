@@ -8786,9 +8786,9 @@ document.addEventListener("DOMContentLoaded", function () {
     if (name === "viewer") { go("viewer"); return; }
     if (name === "ladders") {
       lastSection = "Modality ladders";
-      eyebrow.textContent = "Modality ladders";
+      eyebrow.textContent = arSection("Modality ladders");
       title.textContent = arSection("One case, several modalities");
-      list.innerHTML = '<p class="small">Loading the ladders…</p>';
+      list.innerHTML = `<p class="small">${(window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI) ? "جارٍ تحميل السلالم…" : "Loading the ladders…"}</p>`;
       go("section");
       list.scrollTop = 0;
       if (window.RadEyeLadders) window.RadEyeLadders.render(list);
