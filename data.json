@@ -5464,6 +5464,84 @@
       "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "attribution": "RSatUSZ · Wikimedia Commons",
       "license_status": "verified_in_source_text"
+    },
+    {
+      "title": "Quadriceps tendon rupture with a low patella",
+      "modality": "Ultrasound, longitudinal, quadriceps tendon",
+      "finding": "The quadriceps tendon is enlarged and has lost its normal fibrillar pattern, with an anechoic gap where the fibres are disrupted; the authors labelled the disrupted tendon on one side and a normal tendon on the other for comparison.",
+      "normalCompare": "A normal quadriceps tendon on ultrasound shows tightly packed parallel fibrils running from the muscle to the patella, with no fluid inside the tendon substance.",
+      "pearl": "The patella tells you which tendon failed: it rides high when the patellar tendon ruptures and sits low when the quadriceps tendon does, because the quadriceps is no longer pulling it up.",
+      "q": {
+        "text": "A patient cannot straight-leg raise after a fall and the patella sits lower than on the other side. Which tendon has failed, and why does the patella drop?",
+        "opts": [
+          "Patellar tendon, because it pulls the patella down",
+          "Quadriceps tendon, because the patella loses its upward tether",
+          "Achilles tendon, because the calf no longer supports the knee"
+        ],
+        "ans": 1,
+        "exp": "The quadriceps pulls the patella up through its tendon. When that tendon ruptures the extensor mechanism fails, straight-leg raise is lost, and the patella sits low because nothing holds it up."
+      },
+      "src": "assets/cases/case-26.webp",
+      "page": "https://www.mdpi.com/2075-4418/16/17/2695",
+      "source": "Theophanous AG, Theophanous RG · Diagnostics 2026;16(17):2695 · CC BY 4.0",
+      "caption": "Longitudinal ultrasound of the quadriceps tendon in the authors' patient, showing an enlarged tendon with a disrupted segment and anechoic fluid. The labels and arrows were added by the authors of the source article and are not part of the original ultrasound image.",
+      "organ": "quadriceps",
+      "difficulty": "intermediate",
+      "editorial_check": {
+        "date": null,
+        "scope": [
+          "links",
+          "licences",
+          "images"
+        ]
+      },
+      "clinical_review": {
+        "date": null,
+        "reviewers": []
+      },
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Theophanous AG, Theophanous RG. Quadriceps Tendon Rupture in an Emergency Department Patient with Left Knee Pain. Diagnostics. 2026;16(17):2695. doi:10.3390/diagnostics16172695. Licensed under CC BY 4.0. Figure reproduced unmodified.",
+      "license_status": "verified_in_source_text"
+    },
+    {
+      "title": "Chronic retracted proximal hamstring tear",
+      "modality": "MRI thighs, coronal fat-suppressed T2",
+      "finding": "A chronically torn proximal hamstring with the retracted stump marked by the authors with an asterisk, fluid in the gap between the stump and its origin, and atrophy of the remaining muscle on that side compared with the other thigh.",
+      "normalCompare": "A normal hamstring origin shows continuous low-signal tendon reaching the ischial tuberosity, with muscle of equal bulk on both sides and no fluid between tendon and bone.",
+      "pearl": "A tear that is allowed to retract becomes a different problem: the stump scars down, the muscle atrophies, and a repair that would have been straightforward becomes a reconstruction.",
+      "q": {
+        "text": "Why does a chronic retracted hamstring tear cause sciatic symptoms in some patients?",
+        "opts": [
+          "The retracted stump and scar tissue can tether or compress the sciatic nerve",
+          "The tear always injures the nerve directly at the moment of injury",
+          "The nerve is stretched by the atrophied muscle"
+        ],
+        "ans": 0,
+        "exp": "The sciatic nerve runs close to the hamstring origin. After a chronic retraction the stump scars and the surrounding tissue can tether or compress the nerve, which is why a long-standing hamstring tear can present with sciatica-like pain rather than only weakness."
+      },
+      "src": "assets/cases/case-27.webp",
+      "page": "https://www.mdpi.com/2075-1729/13/8/1762",
+      "source": "Gattringer M, Schalamon G, Pichler H, et al. · Life 2023;13(8):1762 · CC BY 4.0",
+      "caption": "Coronal fat-suppressed T2 MRI of the thighs showing a chronic proximal hamstring tear with a retracted stump. The asterisk was added by the authors of the source article; the panel is cropped from their composite figure and is otherwise unmodified.",
+      "organ": "hamstrings",
+      "difficulty": "advanced",
+      "editorial_check": {
+        "date": null,
+        "scope": [
+          "links",
+          "licences",
+          "images"
+        ]
+      },
+      "clinical_review": {
+        "date": null,
+        "reviewers": []
+      },
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Gattringer M, Schalamon G, Pichler H, Breulmann FL, Buerger H, Mattiassich G. Sciatic Nerve Compression after a Chronic Proximal Hamstring Tear: A Report of Two Cases and a Narrative Review of the Literature. Life. 2023;13(8):1762. doi:10.3390/life13081762. Licensed under CC BY 4.0. MRI panel cropped from the published composite figure.",
+      "license_status": "verified_in_source_text"
     }
   ],
   "IMAGES": [
