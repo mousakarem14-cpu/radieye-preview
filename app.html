@@ -571,7 +571,21 @@ document.addEventListener("DOMContentLoaded", function () {
     "female": "أنثى",
     "age band": "الفئة العمرية",
     "all adults": "كل البالغين",
-    "sourced limit": "الحد الموثّق"
+    "sourced limit": "الحد الموثّق",
+    "Flexion": "الثني", "Extension": "البسط", "Abduction": "الإبعاد", "Adduction": "التقريب",
+    "External rotation": "الدوران الخارجي", "Internal rotation": "الدوران الداخلي",
+    "Pronation": "البطح", "Supination": "الاستلقاء",
+    "Radial deviation": "الانحراف الكعبري", "Ulnar deviation": "الانحراف الزندي",
+    "Dorsiflexion": "الثني الظهري", "Plantarflexion": "الثني الأخمصي",
+    "Flexion extension arc": "قوس الثني والبسط", "Pronation supination arc": "قوس البطح والاستلقاء",
+    "Extension deficit": "عجز البسط", "Inversion": "القلب للداخل", "Eversion": "القلب للخارج",
+    "Shoulder": "الكتف", "Elbow": "المرفق", "Forearm": "الساعد", "Wrist": "الرسغ", "Hip": "الورك",
+    "Knee": "الركبة", "Ankle": "الكاحل", "Ankle inversion": "قلب الكاحل",
+    "Cervical spine": "العمود العنقي", "Thoracic spine": "العمود الصدري", "Lumbar spine": "العمود القطني",
+    "Jaw (TMJ)": "الفك (TMJ)", "Toes (MTP)": "أصابع القدم (MTP)",
+    "Thumb · CMC": "الإبهام · CMC", "Thumb · MCP": "الإبهام · MCP", "Thumb · IP": "الإبهام · IP",
+    "Thorax": "الصدر", "Abdomen": "البطن", "Head": "الرأس", "Neck": "الرقبة", "Pelvis": "الحوض",
+    "Upper limb": "الطرف العلوي", "Lower limb": "الطرف السفلي"
   };
   const AR_LABELS = Object.assign({}, AR_EXTRA, AR_UI, AR_UI2, AR_UI3, AR_SYS, AR_MOD, AR_SUPP);
   window.RADIEYE_AR_LABEL = function (en) {
@@ -6644,6 +6658,10 @@ document.addEventListener("DOMContentLoaded", function () {
     var on = !!(window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI);
     return on ? "\u2066" + txt + "\u2069" : txt;
   }
+  function arRtl(txt) {
+    var on = !!(window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI);
+    return on ? "\u2067" + txt + "\u2069" : txt;
+  }
   function jDescribe(lim) {
     if (!lim || lim.state === "none") return jt("no sourced limit");
     var r = lim.record;
@@ -6977,6 +6995,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var rec = jJointRec();
     var axes = JAXES[jJoint] || [];
     var shortName = (rec ? rec.name : jJoint).replace(/\s*\([^)]*\)\s*$/, "");
+    if (window.RADIEYE_AR_LABEL) shortName = window.RADIEYE_AR_LABEL(shortName);
     jEls.name.innerHTML = "<b>" + esc(shortName) + "</b>" + (axes[0] ? "<span>" + esc(jt(axes[0].pos)) + "</span>" : "");
     if (!jData) { jEls.read.textContent = jt("Loading the sourced limits…"); return; }
     if (!axes.length) { jEls.read.textContent = jt("This joint has no control in this build."); return; }
@@ -6988,6 +7007,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (lim.state === "none") line += " · " + (lim.sexGap ? jt("the source gives no value for this body") : jt("no sourced limit for this movement"));
     else line += " · " + jt("sourced limit") + " " + jDescribe(lim);
     var src = jSourceLine(lim);
+    if (src && window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI) src = String(src).replace(/^Source:\s*/i, "المصدر: ");
     var brk = jBreakNow();
     var state = "";
     if (brk) {
@@ -6995,7 +7015,7 @@ document.addEventListener("DOMContentLoaded", function () {
         ? "<em class=\"jbrk\">" + esc(jt("past the sourced limit: the bone separates at the joint")) + "</em>"
         : "<em class=\"jwarn\">" + esc(jt("past the sourced limit: this joint warns only, it does not split")) + "</em>";
     }
-    jEls.read.innerHTML = "<b>" + esc(line) + "</b>" + state + (src ? '<button type="button" class="jsrc" aria-expanded="false" title="' + esc(src) + '">' + esc(src) + "</button>" : "");
+    jEls.read.innerHTML = "<b>" + esc(arRtl(line)) + "</b>" + state + (src ? '<button type="button" class="jsrc" aria-expanded="false" title="' + esc(src) + '">' + esc(src) + "</button>" : "");
     /* v325: the attribution is a chip one line tall instead of a wrapped paragraph. The text is the same
        sentence, unchanged and never truncated in the DOM; it opens in place when it is tapped, and the tap
        does not reach the bar, which would otherwise treat it as the handle that opens the joint list. */
@@ -7071,7 +7091,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const div = document.createElement("div"); div.className = "pgroup" + (gi ? " hide" : "");
       g.items.forEach(([k, label, range]) => {
         const wrap = document.createElement("div"); wrap.className = "pslide";
-        wrap.innerHTML = `<div class="sim-read"><span>${esc(label)}</span><span data-v></span></div>
+        wrap.innerHTML = `<div class="sim-read"><span>${esc(window.RADIEYE_AR_LABEL ? window.RADIEYE_AR_LABEL(label) : label)}</span><span data-v></span></div>
           <input type="range" min="-180" max="180" step="1" value="0" aria-label="${esc(label)}">
           <div class="small" data-n></div>`;
         const inp = wrap.querySelector("input"), val = wrap.querySelector("[data-v]"), norm = wrap.querySelector("[data-n]");
@@ -8711,10 +8731,10 @@ document.addEventListener("DOMContentLoaded", function () {
       const S = Math.min(180, Math.max(b + 40, 60));
       const lo = (a / S) * 100, w = ((b - a) / S) * 100;
       return `<div class="sim-row" style="margin:14px 0">
-        <div class="sim-read"><span>${esc(label)}</span><span>${arUI("Normal", "الطبيعي")} \u2066${a}–${b}°\u2069</span></div>
+        <div class="sim-read"><span>${esc(window.RADIEYE_AR_LABEL ? window.RADIEYE_AR_LABEL(label) : label)}</span><span>${arUI("Normal", "الطبيعي")} \u2066${a}–${b}°\u2069</span></div>
         <div class="sim-track"><div class="sim-normal" style="left:${lo}%;width:${Math.max(w, 1)}%"></div>
           <div class="sim-needle" id="${id}-n" style="left:0%"></div></div>
-        <input type="range" min="0" max="${S}" value="0" id="${id}" aria-label="${arUI("Angle", "زاوية")} ${esc(label)}">
+        <input type="range" min="0" max="${S}" value="0" id="${id}" aria-label="${arUI("Angle", "زاوية")} ${esc(window.RADIEYE_AR_LABEL ? window.RADIEYE_AR_LABEL(label) : label)}">
         <div class="sim-read"><span id="${id}-v">0°</span><span id="${id}-s" class="muted">${arUI("Start", "البداية")}</span></div>
       </div>`;
     }).join("");
