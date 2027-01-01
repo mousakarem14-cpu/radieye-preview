@@ -220,6 +220,10 @@
     return {
       id: text(raw.id) || url || title,
       title: title,
+      /* the feed carries an Arabic title for some items and an Arabic topic for all of them; they
+         were being dropped here, so the Arabic page had an English title over an Arabic card */
+      title_ar: text(raw.title_ar),
+      topic_ar: text(raw.topic_ar),
       topic: text(raw.topic),
       
       journal: text(raw.journal),
@@ -437,7 +441,7 @@
     return '<article class="art-card rise' + (matchesFilter(it) ? "" : " art-off") + '" data-art-topic="' + esc(it.topic) + '" style="--i:' + Math.min(idx + 1, 10) + '">' +
       '<div class="art-top"><span class="art-journal">' + (meta.length ? meta.join(" · ") : esc(it.source)) + "</span>" +
       '<time class="art-date" datetime="' + esc(it.date) + '">' + esc(it.date || L.noDate) + "</time></div>" +
-      '<h3 class="art-title">' + esc(it.title) + "</h3>" +
+      '<h3 class="art-title"' + (arUI && it.title_ar ? ' dir="rtl" lang="ar"' : "") + ">" + esc(arUI && it.title_ar ? it.title_ar : it.title) + "</h3>" +
       '<p class="art-pending-badge">' + esc(L.pending) + "</p>" +
       '<p class="art-sum"' + (arUI ? ' dir="rtl"' : '') + ">" + esc(sum) + "</p>" + note + external + credit + link +
       "</article>";
@@ -482,7 +486,7 @@
     return '<button class="chip art-back" type="button" data-art-back>← ' + esc(L.back) + "</button>" +
       '<article class="art-article">' +
         '<p class="art-journal art-kicker">' + meta.join(" · ") + "</p>" +
-        '<h3 class="art-title art-title-lg">' + esc(it.title) + "</h3>" +
+        '<h3 class="art-title art-title-lg"' + (isArabic() && it.title_ar ? ' dir="rtl" lang="ar"' : "") + ">" + esc(isArabic() && it.title_ar ? it.title_ar : it.title) + "</h3>" +
         (it.author ? creditHtml(it, L, " art-credit-lg") : "") +
         '<p class="art-pending-box">' + esc(L.pendingLong) + "</p>" +
         '<div class="art-body">' + bodyHtml(it.body, L) + "</div>" +
