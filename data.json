@@ -5620,6 +5620,84 @@
       "licence_url": "https://creativecommons.org/licenses/by/4.0/",
       "attribution": "Hogea B, Patrascu JM, Abu-Awwad SA, Suba MI, Bolovan A, Stoianov AG, Abu-Awwad A. Comparative Analysis of Surgical Approaches for Distal Biceps Tendon Rupture: Single-Incision Technique versus Double-Incision Technique. J Clin Med. 2023;12(19):6423. doi:10.3390/jcm12196423. Licensed under CC BY 4.0. MRI panel cropped from the published composite figure.",
       "license_status": "verified_in_source_text"
+    },
+    {
+      "title": "Partial tear of the medial gastrocnemius head",
+      "modality": "MRI calf, axial fluid-sensitive sequence",
+      "finding": "Fluid and oedema at the musculotendinous junction of the medial gastrocnemius head, marked with white arrows by the authors, with the medial belly swollen compared with the lateral head.",
+      "normalCompare": "A normal medial head shows uniform low-signal muscle with a sharp tendon outline and no fluid at the junction with the aponeurosis.",
+      "pearl": "A medial gastrocnemius tear can present as knee pain rather than calf pain, because the muscle takes its origin above the knee.",
+      "q": {
+        "text": "Why can a medial gastrocnemius tear present as knee pain?",
+        "opts": [
+          "Its origin is on the femoral condyles above the knee, so the tear pulls at the knee",
+          "The tear always involves the medial meniscus",
+          "The tibial nerve is stretched in the popliteal fossa"
+        ],
+        "ans": 0,
+        "exp": "Gastrocnemius arises from the back of the femoral condyles. A partial tear at its musculotendinous junction is felt at the knee as well as in the calf, which is why these patients are sometimes first worked up for a meniscal problem."
+      },
+      "src": "assets/cases/case-30.webp",
+      "page": "https://link.springer.com/article/10.1007/s00113-025-01534-5",
+      "source": "Berthold DP, Traub F, Gilbert F, et al. - Unfallchirurgie (Heidelb) 2025;128(4):319-323 - CC BY 4.0",
+      "caption": "Axial fluid-sensitive MRI of the calf showing a partial tear of the medial gastrocnemius head. The arrows were added by the authors of the source article; the figure is otherwise unmodified.",
+      "organ": "calf",
+      "difficulty": "intermediate",
+      "editorial_check": {
+        "date": null,
+        "scope": [
+          "links",
+          "licences",
+          "images"
+        ]
+      },
+      "clinical_review": {
+        "date": null,
+        "reviewers": []
+      },
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Berthold DP, Traub F, Gilbert F, Bocker W, Holzapfel B, Bormann M. Partial tear of the medial gastrocnemius head: a case report of meniscal symptoms in a 32-year-old recreational athlete. Unfallchirurgie (Heidelb). 2025;128(4):319-323. doi:10.1007/s00113-025-01534-5. Licensed under CC BY 4.0.",
+      "license_status": "verified_in_source_text"
+    },
+    {
+      "title": "Diaphragmatic eventration before and after plication",
+      "modality": "Chest radiographs, before and after surgery",
+      "finding": "In the first film the right hemidiaphragm is raised about three vertebral levels above the left. In the second, both hemidiaphragms sit at the same level and the gastric bubble lies under the left hemidiaphragm.",
+      "normalCompare": "The right hemidiaphragm normally sits about one intercostal space higher than the left, and the two move together with breathing.",
+      "pearl": "Eventration is a thin but intact diaphragm that rides high; paralysis is loss of phrenic nerve function. The film shows the level, and ultrasound or fluoroscopy shows the movement that separates them.",
+      "q": {
+        "text": "What separates diaphragmatic eventration from diaphragmatic paralysis?",
+        "opts": [
+          "Eventration is a thinned but intact muscle; paralysis is loss of phrenic nerve function",
+          "Eventration affects only the left side and paralysis only the right",
+          "Eventration is always congenital and paralysis is always traumatic"
+        ],
+        "ans": 0,
+        "exp": "Eventration is a congenital or acquired thinning of the muscle with the nerve supply intact. Paralysis is loss of phrenic nerve function. Both raise the hemidiaphragm, so the level on the radiograph does not tell them apart; the movement does."
+      },
+      "src": "assets/cases/case-31.webp",
+      "page": "https://www.frontiersin.org/journals/medicine/articles/10.3389/fmed.2025.1453967/full",
+      "source": "Ma J, Tang B, Wang X, et al. - Front Med 2025;12:1453967 - CC BY 4.0",
+      "caption": "Chest radiographs before (A) and after (B) diaphragmatic plication. The dashed lines were added by the authors of the source article to mark the diaphragm levels; the figure is otherwise unmodified.",
+      "organ": "diaphragm",
+      "difficulty": "advanced",
+      "editorial_check": {
+        "date": null,
+        "scope": [
+          "links",
+          "licences",
+          "images"
+        ]
+      },
+      "clinical_review": {
+        "date": null,
+        "reviewers": []
+      },
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Ma J, Tang B, Wang X, Yang L, Li Y, Wen Y, Wang P. A case report on the treatment of diaphragmatic eventration-induced Budd-Chiari syndrome: the first innovative application of diaphragm plication. Front Med. 2025;12:1453967. doi:10.3389/fmed.2025.1453967. Licensed under CC BY 4.0.",
+      "license_status": "verified_in_source_text"
     }
   ],
   "IMAGES": [
