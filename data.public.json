@@ -5001,7 +5001,7 @@
   {
    "title": "Acute Epidural Hematoma",
    "modality": "Non-Contrast Head CT",
-   "finding": "Biconvex (lens-shaped) hyperdense collection not crossing cranial sutures; often associated with temporal bone fracture.",
+   "finding": "Non-contrast head CT shows a well-defined biconvex hyperdense extra-axial collection bounded by cranial sutures, commonly associated with a temporal bone fracture.",
    "normalCompare": "Subdural hemorrhage is typically crescent-shaped and can cross sutures.",
    "pearl": "Classically linked to middle meningeal artery injury; may present with a lucid interval.",
    "q": {
@@ -5079,7 +5079,7 @@
   {
    "title": "Acute Subdural Hematoma",
    "modality": "Non-Contrast Head CT",
-   "finding": "Crescent-shaped (concave) hyperdense extra-axial collection that crosses cranial sutures but respects dural reflections (falx/tentorium).",
+   "finding": "Head CT shows a concave-inward, crescentic hyperdense blood collection layering along the cerebral convexity and crossing cranial suture lines.",
    "normalCompare": "Normal brain shows symmetric sulci closely apposed to the inner table of the skull with midline septum pellucidum.",
    "pearl": "Unlike epidural hematoma (lens-shaped, arterial), subdural hematomas typically result from torn bridging veins.",
    "q": {
@@ -5235,7 +5235,7 @@
   {
    "title": "Acute Cholecystitis",
    "modality": "Right Upper Quadrant Ultrasound",
-   "finding": "Gallstones with gallbladder wall thickening (> 3 mm), pericholecystic fluid, and positive sonographic Murphy sign.",
+   "finding": "RUQ ultrasound shows an echogenic gallstone with posterior acoustic shadowing, thickened edematous gallbladder wall (>3 mm), pericholecystic fluid, and focal tenderness over the gallbladder.",
    "normalCompare": "Normal fasting gallbladder is thin-walled (< 3 mm) with anechoic bile and no focal tenderness.",
    "pearl": "Ultrasound is first-line; hepatobiliary (HIDA) scan is reserved for equivocal cases.",
    "q": {
@@ -5392,7 +5392,7 @@
    "title": "Acute Ischemic Stroke",
    "organ": "brain",
    "modality": "Non-contrast Head CT & Diffusion MRI",
-   "finding": "CT excludes hemorrhage and may show early loss of gray-white differentiation or hyperdense MCA sign; MRI DWI shows restricted diffusion (bright).",
+   "finding": "Diffusion-weighted MRI demonstrates hyperintense signal in the left MCA cortical/subcortical territory with corresponding low ADC values, indicating cytotoxic edema.",
    "normalCompare": "Normal brain shows symmetric gray-white matter differentiation, patent cisterns, and no diffusion restriction.",
    "pearl": "Non-contrast CT is always first-line to rule out hemorrhage rapidly before reperfusion therapy.",
    "q": {
@@ -5470,7 +5470,7 @@
    "title": "Urolithiasis (Renal Calculi)",
    "organ": "kidneys",
    "modality": "Non-contrast CT KUB",
-   "finding": "High-attenuation calcified focus along the renal pelvis or ureter, often with upstream hydronephrosis and perinephric fat stranding.",
+   "finding": "Non-contrast low-dose CT KUB reveals a hyperdense calculus lodged at the vesicoureteric junction with proximal hydroureter, mild hydronephrosis, and perinephric fat stranding.",
    "normalCompare": "Normal collecting system is symmetric with no radiopaque stones, no pelvicalyceal dilation, and clean perinephric fat.",
    "pearl": "Non-contrast low-dose CT is the gold standard for stone detection; ultrasound is preferred first-line in pregnancy and children.",
    "q": {
@@ -6050,6 +6050,36 @@
    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
    "attribution": "Ma J, Tang B, Wang X, Yang L, Li Y, Wen Y, Wang P. A case report on the treatment of diaphragmatic eventration-induced Budd-Chiari syndrome: the first innovative application of diaphragm plication. Front Med. 2025;12:1453967. doi:10.3389/fmed.2025.1453967. Licensed under CC BY 4.0.",
    "license_status": "verified_in_source_text"
+  },
+  {
+   "title": "Complete ACL Tear",
+   "modality": "Knee MRI (Sagittal T2/PD FS)",
+   "finding": "Sagittal proton-density fat-saturated knee MRI demonstrates complete disruption of the ACL fibers with abnormal horizontal lie, plus classic kissing bone contusions in the lateral femoral condyle and posterolateral tibial plateau.",
+   "pearl": "Check the posterior horn of the lateral and medial menisci — meniscal tears frequently accompany acute ACL injury.",
+   "q": {
+    "text": "Which MRI finding represents the classic pivot-shift bone contusion pattern of an ACL tear?",
+    "opts": [
+     "Lateral femoral condyle & posterolateral tibia",
+     "Medial malleolus & talus",
+     "Patellar apex only",
+     "Fibular head only"
+    ],
+    "ans": 0
+   },
+   "organ": "knee_leg",
+   "difficulty": "intermediate",
+   "editorial_check": {
+    "date": null,
+    "scope": [
+     "links",
+     "licences",
+     "images"
+    ]
+   },
+   "clinical_review": {
+    "date": null,
+    "reviewers": []
+   }
   }
  ],
  "IMAGES": [
