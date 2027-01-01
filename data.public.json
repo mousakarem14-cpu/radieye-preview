@@ -6205,6 +6205,84 @@
    "licence_url": "https://creativecommons.org/licenses/by/2.0",
    "attribution": "Bill Rhodes, via Wikimedia Commons, CC BY 2.0.",
    "license_status": "verified_in_source_text"
+  },
+  {
+   "title": "Gluteal pyomyositis with a fluid collection",
+   "modality": "Axial STIR MRI, pelvis",
+   "finding": "Inside the left gluteal muscles there is a well-defined area of very high signal, brighter than the muscle on the other side and as bright as fluid anywhere on the image. The muscle around it is swollen and streaky compared with the right side, and the fat under the skin is not. On a fat-suppressed fluid-sensitive sequence, that brightness means fluid, and fluid inside a muscle belly means a collection until something else explains it.",
+   "normalCompare": "Normal gluteal muscles are intermediate in signal on STIR and look the same on both sides, with no focal bright area inside the muscle bellies. Fat is suppressed on this sequence, so fat does not stay bright and only fluid and oedema do.",
+   "pearl": "Pyomyositis usually opens with cramping muscle pain and fever, and the muscle can look normal in the first days, which is why the diagnosis is often late. Imaging is what shows the collection and how far it reaches, and a formed abscess is treated by drainage as well as antibiotics, with the organism taken from the pus. Staphylococcus aureus is the one to cover first.",
+   "q": {
+    "text": "The bright area in the left gluteus is a collection. What does finding it change about management?",
+    "opts": [
+     "It needs drainage as well as antibiotics, and the pus should be sent for culture",
+     "It confirms a muscle strain, so rest and analgesia are enough",
+     "It shows fatty replacement of the muscle, which needs no treatment"
+    ],
+    "ans": 0,
+    "exp": "A fluid collection inside a muscle in a febrile patient is an abscess until proven otherwise, and antibiotics alone do not reliably clear a formed one: it is drained and the pus cultured, because the organism decides the antibiotic. Pyomyositis is seen more often now in temperate climates and in people with no obvious risk factor, and its early symptoms are vague, so the imaging is what makes the diagnosis. MRI shows the collection, its size and whether it crosses into the next compartment."
+   },
+   "src": "./img/organs/45_Pyomyositis_MRI.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Pyomyositis_MRI.jpg",
+   "source": "Kamal et al., 2008 - Wikimedia Commons (CC BY 2.0) - clinical claims: infectious myositis categories, diagnosis suggested by the clinical picture and imaging with microbiological confirmation, therapy set by presentation and pathogen (Clin Microbiol Rev 2008, doi:10.1128/cmr.00001-08); pyomyositis in temperate climates and in previously healthy adults, abscess requiring surgical drainage with antibiotics (J Med Case Rep 2025, doi:10.1186/s13256-025-05743-9)",
+   "caption": "Axial STIR MRI through the pelvis: a bright fluid collection inside the left gluteal muscles, with swelling and streaky signal in the muscle around it.",
+   "organ": "gluteal",
+   "difficulty": "intermediate",
+   "editorial_check": {
+    "date": null,
+    "scope": [
+     "links",
+     "licences",
+     "images"
+    ]
+   },
+   "clinical_review": {
+    "date": null,
+    "reviewers": []
+   },
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "attribution": "Kamal et al., 2008, via Wikimedia Commons, CC BY 2.0.",
+   "license_status": "verified_in_source_text"
+  },
+  {
+   "title": "Fatty replacement of the lower trapezius in facioscapulohumeral dystrophy",
+   "modality": "Axial T1-weighted MRI, thoracic spine at T8",
+   "finding": "At T8 the two lower trapezius muscles no longer match. The right one has the grey of muscle; the left one is as bright as the fat under the skin, which is fat that has taken the place of muscle fibres. The image is labelled with the level and with both muscles, so the comparison is fixed at the same slice: this is the lower trapezius on each side, and one of them is gone.",
+   "normalCompare": "Both lower trapezius muscles should be intermediate grey on T1, the same on each side and darker than the subcutaneous fat. When a muscle matches the fat around it, the muscle has been replaced by fat.",
+   "pearl": "Facioscapulohumeral dystrophy reaches the trapezius before any other muscle of the shoulder girdle and does it asymmetrically, so one side can look normal while the other is already fat. T1 shows the fat that has replaced muscle and a fluid-sensitive sequence shows the muscle still active; at the bedside the same asymmetry shows as winging of the scapula.",
+   "q": {
+    "text": "The left lower trapezius is bright on this T1 image and the right is not. What does the brightness mean, and what would you look for on examination?",
+    "opts": [
+     "Fat has replaced the muscle; look for scapular winging and asymmetric shoulder weakness",
+     "Oedema from an acute tear; look for a recent injury and bruising",
+     "A lipoma inside the muscle; look for a soft lump you can feel"
+    ],
+    "ans": 0,
+    "exp": "On T1, fat is bright and muscle is intermediate, so a muscle that matches the subcutaneous fat has been replaced by it, which is a chronic process rather than an acute injury. FSHD involves the upper girdle early and asymmetrically, and in an imaging series of 108 patients the trapezius was affected in all of them and the serratus anterior in 85%, while the supraspinatus and subscapularis were spared even late. Examine for winging of the scapula and test shoulder abduction and external rotation; the genetics is a contraction of the D4Z4 repeat at 4q35."
+   },
+   "src": "./img/organs/46_T1-Weighted_MRI_FSHD_left_lower_trapezius.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:T1-Weighted_MRI_FSHD_left_lower_trapezius.jpg",
+   "source": "Lukelahood - Wikimedia Commons (CC BY-SA 4.0) - clinical claims: trapezius the earliest and most consistently affected muscle in FSHD, affected in 100% of 108 patients, serratus anterior 85%, asymmetry common (PLoS One 2014, doi:10.1371/journal.pone.0100292); D4Z4 repeat contraction at 4q35 (EMBO Mol Med 2021, doi:10.15252/emmm.202013695)",
+   "caption": "Axial T1-weighted MRI at T8: the right lower trapezius has normal muscle signal, and the left lower trapezius is bright, replaced by fat.",
+   "organ": "trapezius",
+   "difficulty": "intermediate",
+   "editorial_check": {
+    "date": null,
+    "scope": [
+     "links",
+     "licences",
+     "images"
+    ]
+   },
+   "clinical_review": {
+    "date": null,
+    "reviewers": []
+   },
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "attribution": "Lukelahood, via Wikimedia Commons, CC BY-SA 4.0.",
+   "license_status": "verified_in_source_text"
   }
  ],
  "IMAGES": [
