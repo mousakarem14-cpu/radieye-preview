@@ -321,6 +321,13 @@
   /* A Latin run that is wider than the line cannot stay inside an Arabic sentence: the isolate
      holds it together, but the line break lands inside it and the tail comes out after the Arabic.
      When a summary opens with a long Latin run, that run gets its own LTR line above the Arabic. */
+  /* some summaries repeat the title they sit under. Comparing normalised forms catches the ones
+     whose punctuation differs ("…" against "..."), and the strip still happens on the original. */
+  function normLatin(x) {
+    return String(x || "").toLowerCase()
+      .replace(/[\u2018\u2019\u201c\u201d\u00ab\u00bb\u2013\u2014\u2026.,:;!?()\[\]"'\/\\|_-]+/g, " ")
+      .replace(/\s+/g, " ").trim();
+  }
   function splitLeadLatin(str) {
     var m = String(str || "").match(/^([A-Za-z][^\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]{19,}?)\s+([\u0600-\u06FF][\s\S]*)$/);
     if (!m) return null;
@@ -492,8 +499,15 @@
       '<p class="art-pending-badge">' + esc(L.pending) + "</p>" +
       (function () {
         var lead = arUI ? splitLeadLatin(sum) : null;
-        if (lead) return '<p class="art-sum art-sum-latin" dir="ltr" lang="en">' + esc(lead.latin) + "</p>" +
-          '<p class="art-sum" dir="rtl">' + esc(isoLatin(lead.rest)) + "</p>" + note;
+        if (lead) {
+          /* a summary that opens by repeating its own title is not two blocks, it is one sentence */
+          var dup = normLatin(lead.latin), ttl = normLatin(it.title);
+          if (ttl && (dup === ttl || dup.indexOf(ttl) === 0)) {
+            return '<p class="art-sum" dir="rtl">' + esc(isoLatin(lead.rest)) + "</p>" + note;
+          }
+          return '<p class="art-sum art-sum-latin" dir="ltr" lang="en">' + esc(lead.latin) + "</p>" +
+            '<p class="art-sum" dir="rtl">' + esc(isoLatin(lead.rest)) + "</p>" + note;
+        }
         return '<p class="art-sum"' + (arUI ? ' dir="rtl"' : '') + ">" + esc(arUI ? isoLatin(sum) : sum) + "</p>" + note;
       })() + external + credit + link +
       "</article>";
