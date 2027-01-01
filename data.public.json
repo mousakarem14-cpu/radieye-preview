@@ -8638,6 +8638,266 @@
     "reviewers": []
    },
    "attribution": "RSatUSZ"
+  },
+  {
+   "organ": "upper_arm_muscles",
+   "modality": "US",
+   "yMin": 124,
+   "yMax": 195,
+   "src": "./img/organs/100_Panoramic_ultrasonography_of_biceps_tendon_rupture.webp",
+   "caption": "Panoramic ultrasound of the upper arm in a 53-year-old man: the normal biceps tendon above, and below it the ruptured tendon on the injured side, with the retracted ends and the gap between them.",
+   "source": "Mikael Häggström · Wikimedia Commons (CC0)",
+   "page": "https://commons.wikimedia.org/wiki/File%3APanoramic_ultrasonography_of_biceps_tendon_rupture.jpg",
+   "license_status": "verified_in_source_text",
+   "licence": "CC0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0",
+   "editorial_check": {
+    "date": "2027-01-01",
+    "scope": [
+     "links",
+     "licences",
+     "images"
+    ]
+   },
+   "clinical_review": {
+    "date": null,
+    "reviewers": []
+   },
+   "attribution": "Mikael Häggström"
+  },
+  {
+   "organ": "humerus",
+   "modality": "X-ray",
+   "yMin": 108,
+   "yMax": 195,
+   "src": "./img/organs/101_Communitive_midshaft_humeral_fracture_callus.webp",
+   "caption": "Lateral radiograph of the humerus: a comminuted midshaft fracture with bridging callus, the fracture line still visible through the new bone.",
+   "source": "Bill Rhodes · Wikimedia Commons (CC BY 2.0)",
+   "page": "https://commons.wikimedia.org/wiki/File%3ACommunitive_midshaft_humeral_fracture_callus.jpg",
+   "license_status": "verified_in_source_text",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "editorial_check": {
+    "date": "2027-01-01",
+    "scope": [
+     "links",
+     "licences",
+     "images"
+    ]
+   },
+   "clinical_review": {
+    "date": null,
+    "reviewers": []
+   },
+   "attribution": "Bill Rhodes"
+  },
+  {
+   "organ": "forearm",
+   "modality": "X-ray",
+   "yMin": 192,
+   "yMax": 265,
+   "src": "./img/organs/102_Plasmozytom_multiple_Osteolysen_Unterarm.webp",
+   "caption": "Radiograph of the forearm in multiple myeloma: several punched-out osteolytic lesions in the radius and ulna, with a pathological fracture of the ulna.",
+   "source": "Hellerhoff · Wikimedia Commons (CC BY-SA 3.0)",
+   "page": "https://commons.wikimedia.org/wiki/File%3APlasmozytom_multiple_Osteolysen_Unterarm.png",
+   "license_status": "verified_in_source_text",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "editorial_check": {
+    "date": "2027-01-01",
+    "scope": [
+     "links",
+     "licences",
+     "images"
+    ]
+   },
+   "clinical_review": {
+    "date": null,
+    "reviewers": []
+   },
+   "attribution": "Hellerhoff"
+  },
+  {
+   "organ": "bladder",
+   "modality": "CT",
+   "yMin": 252,
+   "yMax": 272,
+   "src": "./img/organs/103_Anteile_der_Harnblase_in_Leistenhernie_rechts_CT.webp",
+   "caption": "CT of the pelvis: part of the urinary bladder passes through the right inguinal canal as a sliding hernia; three axial slices on the left, two sagittal on the right.",
+   "source": "Hellerhoff · Wikimedia Commons (CC BY-SA 4.0)",
+   "page": "https://commons.wikimedia.org/wiki/File%3AAnteile_der_Harnblase_in_Leistenhernie_rechts_67M_-_CT_-_001.jpg",
+   "license_status": "verified_in_source_text",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "editorial_check": {
+    "date": "2027-01-01",
+    "scope": [
+     "links",
+     "licences",
+     "images"
+    ]
+   },
+   "clinical_review": {
+    "date": null,
+    "reviewers": []
+   },
+   "attribution": "Hellerhoff"
+  },
+  {
+   "organ": "trachea",
+   "modality": "CT",
+   "yMin": 72,
+   "yMax": 120,
+   "src": "./img/organs/104_Tracheal_diverticulum.webp",
+   "caption": "Axial CT at the level of the upper chest: a tracheal diverticulum, a small air-filled outpouching arising from the posterolateral wall of the trachea.",
+   "source": "Ptrump16 · Wikimedia Commons (CC BY-SA 4.0)",
+   "page": "https://commons.wikimedia.org/wiki/File%3ATracheal_diverticulum.png",
+   "license_status": "verified_in_source_text",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "editorial_check": {
+    "date": "2027-01-01",
+    "scope": [
+     "links",
+     "licences",
+     "images"
+    ]
+   },
+   "clinical_review": {
+    "date": null,
+    "reviewers": []
+   },
+   "attribution": "Ptrump16"
+  },
+  {
+   "organ": "pulmonary_vessels",
+   "modality": "CT",
+   "yMin": 124,
+   "yMax": 158,
+   "src": "./img/organs/105_Lungenembolie_Computertomographie.webp",
+   "caption": "CT pulmonary angiography: filling defects inside the contrast-filled pulmonary arteries, with the clot outlined by contrast on both sides - central pulmonary embolism.",
+   "source": "Hellerhoff · Wikimedia Commons (CC BY-SA 3.0)",
+   "page": "https://commons.wikimedia.org/wiki/File%3ALungenembolie_Computertomographie.png",
+   "license_status": "verified_in_source_text",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "editorial_check": {
+    "date": "2027-01-01",
+    "scope": [
+     "links",
+     "licences",
+     "images"
+    ]
+   },
+   "clinical_review": {
+    "date": null,
+    "reviewers": []
+   },
+   "attribution": "Hellerhoff"
+  },
+  {
+   "organ": "clavicle",
+   "modality": "X-ray",
+   "yMin": 96,
+   "yMax": 116,
+   "src": "./img/organs/106_ClaviclePlatePostFrac.webp",
+   "caption": "Radiograph of the shoulder region after fixation of a clavicle fracture: a plate and screws lie along the clavicle, bridging the fracture. This is a treated clavicle, not a fresh fracture.",
+   "source": "Doc James · Wikimedia Commons (CC BY-SA 4.0)",
+   "page": "https://commons.wikimedia.org/wiki/File%3AClaviclePlatePostFrac.jpg",
+   "license_status": "verified_in_source_text",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "editorial_check": {
+    "date": "2027-01-01",
+    "scope": [
+     "links",
+     "licences",
+     "images"
+    ]
+   },
+   "clinical_review": {
+    "date": null,
+    "reviewers": []
+   },
+   "attribution": "Doc James"
+  },
+  {
+   "organ": "deltoid",
+   "modality": "MRI",
+   "yMin": 106,
+   "yMax": 152,
+   "src": "./img/organs/107_Post_Dislocated_shoulder_MRI_01.webp",
+   "caption": "MRI of the shoulder after an anterior dislocation: a Hill-Sachs defect on the humeral head and a labral Bankart lesion, with the deltoid draped over the lateral shoulder. The case is the dislocation; the deltoid is the structure shown.",
+   "source": "Hellerhoff · Wikimedia Commons (CC BY-SA 3.0)",
+   "page": "https://commons.wikimedia.org/wiki/File%3APost_Dislocated_shoulder_MRI_01.png",
+   "license_status": "verified_in_source_text",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "editorial_check": {
+    "date": "2027-01-01",
+    "scope": [
+     "links",
+     "licences",
+     "images"
+    ]
+   },
+   "clinical_review": {
+    "date": null,
+    "reviewers": []
+   },
+   "attribution": "Hellerhoff"
+  },
+  {
+   "organ": "calf",
+   "modality": "MRI",
+   "yMin": 356,
+   "yMax": 428,
+   "src": "./img/organs/98_Partialruptur_Caput_mediale_Musculus_gastrocnemius_MR_PDW_FS_axial.webp",
+   "caption": "Axial PD fat-saturated MRI of the calf: a partial tear of the medial head of the gastrocnemius, with fluid signal and feathery oedema in the muscle belly.",
+   "source": "Hellerhoff · Wikimedia Commons (CC BY-SA 4.0)",
+   "page": "https://commons.wikimedia.org/wiki/File%3APartialruptur_Caput_mediale_Musculus_gastrocnemius_89M_-_MR_PDW_FS_axial_-_001.jpg",
+   "license_status": "verified_in_source_text",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "editorial_check": {
+    "date": "2027-01-01",
+    "scope": [
+     "links",
+     "licences",
+     "images"
+    ]
+   },
+   "clinical_review": {
+    "date": null,
+    "reviewers": []
+   },
+   "attribution": "Hellerhoff"
+  },
+  {
+   "organ": "carotid",
+   "modality": "US",
+   "yMin": 68,
+   "yMax": 106,
+   "src": "./img/organs/99_Left_common_carotid_artery_without_and_with_doppler_box.webp",
+   "caption": "Longitudinal ultrasound of the left common carotid artery, shown twice: plain B-mode on the left, and on the right with the colour Doppler box over the vessel.",
+   "source": "Cerevisae · Wikimedia Commons (CC BY-SA 4.0)",
+   "page": "https://commons.wikimedia.org/wiki/File%3ALeft_common_carotid_artery_without_and_with_doppler_box.jpg",
+   "license_status": "verified_in_source_text",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "editorial_check": {
+    "date": "2027-01-01",
+    "scope": [
+     "links",
+     "licences",
+     "images"
+    ]
+   },
+   "clinical_review": {
+    "date": null,
+    "reviewers": []
+   },
+   "attribution": "Cerevisae"
   }
  ],
  "REVIEW": {

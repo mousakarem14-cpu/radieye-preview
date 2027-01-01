@@ -12,17 +12,7 @@ Open Anatomy 3D, adapted from BodyParts3D (DBCLS), Human Reference Atlas (HuBMAP
 - A notice dated 2026-11-26 (https://dbarchive.biosciencedbc.jp/update_histories/180) says the download data have been updated to CC BY 4.0, that **some OBJ files still contain header comments stating CC BY-SA 2.1 Japan**, and that the currently effective licence is CC BY 4.0.
 - Attribution wording required by the CC BY 4.0 page: "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International".
 
-**Release, and what it was built from (checked 2027-01-01):**
-
-- The release is **BodyParts3D 4.0** (LSDB Archive). In the repository, `models/v86/spine_manifest.json` records the 24 intervertebral discs as "BodyParts3D 4.0 (LSDB Archive), CC BY 4.0", and the shipped `models/v86/teeth.glb` and `models/v86/mandible.glb` carry the generator string "RadiEye dental build (BodyParts3D 4.0, CC BY 4.0)".
-- The 24 vertebrae are not BodyParts3D: the same manifest records them from the Human Reference Atlas object library, VH_Male/v1.2/VH_M_Vertebrae.glb (HuBMAP), CC BY 4.0.
-- Both DBCLS statements above were read on 2027-01-01 at the two URLs given.
-
-**Still unconfirmed:** which of the two 4.0 archives (`isa_BP3D_4.0_obj_99.zip` or `partof_BP3D_4.0_obj_99.zip`, both listed on the DBCLS download page) and which OBJ files the skin, muscle, organ, vessel and nerve meshes were merged from. The repository carries a single squashed commit, so the build cannot be traced from git, and the GLB files record no source of their own. What would settle it: the build folder or script that produced `models/v86/*.glb`, or a rebuild from a named archive with triangle counts recorded the way `spine_manifest.json` records them for the discs.
-
-**Why two DBCLS pages disagree, and which one governs:** the archive site is the live distribution point. Its licence page (updated 2025-02-27) states CC BY 4.0, and its notice of 2026-11-26 says the download data have been updated to CC BY 4.0 while some OBJ files still carry stale CC BY-SA 2.1 Japan headers. The older BodyParts3D user guide at lifesciencedbc.jp/bp3d/info_en/index.html still says users may copy, modify and disseminate the data "under the license CC-BY SA 2.1JP", and links to the same archive licence page for the current terms; that page has not been updated, and it is where the stale OBJ headers come from. The archive licence page governs, because it is the page that licenses the current download.
-
-**Residual licence note:** the 2026-11-26 notice says some OBJ files still carry header comments stating CC BY-SA 2.1 Japan, and that the effective licence is CC BY 4.0. If a file used in the build still carries that header, its terms could be argued for that file; the notice says the current licence governs.
+**Still unverified for this package:** which BodyParts3D release and which OBJ files the GLB model was built from. If any of those files carry the old CC BY-SA 2.1 JP header, that file's terms apply to it. The owner has to confirm the provenance of the model file; until then the licence of the model itself is documented, not proven.
 
 ## Images
 
@@ -126,6 +116,16 @@ Open Anatomy 3D, adapted from BodyParts3D (DBCLS), Human Reference Atlas (HuBMAP
 | deltoid | MRI | RSatUSZ · Wikimedia Commons (CC BY-SA 3.0) | yes | ./img/organs/95_1_MRI._Missing_cartilage_at_the_ventral_inferior_glenoid__0.8_x_0.8_cm_..webp |
 | trapezius | MRI | Nevit Dilmen · Wikimedia Commons (CC BY-SA 3.0) | yes | ./img/organs/96_Neck_MRI_131113.webp |
 | forearm_muscles | MRI | RSatUSZ · Wikimedia Commons (CC BY-SA 3.0) | yes | ./img/organs/97_MRI._Unimpaired_radial_collateral_ligament_and_extensor_tendon..webp |
+| upper_arm_muscles | US | Mikael Häggström · Wikimedia Commons (CC0) | yes | ./img/organs/100_Panoramic_ultrasonography_of_biceps_tendon_rupture.webp |
+| humerus | X-ray | Bill Rhodes · Wikimedia Commons (CC BY 2.0) | yes | ./img/organs/101_Communitive_midshaft_humeral_fracture_callus.webp |
+| forearm | X-ray | Hellerhoff · Wikimedia Commons (CC BY-SA 3.0) | yes | ./img/organs/102_Plasmozytom_multiple_Osteolysen_Unterarm.webp |
+| bladder | CT | Hellerhoff · Wikimedia Commons (CC BY-SA 4.0) | yes | ./img/organs/103_Anteile_der_Harnblase_in_Leistenhernie_rechts_CT.webp |
+| trachea | CT | Ptrump16 · Wikimedia Commons (CC BY-SA 4.0) | yes | ./img/organs/104_Tracheal_diverticulum.webp |
+| pulmonary_vessels | CT | Hellerhoff · Wikimedia Commons (CC BY-SA 3.0) | yes | ./img/organs/105_Lungenembolie_Computertomographie.webp |
+| clavicle | X-ray | Doc James · Wikimedia Commons (CC BY-SA 4.0) | yes | ./img/organs/106_ClaviclePlatePostFrac.webp |
+| deltoid | MRI | Hellerhoff · Wikimedia Commons (CC BY-SA 3.0) | yes | ./img/organs/107_Post_Dislocated_shoulder_MRI_01.webp |
+| calf | MRI | Hellerhoff · Wikimedia Commons (CC BY-SA 4.0) | yes | ./img/organs/98_Partialruptur_Caput_mediale_Musculus_gastrocnemius_MR_PDW_FS_axial.webp |
+| carotid | US | Cerevisae · Wikimedia Commons (CC BY-SA 4.0) | yes | ./img/organs/99_Left_common_carotid_artery_without_and_with_doppler_box.webp |
 
 ## Clinical cases
 
@@ -148,10 +148,23 @@ Open Anatomy 3D, adapted from BodyParts3D (DBCLS), Human Reference Atlas (HuBMAP
 | Tibial Plateau Fracture (Lipohemarthrosis) | Doc James · Wikimedia Commons (CC BY-SA 3.0) | yes | assets/cases/case-15.webp |
 | Lobar Pneumonia | Hellerhoff · Wikimedia Commons (CC BY-SA 4.0) | yes | assets/cases/case-16.webp |
 | Acute Ischemic Stroke | Lucien Monfils · Wikimedia Commons (CC BY-SA 4.0) | yes | assets/cases/case-17.webp |
-| Acute Pancreatitis |  | **NO - check** |  |
+| Acute Pancreatitis | Hellerhoff · Wikimedia Commons (CC BY-SA 3.0) | yes | img/organs/82_Akute_exsudative_Pankreatitis_-_CT_axial.webp |
 | Urolithiasis (Renal Calculi) | James Heilman, MD · Wikimedia Commons (CC BY-SA 3.0) | yes | assets/cases/case-18.webp |
 | Anterior Shoulder Dislocation | James Heilman, MD · Wikimedia Commons (CC BY-SA 4.0) | yes | assets/cases/case-19.webp |
 | Distal Radius (Colles) Fracture | Lucien Monfils · Wikimedia Commons (CC BY-SA 4.0) | yes | assets/cases/case-20.webp |
+| Displaced midshaft clavicle fracture | Ramessos · Wikimedia Commons (CC BY-SA 3.0) | yes | assets/cases/case-21.webp |
+| Fractured ribs on a chest radiograph | Doctoroftcm · Wikimedia Commons (CC0) | yes | assets/cases/case-22.webp |
+| T12 compression fracture on a lateral radiograph | James Heilman, MD · Wikimedia Commons (CC BY-SA 4.0) | yes | assets/cases/case-23.webp |
+| Superior and inferior pubic rami fractures | James Heilman, MD · Wikimedia Commons (CC BY-SA 4.0) | yes | assets/cases/case-24.webp |
+| Lesser trochanter avulsion fracture | Dr. Pier-Luc Clermont · Wikimedia Commons (CC BY 4.0) | yes | assets/cases/case-25.webp |
+| Supraspinatus tear with subacromial impingement | RSatUSZ · Wikimedia Commons (CC BY-SA 4.0) | yes | img/organs/39_Subacromial_Impingement_with_Supraspinatus_Rupture.webp |
+| Quadriceps tendon rupture with a low patella | Theophanous AG, Theophanous RG · Diagnostics 2026;16(17):2695 · CC BY 4.0 | yes | assets/cases/case-26.webp |
+| Chronic retracted proximal hamstring tear | Gattringer M, Schalamon G, Pichler H, et al. · Life 2023;13(8):1762 · CC BY 4.0 | yes | assets/cases/case-27.webp |
+| Spontaneous rectus sheath haematoma on anticoagulation | Mackiewicz-Milewska M, Kozlowska M, Baczynski L, et al. - Diagnostics 2026;16(23):4025 - CC BY 4.0 | yes | assets/cases/case-28.webp |
+| Distal biceps tendon rupture with proximal retraction | Hogea B, Patrascu JM, Abu-Awwad SA, et al. - J Clin Med 2023;12(19):6423 - CC BY 4.0 | yes | assets/cases/case-29.webp |
+| Partial tear of the medial gastrocnemius head | Berthold DP, Traub F, Gilbert F, et al. - Unfallchirurgie (Heidelb) 2025;128(4):319-323 - CC BY 4.0 | yes | assets/cases/case-30.webp |
+| Diaphragmatic eventration before and after plication | Ma J, Tang B, Wang X, et al. - Front Med 2025;12:1453967 - CC BY 4.0 | yes | assets/cases/case-31.webp |
+| Complete ACL Tear | Hellerhoff · Wikimedia Commons · CC BY-SA 3.0 | yes | assets/cases/case-32.webp |
 
 
 ## Fonts
