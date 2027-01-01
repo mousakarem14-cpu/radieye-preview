@@ -67,6 +67,9 @@
   html[lang="ar"] #hud-r,
   html[lang="ar"] #meas-out,
   html[lang="ar"] .ltr { direction: ltr; unicode-bidi: isolate; }
+  /* a Latin run that wraps: an inline-block is its own formatting context, so it breaks inside itself
+     in LTR order and never carries the Arabic sentence's full stop to the front of the next line */
+  html[lang="ar"] .ltr-run { display: inline-block; direction: ltr; unicode-bidi: isolate; max-width: calc(100% - 1.2em); }
 </style>
   <script>try{var _t=localStorage.getItem("radieye_theme");if(_t==="light"||_t==="day"){document.documentElement.classList.add("day");document.documentElement.setAttribute("data-theme","light");}}catch(e){}</script>
 <link rel="stylesheet" href="./css/00-tokens.css">
@@ -100,7 +103,7 @@
     <section class="stage" id="stage">
       <div class="drop" id="drop">
         <strong style="color:var(--txt);font-size:15px" data-ar="أفلت ملفًا أو أكثر">Drop one or more <code>.dcm</code data-ar="هنا"> files here</strong>
-        <span style="font-size:12px" data-ar-html="تُرتَّب السلاسل متعددة الملفات تلقائيًا حسب <span dir=&quot;ltr&quot;>Image Position (Z)</span> / <span dir=&quot;ltr&quot;>Slice Location</span> / <span dir=&quot;ltr&quot;>Instance Number</span>.">Multi-file series are sorted automatically by Image Position (Z) / Slice Location / Instance Number.</span>
+        <span style="font-size:12px" data-ar-html="تُرتَّب السلاسل متعددة الملفات تلقائيًا حسب موضع الصورة <bdi dir=&quot;ltr&quot;>(Z)</bdi> ثم موضع المقطع ثم رقم النسخة.">Multi-file series are sorted automatically by Image Position (Z) / Slice Location / Instance Number.</span>
         </div>
       <canvas id="cv" class="hide"></canvas>
       <div class="hud" id="hud-l"></div>
