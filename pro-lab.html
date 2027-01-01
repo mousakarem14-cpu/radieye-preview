@@ -254,8 +254,8 @@
               <circle cx="52" cy="125" r="4" fill="#67E8F9"/>
               <g id="svg-patient"></g>
               <rect id="svg-detector" x="336" y="40" width="12" height="170" rx="4" fill="#334155" stroke="#94A3B8" stroke-width="1.5"/>
-              <text x="20" y="236" fill="#94A3B8" font-size="11">Tube</text>
-              <text x="315" y="236" fill="#94A3B8" font-size="11">Detector</text>
+              <text x="20" y="236" fill="#94A3B8" font-size="11" data-i18n="tube_lbl">Tube</text>
+              <text x="315" y="236" fill="#94A3B8" font-size="11" data-i18n="det_lbl">Detector</text>
               <text id="svg-info" x="120" y="22" fill="#67E8F9" font-size="11"></text>
             </svg>
           </div>
@@ -318,7 +318,7 @@
           </label>
           <div class="stage" id="rep-img-box"><span class="mut">Loading case...</span></div>
           <p class="mut" id="rep-mod"></p>
-          <h3>ABCDE / Satisfaction of Search Checklist</h3>
+          <h3 data-i18n="abcde_h">ABCDE / Satisfaction of Search Checklist</h3>
           <div class="checks" id="sos-checks">
             <label><input type="checkbox"> Primary obvious abnormality identified</label>
             <label><input type="checkbox"> Checked edges, pleura, free air, or second fracture</label>
@@ -328,7 +328,7 @@
         </div>
         <div class="card">
           <h2 data-i18n="rep_write">اكتب تقريرك (Viva / Reporting Practice)</h2>
-          <label class="field"><span class="field-top"><span>Findings &amp; Impression</span></span>
+          <label class="field"><span class="field-top"><span data-i18n="find_h">Findings &amp; Impression</span></span>
             <textarea id="rep-text" rows="5" placeholder="Describe the key finding, anatomical level, normal comparison, and clinical pearl..."></textarea>
           </label>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -350,18 +350,18 @@
           <h2 data-i18n="sh_h">إنشاء رابط حالة/وضعية بدون سيرفر</h2>
           <p class="mut" data-i18n="sh_p">مثالي لمشاركة الزوايا والأسئلة على قنوات Telegram أو جروبات الكلية بدون قاعدة بيانات.</p>
           <div class="row2">
-            <label class="field"><span class="field-top"><span>Body / Sex</span></span>
+            <label class="field"><span class="field-top"><span data-i18n="bdy_l">Body / Sex</span></span>
               <select id="sh-sex"><option value="male">Male</option><option value="female">Female</option></select>
             </label>
-            <label class="field"><span class="field-top"><span>Modality</span></span>
+            <label class="field"><span class="field-top"><span data-i18n="mod_l">Modality</span></span>
               <select id="sh-mod"><option value="xr">X-ray</option><option value="ct">CT</option><option value="mr">MRI</option><option value="us">Ultrasound</option></select>
             </label>
           </div>
           <div class="row2">
-            <label class="field"><span class="field-top"><span>Organ ID</span></span>
+            <label class="field"><span class="field-top"><span data-i18n="org_l">Organ ID</span></span>
               <select id="sh-organ"></select>
             </label>
-            <label class="field"><span class="field-top"><span>Slice Depth (%)</span></span>
+            <label class="field"><span class="field-top"><span data-i18n="slice_l">Slice Depth (%)</span></span>
               <input id="sh-slice" type="range" min="0" max="100" value="42">
             </label>
           </div>
@@ -373,7 +373,7 @@
         <div class="card">
           <h2 data-i18n="sh_out">الرابط المُولّد والمعاينة</h2>
           <div id="sh-url" class="alert mono" style="min-height:64px">—</div>
-          <h3>Decoded Payload Preview</h3>
+          <h3 data-i18n="dpp">Decoded Payload Preview</h3>
           <pre id="sh-json" class="alert mono" style="white-space:pre-wrap;margin:0">{}</pre>
         </div>
       </div>
@@ -387,15 +387,15 @@
           <p class="mut" data-i18n="sy_p">افتح DICOM Viewer في تبويب آخر ومرّر الشرائح، وهيتحرك مستوى القطع هنا لحظياً بدون إرسال أي بيانات مريض.</p>
           <div id="sy-status" class="alert warn">في انتظار إشارة من <code>dicom-viewer.html</code> (أو جرّب الشريط بالأسفل).</div>
           <label class="field" style="margin-top:14px">
-            <span class="field-top"><span>Manual Test / Preview Cut Depth</span><span class="field-val" id="v-sy">40%</span></span>
+            <span class="field-top"><span data-i18n="mt">Manual Test / Preview Cut Depth</span><span class="field-val" id="v-sy">40%</span></span>
             <input id="r-sy" type="range" min="0" max="100" value="40">
           </label>
           <label class="field">
-            <span class="field-top"><span>Plane</span></span>
+            <span class="field-top"><span data-i18n="plane_l">Plane</span></span>
             <select id="sy-plane">
-              <option value="axial">Axial</option>
-              <option value="coronal">Coronal</option>
-              <option value="sagittal">Sagittal</option>
+              <option value="axial" data-i18n="ax_l">Axial</option>
+              <option value="coronal" data-i18n="cor_l">Coronal</option>
+              <option value="sagittal" data-i18n="sag_l">Sagittal</option>
             </select>
           </label>
           <div id="sy-organs" class="alert ok"></div>
@@ -487,8 +487,8 @@
             </select>
           </label>
           <div class="split-box" id="split-box">
-            <span class="split-badge" style="left:8px">Normal</span>
-            <span class="split-badge" style="right:8px;color:var(--warn)">Pathology</span>
+            <span class="split-badge" style="left:8px" data-i18n="norm_l">Normal</span>
+            <span class="split-badge" style="right:8px;color:var(--warn)" data-i18n="path_l">Pathology</span>
             <img id="cmp-img-right" alt="Pathology">
             <div class="split-top" id="split-top">
               <img id="cmp-img-left" alt="Normal" style="max-width:none">
@@ -544,6 +544,24 @@
         subtitle: "أدوات التدريب التنافسية: الوضع والإشعاع · القرار السريري · تقرير الأشعة · المشاركة · مزامنة DICOM",
         nav_3d: "← المجسم ثلاثي الأبعاد",
         nav_dicom: "DICOM Viewer",
+        tube_lbl: "الأنبوب",
+        det_lbl: "الكاشف",
+        abcde_h: "قائمة ABCDE / استيفاء البحث",
+        find_h: "النتائج والانطباع",
+        bdy_l: "الجسم / الجنس",
+        male_l: "ذكر",
+        female_l: "أنثى",
+        mod_l: "وسيلة التصوير",
+        org_l: "معرّف العضو",
+        slice_l: "عمق المقطع (%)",
+        dpp: "معاينة الحمولة المفكوكة",
+        mt: "اختبار يدوي / معاينة عمق القطع",
+        plane_l: "المستوى",
+        ax_l: "محوري",
+        cor_l: "إكليلي",
+        sag_l: "سهمي",
+        norm_l: "طبيعي",
+        path_l: "مرضي",
         tab_pos: "1. محاكي الوضع والأشعة",
         tab_app: "2. محاكي قرار الطلب السريري",
         tab_rep: "3. مدرب الأخطاء وتقرير الأشعة",
@@ -593,6 +611,24 @@
         subtitle: "Competitive Training Suite: Positioning · Appropriateness · Report Scorer · Shareable State · DICOM Sync",
         nav_3d: "← 3D Body",
         nav_dicom: "DICOM Viewer",
+        tube_lbl: "Tube",
+        det_lbl: "Detector",
+        abcde_h: "ABCDE / Satisfaction of Search Checklist",
+        find_h: "Findings &amp; Impression",
+        bdy_l: "Body / Sex",
+        male_l: "Male",
+        female_l: "Female",
+        mod_l: "Modality",
+        org_l: "Organ ID",
+        slice_l: "Slice Depth (%)",
+        dpp: "Decoded Payload Preview",
+        mt: "Manual Test / Preview Cut Depth",
+        plane_l: "Plane",
+        ax_l: "Axial",
+        cor_l: "Coronal",
+        sag_l: "Sagittal",
+        norm_l: "Normal",
+        path_l: "Pathology",
         tab_pos: "1. Positioning & Beam",
         tab_app: "2. Appropriateness Sim",
         tab_rep: "3. SoS & Report Trainer",
@@ -650,6 +686,8 @@
       });
     }
     $("lang-btn").addEventListener("click", function () { applyLang(LANG === "ar" ? "en" : "ar"); updatePos(); });
+    /* the page is Arabic by default, so the dictionary has to be applied once at load as well */
+    applyLang(LANG);
 
     // Tabs
     function openTab(id) {
