@@ -60,10 +60,10 @@
   <main>
     <div class="note" id="disclaimer" data-ar="مسودة تعليمية للمراجعة الطبية، وليست للتشخيص السريري. القوانين مأخوذة من مراجع معتمدة في فيزياء الأشعة.">Educational draft for clinical review — not for patient diagnosis. Formulas follow standard radiology physics textbooks.</div>
     <div class="tabs">
-      <button type="button" class="active" data-tab="physics">Physics Lab (33)</button>
-      <button type="button" data-tab="quiz">Physics Quiz (25)</button>
-      <button type="button" data-tab="cases">Expanded Cases (20)</button>
-      <button type="button" data-tab="artifacts" data-ar="بنك الآثار التصويرية (16)">Artifacts Bank (16)</button>
+      <button type="button" class="active" data-tab="physics">Physics Lab</button>
+      <button type="button" data-tab="quiz">Physics Quiz</button>
+      <button type="button" data-tab="cases">Expanded Cases</button>
+      <button type="button" data-tab="artifacts">Artifacts Bank</button>
     </div>
 
     <section id="pane-physics">
@@ -334,6 +334,18 @@
       ).join("");
     }
 
+    /* the four tab labels carry their count from the pane they open, so the number cannot go stale
+       when a content bank grows: it is read after every render, never written into the markup */
+    function updateTabCounts(){
+      const put = (tab, en, ar, n) => {
+        const b = document.querySelector('[data-tab="' + tab + '"]');
+        if (b) b.textContent = (lang === "ar" ? ar : en) + " (" + n + ")";
+      };
+      put("physics", "Physics Lab", "مختبر الفيزياء", document.querySelectorAll("#physics-list .card").length);
+      put("quiz", "Physics Quiz", "اختبار الفيزياء", (physicsData && physicsData.mcqs ? physicsData.mcqs.length : 0));
+      put("cases", "Expanded Cases", "حالات موسّعة", (casesData && casesData.cases ? casesData.cases.length : 0));
+      put("artifacts", "Artifacts Bank", "بنك الآثار التصويرية", (artData && artData.items ? artData.items.length : 0));
+    }
     function renderAll(){
       document.body.dir = lang === "ar" ? "rtl" : "ltr";
       $("hdr-title").textContent = lang==="ar" ? "مختبر الفيزياء ومركز المحتوى" : "RadiEye Physics & Content Hub";
@@ -341,6 +353,7 @@
         ? "مسودة تعليمية للمراجعة الطبية — ليست للتشخيص السريري. القوانين مأخوذة من مراجع فيزياء الأشعة القياسية."
         : "Educational draft for clinical review — not for patient diagnosis. Formulas follow standard radiology physics textbooks.";
       updateCalcs(); renderRefTables(); renderPhysics(); renderQuiz(); renderCases(); renderArtifacts();
+      updateTabCounts();
     }
 
     document.querySelectorAll("[data-tab]").forEach(btn => btn.onclick = () => {
@@ -355,9 +368,10 @@
       "RadiEye Physics & Content Hub": "RadiEye — مركز الفيزياء والمحتوى",
       "Pro Lab": "المختبر الاحترافي",
       "Print": "طباعة",
-      "Physics Lab (33)": "مختبر الفيزياء (33)",
-      "Physics Quiz (25)": "اختبار الفيزياء (25)",
-      "Expanded Cases (20)": "حالات موسّعة (20)",
+      "Physics Lab": "مختبر الفيزياء",
+      "Physics Quiz": "اختبار الفيزياء",
+      "Expanded Cases": "حالات موسّعة",
+      "Artifacts Bank": "بنك الآثار التصويرية",
       "Inverse Square Law + mAs": "قانون التربيع العكسي + mAs",
       "d₁ (cm)": "d₁ (سم)",
       "d₂ (cm)": "d₂ (سم)",
@@ -406,6 +420,7 @@
       });
       document.documentElement.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
       document.documentElement.setAttribute("lang", lang);
+      updateTabCounts();
     }
 
     /* the choice is the site's own preference, not this page's: it is read at load and written on
