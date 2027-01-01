@@ -556,7 +556,8 @@ document.addEventListener("DOMContentLoaded", function () {
     "3D Anatomy": "التشريح ثلاثي الأبعاد",
     "Tap Chest X-Ray to show the estimate.": "اضغط على أشعة الصدر لعرض التقدير.",
     "Scroll for more": "مرّر للمزيد",
-    "Scroll for more ↓": "مرّر للمزيد ↓"
+    "Scroll for more ↓": "مرّر للمزيد ↓",
+    "Open model controls": "افتح أدوات التحكم في المجسم"
   };
   const AR_LABELS = Object.assign({}, AR_EXTRA, AR_UI, AR_UI2, AR_UI3, AR_SYS, AR_MOD, AR_SUPP);
   window.RADIEYE_AR_LABEL = function (en) {
@@ -565,7 +566,7 @@ document.addEventListener("DOMContentLoaded", function () {
   (function arChromeSweep() {
     if (!(window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI)) return;
     /* content keeps its own words: nothing inside a card body, an article, a figure or a case is swept */
-    const CONTENT = "article, figcaption, pre, code, script, style, .item .inner, .art-card, .case-body, .ladder-step";
+    const CONTENT = "article, pre, code, script, style, .item .inner, .art-card, .case-body, .ladder-step";
     const ATTRS = ["title", "aria-label", "placeholder"];
     function sweep(root) {
       if (!root || (root.nodeType !== 1 && root.nodeType !== 9)) return;
