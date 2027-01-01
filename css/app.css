@@ -3367,3 +3367,7 @@ html[data-poses="1"] .pose-plate-wrap{height:calc(100dvh - var(--ptop,102px) - v
 html[data-poses="1"] #sweep-btn{display:none!important}
 html[data-poses="1"] #sh-sec-model #sh-blend{order:2}
 html[data-poses="1"] #sh-sec-model .dx-entry{order:3}
+
+/* the organ sheet's boxes sat on a 72%-opaque glass, so whatever is behind the sheet (the brand
+   mark among it) showed through the text. Inside the sheet the box is a surface, not a window. */
+#organ .reveal-box { background: var(--bg2); }

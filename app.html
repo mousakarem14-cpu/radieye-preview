@@ -8250,7 +8250,9 @@ document.addEventListener("DOMContentLoaded", function () {
     } else {
       relBox.classList.add("hide"); relBox.innerHTML = "";
     }
-    $("o-name").textContent = o.en;
+    /* the title says what the pill says: one organ, one language */
+    var arName = !!(window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI);
+    $("o-name").textContent = (arName && o.ar) ? o.ar : o.en;
     $("o-sum").textContent = o.sum_en;
     let lBox = $("o-lesson");
     if (!lBox) {
