@@ -8942,10 +8942,25 @@ document.addEventListener("DOMContentLoaded", function () {
              <p><b>Week 2 — Spine &amp; Trauma:</b> Study Cervical, Thoracic &amp; Lumbar Spine, Pelvis, and CT Hounsfield Units; review the 6 Error Cases.</p>
              <p><b>Week 3 — MSK &amp; Neuro:</b> Review the 13 muscular organs (Origin/Insertion/Action/Innervation), Brain/Cerebellum MRI, and complete all 15 projection quizzes.</p>`);
       html += `<p class="eyebrow eyebrow-row rise" style="--i:${i}">${AR_TOP ? "الموضوعات الأساسية" : "Core topics"}</p>`;
+      /* the ten topic names and their one-line summaries are the site's own curriculum labels, short
+         and ours to write. Technical terms and modality names stay as they are. */
+      const TOPIC_AR = {
+        chest: ["تصوير الصدر الشعاعي", "قراءة ABCDE والفروق التقنية بين الوضعية الخلفية الأمامية والواجهية."],
+        spine: ["اصطفاف العمود الفقري", "خطوط الكِفل الجانبية الأربعة والجزء بين المفصليتين."],
+        radiation: ["ALARA والحماية", "الزمن والمسافة والحجب والتضييق وتقنيات الكيلوفولت العالي."],
+        mri: ["أساسيات الرنين المغناطيسي (T1 / T2)", "شكل التسلسلات ومسح السلامة."],
+        us: ["فيزياء الموجات فوق الصوتية", "التردد مقابل العمق والعيوب الشائعة."],
+        contrast: ["سلامة وسائط التباين", "عوامل اليود والغادولينيوم."],
+        abdomen: ["تصوير البطن الشعاعي", "مراجعة منهجية للبطن العادي."],
+        ct_window: ["وحدات هاونسفيلد في التصوير المقطعي", "فهم توهين الأنسجة (HU) وتحديد النافذة (WW/WL)."],
+        skull: ["تصوير الجمجمة الشعاعي", "المعالم والخطوط الأساسية والمساقط المعيارية للجمجمة."],
+        videos: ["محاضرات أخرى", "فحوص تصويرية خاصة وتصوير الغدد اللعابية."]
+      };
       Object.keys(DATA.TOPICS).forEach((key) => {
         const t = DATA.TOPICS[key];
         const links = (t.links || []).map((l) => `<div class="linkrow"><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a></div>`).join("");
-        html += item(i++, t.name, t.summary, `${t.notes ? `<p>${esc(t.notes)}</p>` : ""}${topicSectionsHtml(key)}${links}`);
+        const tr = AR_TOP && TOPIC_AR[key];
+        html += item(i++, tr ? tr[0] : t.name, tr ? tr[1] : t.summary, `${t.notes ? `<p>${esc(t.notes)}</p>` : ""}${topicSectionsHtml(key)}${links}`);
       });
       html += `<p class="eyebrow eyebrow-row rise" style="--i:${i}">${AR_TOP ? "المراجع وحالة المراجعة" : "References &amp; review status"}</p>`;
       html += item(i++,
