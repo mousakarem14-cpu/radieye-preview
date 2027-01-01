@@ -7529,7 +7529,7 @@
      "h": "Where one gives way to the other"
     },
     {
-     "p": "In soft tissue the crossover sits at roughly 30 keV. Below it the photoelectric effect dominates and the image has good contrast; above it Compton dominates and contrast falls while penetration improves. Every chest radiograph at 120 kV is a deliberate trade in that direction, and every mammogram at 26 to 30 kV is a deliberate trade the other way."
+     "p": "In soft tissue the crossover sits at roughly 30 keV. Below it the photoelectric effect dominates and the image has good contrast; above it Compton dominates and contrast falls while penetration improves. A PA erect chest radiograph is taken with a high-kV technique, typically around 120 kV, and that is a deliberate trade in that direction; mammography at 26 to 30 kV is a deliberate trade the other way."
     },
     {
      "p": "The two also explain why the same tissue looks different on two examinations. A photon that is absorbed tells you what it hit; a photon that is scattered tells you only that something was in the way."
@@ -7570,6 +7570,10 @@
     {
      "label": "Mudgal P. X-ray production. Radiopaedia.org (rID-25428). Cited for facts.",
      "url": "https://radiopaedia.org/articles/x-ray-production-2"
+    },
+    {
+     "label": "Jones J, Bell D, Silverstone L, et al. Chest radiograph. Radiopaedia.org (rID-14511). Cited for the high-kV technique (120-140 kV) and what it buys.",
+     "url": "https://radiopaedia.org/articles/chest-radiograph"
     }
    ],
    "clinical_review": {
