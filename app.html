@@ -573,6 +573,14 @@ document.addEventListener("DOMContentLoaded", function () {
     "all adults": "كل البالغين",
     "sourced limit": "الحد الموثّق",
     "Compare": "قارن", "Read": "اقرأ", "Answer": "إجابة",
+    "Superficial": "سطحية",
+    "Deep": "عميقة",
+    "Superficial & Deep": "سطحية وعميقة",
+    "Superficial (major) & Deep (minor)": "سطحية (الرئيسية) وعميقة (الصغرى)",
+    "Superficial (maximus) & Deep (medius/minimus)": "سطحية (الكبرى) وعميقة (المتوسطة/الصغرى)",
+    "Superficial (rectus femoris) & Deep (vasti)": "سطحية (المستقيمة الفخذية) وعميقة (المتسعة)",
+    "Superficial (gastrocnemius/soleus) & Deep": "سطحية (التوأمية الربلية/النعلية) وعميقة",
+    "Intermediate / Deep": "متوسطة / عميقة",
     "Flexion": "الثني", "Extension": "البسط", "Abduction": "الإبعاد", "Adduction": "التقريب",
     "External rotation": "الدوران الخارجي", "Internal rotation": "الدوران الداخلي",
     "Pronation": "البطح", "Supination": "الاستلقاء",
@@ -8486,7 +8494,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     if (o.origin) {
       mBox.classList.remove("hide");
-      mBox.innerHTML = [[window.arUI("Layer", "الطبقة"), o.layer], [window.arUI("Origin", "المنشأ"), arField(o, "origin")], [window.arUI("Insertion", "المرتكز"), arField(o, "insertion")], [window.arUI("Action", "الحركة"), arField(o, "action")], [window.arUI("Innervation", "التعصيب"), arField(o, "innervation")]]
+      mBox.innerHTML = [[window.arUI("Layer", "الطبقة"), (window.RADIEYE_AR_LABEL ? window.RADIEYE_AR_LABEL(o.layer) : o.layer)], [window.arUI("Origin", "المنشأ"), arField(o, "origin")], [window.arUI("Insertion", "المرتكز"), arField(o, "insertion")], [window.arUI("Action", "الحركة"), arField(o, "action")], [window.arUI("Innervation", "التعصيب"), arField(o, "innervation")]]
         .filter(([, v]) => v)
         .map(([k, v]) => `<span><b>${esc(k)}</b></span><span>${esc(v)}</span>`)
         .join("");
