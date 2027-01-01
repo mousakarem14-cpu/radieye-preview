@@ -8926,22 +8926,36 @@ document.addEventListener("DOMContentLoaded", function () {
         if (tIn) { tIn.addEventListener("input", updTemp); updTemp(); }
       };
     } else if (name === "topics") {
+      /* the topic entries themselves are content and have no Arabic field; everything the site
+         writes around them - the two rows, the study path and the sources block - is chrome */
+      const AR_TOP = !!(window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI);
       eyebrow.textContent = arSection("Topics"); title.textContent = arSection("Core concepts");
-      html += `<p class="eyebrow eyebrow-row rise" style="--i:${i}">Structured learning paths</p>`;
-      html += item(i++, "3-week starter study path", "Follow a focused sequence from core chest/abdomen to MSK",
-        `<p><b>Week 1 — Chest &amp; Abdomen:</b> Explore Lungs, Heart, Liver, Kidneys &amp; Bowel, then practice PA/Lateral Chest and Erect Abdomen in the Projection Lab.</p>
-         <p><b>Week 2 — Spine &amp; Trauma:</b> Study Cervical, Thoracic &amp; Lumbar Spine, Pelvis, and CT Hounsfield Units; review the 6 Error Cases.</p>
-         <p><b>Week 3 — MSK &amp; Neuro:</b> Review the 13 muscular organs (Origin/Insertion/Action/Innervation), Brain/Cerebellum MRI, and complete all 15 projection quizzes.</p>`);
-      html += `<p class="eyebrow eyebrow-row rise" style="--i:${i}">Core topics</p>`;
+      html += `<p class="eyebrow eyebrow-row rise" style="--i:${i}">${AR_TOP ? "مسارات تعلّم منظمة" : "Structured learning paths"}</p>`;
+      html += item(i++,
+        AR_TOP ? "مسار دراسي لثلاثة أسابيع" : "3-week starter study path",
+        AR_TOP ? "تتابع مركّز من الصدر والبطن الأساسيين إلى الجهاز العضلي الهيكلي" : "Follow a focused sequence from core chest/abdomen to MSK",
+        AR_TOP
+          ? `<p><b>الأسبوع 1 — الصدر والبطن:</b> استكشف الرئتين والقلب والكبد والكليتين والأمعاء، ثم تدرّب على وضعيتي الصدر PA/Lateral والبطن المنتصبة في مختبر المساقط.</p>
+             <p><b>الأسبوع 2 — العمود الفقري والرضوض:</b> ادرس العمود العنقي والصدري والقطني والحوض ووحدات هاونسفيلد في التصوير المقطعي، ثم راجع حالات الخطأ الست.</p>
+             <p><b>الأسبوع 3 — العضلي الهيكلي والعصبي:</b> راجع الأعضاء العضلية الثلاثة عشر (المنشأ والمرتكز والحركة والتعصيب)، وتصوير المخ والمخيخ بالرنين المغناطيسي، وأكمل اختبارات المساقط الخمسة عشر.</p>`
+          : `<p><b>Week 1 — Chest &amp; Abdomen:</b> Explore Lungs, Heart, Liver, Kidneys &amp; Bowel, then practice PA/Lateral Chest and Erect Abdomen in the Projection Lab.</p>
+             <p><b>Week 2 — Spine &amp; Trauma:</b> Study Cervical, Thoracic &amp; Lumbar Spine, Pelvis, and CT Hounsfield Units; review the 6 Error Cases.</p>
+             <p><b>Week 3 — MSK &amp; Neuro:</b> Review the 13 muscular organs (Origin/Insertion/Action/Innervation), Brain/Cerebellum MRI, and complete all 15 projection quizzes.</p>`);
+      html += `<p class="eyebrow eyebrow-row rise" style="--i:${i}">${AR_TOP ? "الموضوعات الأساسية" : "Core topics"}</p>`;
       Object.keys(DATA.TOPICS).forEach((key) => {
         const t = DATA.TOPICS[key];
         const links = (t.links || []).map((l) => `<div class="linkrow"><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a></div>`).join("");
         html += item(i++, t.name, t.summary, `${t.notes ? `<p>${esc(t.notes)}</p>` : ""}${topicSectionsHtml(key)}${links}`);
       });
-      html += `<p class="eyebrow eyebrow-row rise" style="--i:${i}">References &amp; review status</p>`;
-      html += item(i++, "Sources &amp; last reviewed", "Educational references — last content update: 2026-12-20",
-         `<p class="small">Radiology teaching links: Radiopaedia articles and linked YouTube lectures inside each topic. Image entries are sourced from Wikimedia Commons (verify live links &amp; licenses before publishing).</p>
-         <p class="small" style="color:var(--warn)">Disclaimer: RadiEye is for educational study only and does not replace local imaging protocols or clinical supervision.</p>`);
+      html += `<p class="eyebrow eyebrow-row rise" style="--i:${i}">${AR_TOP ? "المراجع وحالة المراجعة" : "References &amp; review status"}</p>`;
+      html += item(i++,
+        AR_TOP ? "المصادر وآخر مراجعة" : "Sources &amp; last reviewed",
+        AR_TOP ? `مراجع تعليمية — آخر تحديث للمحتوى: ${"\u2066"}2026-12-20${"\u2069"}` : "Educational references — last content update: 2026-12-20",
+         AR_TOP
+           ? `<p class="small">روابط تعليمية في الأشعة: مقالات Radiopaedia ومحاضرات YouTube المرتبطة داخل كل موضوع. والصور مصدرها ويكيميديا كومنز (تحقّق من الروابط والتراخيص الحيّة قبل النشر).</p>
+              <p class="small" style="color:var(--warn)">تنبيه: RadiEye لأغراض الدراسة التعليمية فقط، ولا يغني عن بروتوكولات التصوير المحلية أو الإشراف السريري.</p>`
+           : `<p class="small">Radiology teaching links: Radiopaedia articles and linked YouTube lectures inside each topic. Image entries are sourced from Wikimedia Commons (verify live links &amp; licenses before publishing).</p>
+              <p class="small" style="color:var(--warn)">Disclaimer: RadiEye is for educational study only and does not replace local imaging protocols or clinical supervision.</p>`);
     } else if (name === "cases") {
       /* every control on a case card is the site's own chrome: in Arabic the controls, the hints
          and the reveal flow read Arabic while the case title, narrative, finding and caption stay
