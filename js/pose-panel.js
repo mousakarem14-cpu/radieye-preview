@@ -224,12 +224,16 @@ function paint(py) {
   const rec = jointRec(), a = axisNow(), lim = limitNow();
   const name = el.querySelector("#psname");
   const label = rec ? rec.name : joint;
-  name.innerHTML = '<b>' + label + '</b><span>' + (a ? (value >= 0 ? a.pos : a.neg || a.pos).replace(/_/g, " ") : "no movement") + ' · change joint</span>';
+  /* the readout is a sentence, so in Arabic each measured run is isolated and the words come from the
+     shared labels, or "145°" and the label beside it interleave into nonsense */
+  const T = (en) => (window.RADIEYE_AR_LABEL ? window.RADIEYE_AR_LABEL(en) : en);
+  const iso = (t) => ((window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI) ? "\u2066" + t + "\u2069" : t);
+  name.innerHTML = '<b>' + label + '</b><span>' + (a ? T((value >= 0 ? a.pos : a.neg || a.pos).replace(/_/g, " ")) : T("no movement")) + ' · ' + T("change joint") + '</span>';
   const read = el.querySelector("#psread");
   const limTxt = lim.state === "none"
-    ? "no sourced range"
-    : "sourced limit " + lim.value + (lim.unit === "mm" ? " mm" : "°") + " · " + (sexNow() === "female" ? "female" : "male") + (lim.record && lim.record.age_band ? ", " + lim.record.age_band : "");
-  read.innerHTML = '<b>' + value + '°</b> · ' + limTxt;
+    ? T("no sourced range")
+    : T("sourced limit") + " " + iso(lim.value + (lim.unit === "mm" ? " mm" : "°")) + " · " + T(sexNow() === "female" ? "female" : "male") + (lim.record && lim.record.age_band ? ", " + T("age band") + " " + iso(lim.record.age_band) : "");
+  read.innerHTML = '<b>' + iso(value + "°") + '</b> · ' + limTxt;
   const track = el.querySelector("#pstrack"), mark = track.querySelector("i"), dot = track.querySelector("b");
   if (lim.state === "none" || !lim.value) {
     track.style.visibility = "hidden";

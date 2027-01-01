@@ -563,7 +563,15 @@ document.addEventListener("DOMContentLoaded", function () {
     "Due for review": "مستحق للمراجعة",
     "3D layers & structures": "طبقات المجسم وبناه",
     "Skin, skeleton, muscles, organs": "الجلد والهيكل والعضلات والأعضاء",
-    "Organs explored": "أعضاء استكشفتها"
+    "Organs explored": "أعضاء استكشفتها",
+    "no sourced range": "لا مدى موثّق",
+    "no movement": "لا حركة",
+    "change joint": "تغيير المفصل",
+    "male": "ذكر",
+    "female": "أنثى",
+    "age band": "الفئة العمرية",
+    "all adults": "كل البالغين",
+    "sourced limit": "الحد الموثّق"
   };
   const AR_LABELS = Object.assign({}, AR_EXTRA, AR_UI, AR_UI2, AR_UI3, AR_SYS, AR_MOD, AR_SUPP);
   window.RADIEYE_AR_LABEL = function (en) {
@@ -6482,6 +6490,10 @@ document.addEventListener("DOMContentLoaded", function () {
     "Loading the sourced limits…": "جارٍ تحميل الحدود الموثّقة…",
     "This joint has no control in this build.": "هذا المفصل بلا تحكم في هذا البناء.",
     "no movement": "لا حركة", "change joint": "تغيير المفصل",
+    "male": "ذكر", "female": "أنثى", "all adults": "كل البالغين", "age band": "الفئة العمرية",
+    "Horizontal abduction": "الإبعاد الأفقي", "Horizontal adduction": "التقريب الأفقي",
+    "total arc, not a one-way limit": "قوس كامل، وليس حدًّا في اتجاه واحد",
+    "Source": "المصدر", "Sources": "المصادر", "No sourced value for": "لا قيمة موثّقة لـ",
     "flexion": "الثني", "extension": "البسط", "abduction": "الإبعاد", "adduction": "التقريب",
     "external rotation": "الدوران الخارجي", "internal rotation": "الدوران الداخلي",
     "pronation": "البطح", "supination": "الاستلقاء",
@@ -6626,6 +6638,12 @@ document.addEventListener("DOMContentLoaded", function () {
     var src = (jData.sources || {})[lim.record.source] || {};
     return src.attribution || src.title || lim.record.source;
   }
+  /* a measured run inside an Arabic sentence keeps its own direction, or "145°" and the label beside
+     it interleave into something that does not read */
+  function arIso(txt) {
+    var on = !!(window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI);
+    return on ? "\u2066" + txt + "\u2069" : txt;
+  }
   function jDescribe(lim) {
     if (!lim || lim.state === "none") return jt("no sourced limit");
     var r = lim.record;
@@ -6633,7 +6651,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (lim.state === "arc") bits.push(jt("total arc, not a one-way limit"));
     bits.push((r.sex === "all" ? jt("all adults") : r.sex === "female" ? jt("female") : jt("male")) +
               (r.age_band ? ", " + jt("age band") + " " + r.age_band : "") + (r.n ? ", n=" + r.n : ""));
-    return bits.join(" · ");
+    return bits.map(function (b) { return arIso(b); }).join(" · ");
   }
 
   /* v287: an open strip is part of the space the plate has to leave, or the strip sits over the body.
@@ -6966,7 +6984,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var lim = jLimit(a.pos);
     var k = jKey(a);
     var deg = POSE[k] || 0;
-    var line = jt(a.pos) + " " + Math.round(deg) + "°";
+    var line = jt(a.pos) + " " + arIso(Math.round(deg) + "°");
     if (lim.state === "none") line += " · " + (lim.sexGap ? jt("the source gives no value for this body") : jt("no sourced limit for this movement"));
     else line += " · " + jt("sourced limit") + " " + jDescribe(lim);
     var src = jSourceLine(lim);
@@ -9001,8 +9019,28 @@ document.addEventListener("DOMContentLoaded", function () {
       const joints = Object.entries(DATA.PHYS_JOINTS).map(([key, j]) => ({ key, ...j }));
       html += item(i++, PH("Goniometry basics", "أساسيات قياس مدى المفصل"), PH("How to measure a joint angle", "كيف تقيس زاوية المفصل"), arUI("<p>A goniometer has a centre (fulcrum), a fixed arm and a moving arm. Place the fulcrum over the joint's axis of motion, align the fixed arm with the bone that stays still and the moving arm with the bone that moves.</p><p>Measure at the start position, usually 0&deg; for a neutral joint, and again at the end of the range. Record the angle in degrees, keep the same position each time, and compare both sides when possible.</p>",
         "<p>للمنقلة مركز (محور) وذراع ثابتة وذراع متحركة. ضع المركز على محور حركة المفصل، وحاذِ الذراع الثابتة مع العظمة التي لا تتحرك والذراع المتحركة مع العظمة المتحركة.</p><p>قِس عند وضع البداية، وهو عادة \u20660°\u2069 للمفصل المحايد، ثم عند نهاية المدى. سجّل الزاوية بالدرجات، والتزم الوضع نفسه في كل مرة، وقارن الطرفين حين يتيسّر.</p>"));
+      const AR_PHY = !!(window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI);
+      const JNAME = { "Shoulder": "الكتف", "Elbow": "المرفق", "Forearm": "الساعد", "Wrist": "الرسغ",
+        "Hip": "الورك", "Knee": "الركبة", "Ankle": "الكاحل", "Ankle inversion": "قلب الكاحل",
+        "Cervical spine": "العمود العنقي", "Thoracic spine": "العمود الصدري", "Lumbar spine": "العمود القطني",
+        "Jaw (TMJ)": "الفك (TMJ)", "Toes (MTP)": "أصابع القدم (MTP)",
+        "Thumb · CMC": "الإبهام · CMC", "Thumb · MCP": "الإبهام · MCP", "Thumb · IP": "الإبهام · IP" };
+      /* the sources line is a statement about the data, so it is translated whole, with the movement
+         names carrying the same Arabic they carry in the simulator */
+      const arJointInfo = (txt) => {
+        if (!AR_PHY || !txt) return txt;
+        let out = String(txt)
+          .replace(/\bSources:/, "المصادر:")
+          .replace(/No sourced value for:/, "لا قيمة موثّقة لـ:");
+        Object.keys(JAR).sort((x, y) => y.length - x.length).forEach((k) => {
+          if (!/[A-Za-z]/.test(k) || !/[\u0600-\u06FF]/.test(JAR[k])) return;
+          const re = new RegExp("\\b" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "g");
+          out = out.replace(re, JAR[k]);
+        });
+        return out;
+      };
       joints.forEach((j) => {
-        html += item(i++, j.name, j.info, `<p class="small">${PH("Move the slider to compare the angle with the normal range.", "حرّك المؤشّر لمقارنة الزاوية بالمدى الطبيعي.")}</p>${simHtml(j)}`);
+        html += item(i++, (AR_PHY && JNAME[j.name]) ? JNAME[j.name] : j.name, arJointInfo(j.info), `<p class="small">${PH("Move the slider to compare the angle with the normal range.", "حرّك المؤشّر لمقارنة الزاوية بالمدى الطبيعي.")}</p>${simHtml(j)}`);
       });
       html += `<p class="eyebrow eyebrow-row rise" style="--i:${i}">${PH("Body regions", "مناطق الجسم")}</p>`;
       Object.entries(DATA.REGIONS).forEach(([k, r]) => {
