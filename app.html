@@ -557,7 +557,13 @@ document.addEventListener("DOMContentLoaded", function () {
     "Tap Chest X-Ray to show the estimate.": "اضغط على أشعة الصدر لعرض التقدير.",
     "Scroll for more": "مرّر للمزيد",
     "Scroll for more ↓": "مرّر للمزيد ↓",
-    "Open model controls": "افتح أدوات التحكم في المجسم"
+    "Open model controls": "افتح أدوات التحكم في المجسم",
+    "Quiz score": "نتيجة الاختبار",
+    "No answers yet": "لا إجابات بعد",
+    "Due for review": "مستحق للمراجعة",
+    "3D layers & structures": "طبقات المجسم وبناه",
+    "Skin, skeleton, muscles, organs": "الجلد والهيكل والعضلات والأعضاء",
+    "Organs explored": "أعضاء استكشفتها"
   };
   const AR_LABELS = Object.assign({}, AR_EXTRA, AR_UI, AR_UI2, AR_UI3, AR_SYS, AR_MOD, AR_SUPP);
   window.RADIEYE_AR_LABEL = function (en) {
@@ -6466,8 +6472,38 @@ document.addEventListener("DOMContentLoaded", function () {
      abduction), as the POSE table above states. */
   /* app.html has no translation function of its own (its AR_UI tables are empty in this
      build), so the joystick carries its own strings and falls back to English. */
-  var JAR = {};
-  function jt(s) { return (window.RadiEyeLang === "ar" && JAR[s]) || s; }
+  var JAR = {
+    "Movements": "الحركات", "plays itself": "يعمل تلقائيًا",
+    "sourced limit": "الحد الموثّق", "no sourced limit": "لا حد موثّق",
+    "no sourced limit for this movement": "لا حد موثّق لهذه الحركة",
+    "the source gives no value for this body": "المصدر لا يعطي قيمة لهذا الجسم",
+    "past the sourced limit: the bone separates at the joint": "تجاوز الحد الموثّق: تنفصل العظمة عند المفصل",
+    "past the sourced limit: this joint warns only, it does not split": "تجاوز الحد الموثّق: هذا المفصل ينبّه فقط ولا ينفصل",
+    "Loading the sourced limits…": "جارٍ تحميل الحدود الموثّقة…",
+    "This joint has no control in this build.": "هذا المفصل بلا تحكم في هذا البناء.",
+    "no movement": "لا حركة", "change joint": "تغيير المفصل",
+    "flexion": "الثني", "extension": "البسط", "abduction": "الإبعاد", "adduction": "التقريب",
+    "external rotation": "الدوران الخارجي", "internal rotation": "الدوران الداخلي",
+    "pronation": "البطح", "supination": "الاستلقاء",
+    "radial deviation": "الانحراف الكعبري", "ulnar deviation": "الانحراف الزندي",
+    "dorsiflexion": "الثني الظهري", "plantarflexion": "الثني الأخمصي",
+    "inversion": "القلب للداخل", "eversion": "القلب للخارج", "opening": "الفتح",
+    "extension deficit": "عجز البسط",
+    "Flexion": "الثني", "Extension": "البسط", "Abduction": "الإبعاد", "Adduction": "التقريب",
+    "External rotation": "الدوران الخارجي", "Internal rotation": "الدوران الداخلي",
+    "Pronation": "البطح", "Supination": "الاستلقاء",
+    "Radial deviation": "الانحراف الكعبري", "Ulnar deviation": "الانحراف الزندي",
+    "Dorsiflexion": "الثني الظهري", "Plantarflexion": "الثني الأخمصي",
+    "Flexion extension arc": "قوس الثني والبسط",
+    "Pronation supination arc": "قوس البطح والاستلقاء",
+    "Extension deficit": "عجز البسط"
+  };
+  function jt(s) {
+    var on = !!(window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI) || window.RadiEyeLang === "ar";
+    if (!on) return s;
+    if (JAR[s]) return JAR[s];
+    return (window.RADIEYE_AR_LABEL ? window.RADIEYE_AR_LABEL(s) : s);
+  }
   var JAXES = {
     shoulder: [{ key: "sF", pos: "flexion", neg: "extension" }, { key: "sA", pos: "abduction", neg: "adduction" }],
     elbow: [{ key: "el", pos: "flexion", neg: "extension" }],
@@ -7117,7 +7153,7 @@ document.addEventListener("DOMContentLoaded", function () {
     cue.className = "small";
     cue.hidden = true;
     cue.style.cssText = "grid-column:1/-1;margin:6px 0 0;text-align:center;cursor:pointer;opacity:.85";
-    cue.textContent = "Scroll for more ↓";
+    cue.textContent = window.arUI("Scroll for more ↓", "مرّر للمزيد ↓");
     cue.addEventListener("click", () => list.scrollBy({ top: list.clientHeight * 0.85, behavior: "smooth" }));
     list.insertAdjacentElement("afterend", cue);
     const upd = () => {
@@ -8862,6 +8898,7 @@ document.addEventListener("DOMContentLoaded", function () {
   };
   function arSection(txt) { return (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI && AR_SECTION[txt]) ? AR_SECTION[txt] : txt; }
   function arUI(en, ar) { return (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI) ? ar : en; }
+  window.arUI = arUI;
   function renderSection(name) {
     window.RADIEYE_SECTION = name;
     lastSection = SECTION_LABELS[name] || name;
@@ -8917,7 +8954,7 @@ document.addEventListener("DOMContentLoaded", function () {
         scoreEl.className = "small";
         scoreEl.style.cssText = "margin:0 0 8px;color:var(--acc,#7fc9dc)";
         const entries = Object.entries(DATA.EX).filter(([, p]) => p.q);
-        scoreEl.textContent = window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI ? `\u2067النتيجة: 0 / ${entries.length}\u2069` : `Score: 0 / ${entries.length}`;
+        scoreEl.textContent = window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI ? `النتيجة: \u20660 / ${entries.length}\u2069` : `Score: 0 / ${entries.length}`;
         bank.appendChild(scoreEl);
         entries.forEach(([k, p]) => {
           const sh = shuffleOpts(p.q.opts, p.q.ans);
@@ -8931,7 +8968,7 @@ document.addEventListener("DOMContentLoaded", function () {
               const pick = +btn.dataset.pqi;
               answered++;
               if (pick === sh.ans) correct++;
-              scoreEl.textContent = window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI ? `\u2067النتيجة: ${correct} / ${answered} (من ${entries.length})\u2069` : `Score: ${correct} / ${answered} (out of ${entries.length})`;
+              scoreEl.textContent = window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI ? `النتيجة: \u2066${correct} / ${answered}\u2069 (من \u2066${entries.length}\u2069)` : `Score: ${correct} / ${answered} (out of ${entries.length})`;
               card.querySelectorAll("[data-pqi]").forEach((b) => {
                 const bi = +b.dataset.pqi;
                 b.disabled = true;
@@ -8952,7 +8989,8 @@ document.addEventListener("DOMContentLoaded", function () {
          paragraphs are authored teaching text; the card labels, readout names and slider hint are chrome */
       const PH = arUI;
       const joints = Object.entries(DATA.PHYS_JOINTS).map(([key, j]) => ({ key, ...j }));
-      html += item(i++, PH("Goniometry basics", "أساسيات قياس مدى المفصل"), PH("How to measure a joint angle", "كيف تقيس زاوية المفصل"), "<p>A goniometer has a centre (fulcrum), a fixed arm and a moving arm. Place the fulcrum over the joint's axis of motion, align the fixed arm with the bone that stays still and the moving arm with the bone that moves.</p><p>Measure at the start position, usually 0&deg; for a neutral joint, and again at the end of the range. Record the angle in degrees, keep the same position each time, and compare both sides when possible.</p>");
+      html += item(i++, PH("Goniometry basics", "أساسيات قياس مدى المفصل"), PH("How to measure a joint angle", "كيف تقيس زاوية المفصل"), arUI("<p>A goniometer has a centre (fulcrum), a fixed arm and a moving arm. Place the fulcrum over the joint's axis of motion, align the fixed arm with the bone that stays still and the moving arm with the bone that moves.</p><p>Measure at the start position, usually 0&deg; for a neutral joint, and again at the end of the range. Record the angle in degrees, keep the same position each time, and compare both sides when possible.</p>",
+        "<p>للمنقلة مركز (محور) وذراع ثابتة وذراع متحركة. ضع المركز على محور حركة المفصل، وحاذِ الذراع الثابتة مع العظمة التي لا تتحرك والذراع المتحركة مع العظمة المتحركة.</p><p>قِس عند وضع البداية، وهو عادة \u20660°\u2069 للمفصل المحايد، ثم عند نهاية المدى. سجّل الزاوية بالدرجات، والتزم الوضع نفسه في كل مرة، وقارن الطرفين حين يتيسّر.</p>"));
       joints.forEach((j) => {
         html += item(i++, j.name, j.info, `<p class="small">${PH("Move the slider to compare the angle with the normal range.", "حرّك المؤشّر لمقارنة الزاوية بالمدى الطبيعي.")}</p>${simHtml(j)}`);
       });
@@ -8961,21 +8999,22 @@ document.addEventListener("DOMContentLoaded", function () {
         html += item(i++, r.name, PH("Common conditions, exercises and when to see a doctor", "الحالات الشائعة والتمارين ومتى تراجع الطبيب"),
           `<p><b>${PH("Common conditions:", "الحالات الشائعة:")}</b> ${esc(r.conditions.join(", "))}</p><p><b>${PH("Example exercises (check with a clinician first):", "تمارين مقترحة (راجع طبيبًا أولًا):")}</b> ${esc(r.ideas.join(", "))}</p><p class="small"><b>${PH("When to see a doctor:", "متى تراجع الطبيب:")}</b> ${esc(r.seek)}</p>`);
       });
-      html += item(i++, PH("Safety and red flags", "السلامة والعلامات التحذيرية"), PH("When to stop, and when to get urgent care", "متى تتوقّف ومتى تطلب رعاية عاجلة"), "<p>Stop an exercise if pain is sharp, gets worse during the movement, or lasts longer than a day afterwards.</p><p><b>Seek urgent care</b> for sudden severe pain, chest pain or breathlessness, new weakness or numbness, loss of bladder or bowel control, a hot swollen joint with fever, or pain after a serious injury.</p><p class=\"small\">This section is educational. It does not replace assessment by a doctor or physiotherapist.</p>");
+      html += item(i++, PH("Safety and red flags", "السلامة والعلامات التحذيرية"), PH("When to stop, and when to get urgent care", "متى تتوقّف ومتى تطلب رعاية عاجلة"), arUI("<p>Stop an exercise if pain is sharp, gets worse during the movement, or lasts longer than a day afterwards.</p><p><b>Seek urgent care</b> for sudden severe pain, chest pain or breathlessness, new weakness or numbness, loss of bladder or bowel control, a hot swollen joint with fever, or pain after a serious injury.</p><p class=\"small\">This section is educational. It does not replace assessment by a doctor or physiotherapist.</p>",
+        "<p>أوقف التمرين إذا كان الألم حادًّا، أو يزداد أثناء الحركة، أو يستمر أكثر من يوم بعده.</p><p><b>اطلب رعاية عاجلة</b> عند ألم شديد مفاجئ، أو ألم في الصدر أو ضيق نفس، أو ضعف أو تنمّل جديد، أو فقدان التحكم في المثانة أو الأمعاء، أو مفصل ساخن متورّم مع حمّى، أو ألم بعد إصابة خطيرة.</p><p class=\"small\">هذا القسم تعليمي، ولا يغني عن تقييم الطبيب أو أخصائي العلاج الطبيعي.</p>"));
       html += `<p class="eyebrow eyebrow-row rise" style="--i:${i}">${PH("Interactive physiology labs", "مختبرات فسيولوجيا تفاعلية")}</p>`;
       html += item(i++, PH("Gas exchange & ventilation", "تبادل الغازات والتهوية"), PH("Adjust respiratory rate and inspired oxygen", "اضبط معدّل التنفّس والأكسجين المستنشق"),
         `<div class="pslide"><div class="sim-read"><span>${PH("Respiratory rate", "معدّل التنفّس")}</span><span id="sim-rr-v">14 /min</span></div><input type="range" id="sim-rr" min="6" max="32" value="14" aria-label="${PH("Respiratory rate", "معدّل التنفّس")}"></div>
          <div class="pslide"><div class="sim-read"><span>${PH("Inspired O₂ (FiO₂)", "الأكسجين المستنشق (FiO₂)")}</span><span id="sim-fio2-v">21%</span></div><input type="range" id="sim-fio2" min="21" max="60" value="21" aria-label="${PH("Inspired oxygen", "الأكسجين المستنشق")}"></div>
          <p class="small" id="sim-gas-out" style="margin-top:8px;color:var(--acc,#7fc9dc)"></p>
-         <p class="small" style="color:var(--mut)">Educational model only — normal adult resting rate is ~12–20 breaths/min; room air FiO₂ is 21%.</p>`);
+         <p class="small" style="color:var(--mut)">${arUI("Educational model only — normal adult resting rate is ~12–20 breaths/min; room air FiO₂ is 21%.", "نموذج تعليمي فقط: معدّل التنفّس الطبيعي للبالغ وقت الراحة نحو \u206612–20\u2069 نفسًا/دقيقة، وFiO₂ في هواء الغرفة 21%.")}</p>`);
       html += item(i++, PH("Renal filtration & clearance", "الترشيح الكلوي"), PH("Explore how rising creatinine reflects lower filtration", "استكشف كيف يعكس ارتفاع الكرياتينين انخفاض الترشيح"),
         `<div class="pslide"><div class="sim-read"><span>${PH("Serum creatinine", "الكرياتينين في الدم")}</span><span id="sim-cr-v">0.9 mg/dL</span></div><input type="range" id="sim-cr" min="0.5" max="4.0" step="0.1" value="0.9" aria-label="${PH("Serum creatinine", "الكرياتينين في الدم")}"></div>
          <p class="small" id="sim-renal-out" style="margin-top:8px;color:var(--acc,#7fc9dc)"></p>
-         <p class="small" style="color:var(--mut)">Simplified educational trend (actual eGFR depends on age, sex, muscle mass, and lab method).</p>`);
+         <p class="small" style="color:var(--mut)">${arUI("Simplified educational trend (actual eGFR depends on age, sex, muscle mass, and lab method).", "اتجاه تعليمي مبسّط (قيمة eGFR الفعلية تعتمد على العمر والجنس والكتلة العضلية وطريقة المختبر).")}</p>`);
       html += item(i++, PH("Thermoregulation", "تنظيم حرارة الجسم"), PH("Observe body responses across core temperatures", "لاحظ استجابات الجسم عبر درجات الحرارة المركزية"),
         `<div class="pslide"><div class="sim-read"><span>${PH("Core temperature", "درجة حرارة الجسم المركزية")}</span><span id="sim-temp-v">37.0 °C</span></div><input type="range" id="sim-temp" min="35.0" max="40.5" step="0.1" value="37.0" aria-label="${PH("Core temperature", "درجة حرارة الجسم المركزية")}"></div>
          <p class="small" id="sim-temp-out" style="margin-top:8px;color:var(--acc,#7fc9dc)"></p>
-         <p class="small" style="color:var(--mut)">Normal core range is roughly 36.5–37.5 °C.</p>`);
+         <p class="small" style="color:var(--mut)">${arUI("Normal core range is roughly 36.5–37.5 °C.", "المدى الطبيعي للحرارة المركزية نحو \u206636.5–37.5 °C\u2069.")}</p>`);
       after = () => {
         wireSim(list, joints);
         const rrIn = $("sim-rr"), fio2In = $("sim-fio2"), gasOut = $("sim-gas-out");
@@ -8984,8 +9023,8 @@ document.addEventListener("DOMContentLoaded", function () {
           const rr = +rrIn.value, fio2 = +fio2In.value;
           $("sim-rr-v").textContent = rr + " /min";
           $("sim-fio2-v").textContent = fio2 + "%";
-          const vent = rr < 12 ? "Hypoventilation (CO₂ tends to rise)" : (rr > 20 ? "Hyperventilation (CO₂ tends to fall)" : "Normal resting ventilation");
-          const ox = fio2 <= 21 ? "Room air" : `Supplemental oxygen (~${fio2}%)`;
+          const vent = rr < 12 ? arUI("Hypoventilation (CO₂ tends to rise)", "نقص التهوية (يميل CO₂ إلى الارتفاع)") : (rr > 20 ? arUI("Hyperventilation (CO₂ tends to fall)", "فرط التهوية (يميل CO₂ إلى الانخفاض)") : arUI("Normal resting ventilation", "تهوية طبيعية وقت الراحة"));
+          const ox = fio2 <= 21 ? arUI("Room air", "هواء الغرفة") : (arUI("Supplemental oxygen", "أكسجين إضافي") + ` (\u2066~${fio2}%\u2069)`);
           gasOut.textContent = `${vent} · ${ox}`;
         };
         if (rrIn && fio2In) { rrIn.addEventListener("input", updGas); fio2In.addEventListener("input", updGas); updGas(); }
@@ -8995,10 +9034,10 @@ document.addEventListener("DOMContentLoaded", function () {
           if (!crIn || !renalOut) return;
           const cr = +crIn.value;
           $("sim-cr-v").textContent = cr.toFixed(1) + " mg/dL";
-          let msg = "Typical normal range (~0.6–1.3 mg/dL in adults): healthy clearance trend.";
-          if (cr < 0.6) msg = "Below typical range (can occur with lower muscle mass).";
-          else if (cr > 2.5) msg = "Markedly elevated: significantly reduced filtration trend — avoid iodinated contrast without clinical review.";
-          else if (cr > 1.3) msg = "Elevated: reduced filtration trend — check eGFR and hydration before contrast imaging.";
+          let msg = arUI("Typical normal range (~0.6–1.3 mg/dL in adults): healthy clearance trend.", "المدى الطبيعي المعتاد (نحو \u20660.6–1.3 mg/dL\u2069 عند البالغين): اتجاه ترشيح سليم.");
+          if (cr < 0.6) msg = arUI("Below typical range (can occur with lower muscle mass).", "أقل من المدى المعتاد (قد يحدث مع كتلة عضلية أقل).");
+          else if (cr > 2.5) msg = arUI("Markedly elevated: significantly reduced filtration trend — avoid iodinated contrast without clinical review.", "مرتفع بشدة: انخفاض واضح في الترشيح، فتجاشَ التباين اليودي دون مراجعة سريرية.");
+          else if (cr > 1.3) msg = arUI("Elevated: reduced filtration trend — check eGFR and hydration before contrast imaging.", "مرتفع: اتجاه ترشيح منخفض، فتحقّق من eGFR ومن الإماهة قبل التصوير بالتباين.");
           renalOut.textContent = msg;
         };
         if (crIn) { crIn.addEventListener("input", updRenal); updRenal(); }
@@ -9008,12 +9047,12 @@ document.addEventListener("DOMContentLoaded", function () {
           if (!tIn || !tOut) return;
           const t = +tIn.value;
           $("sim-temp-v").textContent = t.toFixed(1) + " °C";
-          let msg = "Thermoneutral zone — balanced heat production and loss.";
-          if (t < 36.0) msg = "Hypothermia zone — peripheral vasoconstriction and shivering to conserve/generate heat.";
-          else if (t < 36.5) msg = "Mildly cool — mild vasoconstriction.";
-          else if (t >= 39.5) msg = "High fever / heat-stress zone — strong vasodilation, heavy sweating, urgent clinical evaluation needed.";
-          else if (t >= 38.0) msg = "Fever zone — raised hypothalamic set-point; increased metabolic rate.";
-          else if (t > 37.5) msg = "Slightly elevated — early vasodilation and sweating.";
+          let msg = arUI("Thermoneutral zone — balanced heat production and loss.", "منطقة التعادل الحراري: توازن بين إنتاج الحرارة وفقدها.");
+          if (t < 36.0) msg = arUI("Hypothermia zone — peripheral vasoconstriction and shivering to conserve/generate heat.", "منطقة انخفاض الحرارة: تقبّض الأوعية المحيطية والرعشة لحفظ الحرارة وإنتاجها.");
+          else if (t < 36.5) msg = arUI("Mildly cool — mild vasoconstriction.", "برودة خفيفة: تقبّض وعائي بسيط.");
+          else if (t >= 39.5) msg = arUI("High fever / heat-stress zone — strong vasodilation, heavy sweating, urgent clinical evaluation needed.", "حرارة مرتفعة جدًا أو إجهاد حراري: توسّع وعائي قوي وتعرّق غزير، ويلزم تقييم سريري عاجل.");
+          else if (t >= 38.0) msg = arUI("Fever zone — raised hypothalamic set-point; increased metabolic rate.", "منطقة الحمى: ارتفاع نقطة الضبط الوطائية وزيادة معدل الأيض.");
+          else if (t > 37.5) msg = arUI("Slightly elevated — early vasodilation and sweating.", "ارتفاع طفيف: بداية توسّع وعائي وتعرّق.");
           tOut.textContent = msg;
         };
         if (tIn) { tIn.addEventListener("input", updTemp); updTemp(); }
@@ -12627,7 +12666,7 @@ window.showRadiEyeToast = function(msg) {
       }
       /* the app's own sentence, verbatim, so there is one voice */
       var txt = (off && why && !why.classList.contains("hide")) ? why.textContent.trim() : "";
-      if (off && !txt) txt = "The X-ray blend is not available on this view yet.";
+      if (off && !txt) txt = window.arUI("The X-ray blend is not available on this view yet.", "مزج الأشعة غير متاح في هذا العرض بعد.");
       var a3 = blend.querySelector("[data-blend]");
       if (a3 && !a3.dataset.leave) {
         a3.dataset.leave = "1";
@@ -12635,7 +12674,7 @@ window.showRadiEyeToast = function(msg) {
       }
       var canStart = !!(off && window.viewer && window.viewer.blendState && window.viewer.blendState() === "no-plate" && window.__modelReady);
       if (canStart) {
-        txt = "Tap Chest X-Ray to show the estimate.";
+        txt = window.arUI("Tap Chest X-Ray to show the estimate.", "اضغط على أشعة الصدر لعرض التقدير.");
         var go2 = blend.querySelectorAll("[data-blend]"), x = go2[go2.length - 1];
         x.disabled = false;
         if (!x.dataset.start) {
