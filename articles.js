@@ -237,6 +237,8 @@
       kind: text(raw.kind),
       
       author: EXTERNAL.test(licence) ? "" : (text(raw.author) || CREDIT.author),
+      /* the Arabic form of the author's name, when the feed carries one */
+      author_ar: text(raw.author_ar),
       /* an item that names its own author keeps that name alone; only an item with no author at
          all falls back to the channel credit, Arabic name included */
       
@@ -305,6 +307,16 @@
   /* taxonomy in the article list: the topic names are the site's own labels, so they come from the
      same map the rest of the app uses */
   function tax(t) { return window.RADIEYE_TAX ? window.RADIEYE_TAX(t) : t; }
+  /* An Arabic sentence that quotes a Latin title, a name or a unit tears apart on screen: the Latin
+     run is reordered against the Arabic around it. Rendering wraps each Latin run in its own LTR
+     isolate (U+2066 ... U+2069). The wording stays the author's; only its layout is ours. */
+  var AR_CHARS = /[\u0600-\u06FF]/;
+  function isoLatin(str) {
+    if (!str || !AR_CHARS.test(str)) return str;
+    return str.replace(/[A-Za-z][A-Za-z0-9 .\/&+_'()\u2013\u2014:-]*[A-Za-z0-9]|[A-Za-z]/g, function (m) {
+      return "\u2066" + m + "\u2069";
+    });
+  }
   function readTime(n) {
     if (!isArabic()) return n + " " + LABELS.en.minutes;
     return n === 1 ? "قراءة دقيقة واحدة" : n === 2 ? "قراءة دقيقتين" : "قراءة " + n + " دقائق";
@@ -412,12 +424,26 @@
   /* v101: one identity, one source. The author is named once in each script; the source is the
      platform, so nothing is said twice. */
   function creditHtml(it, L, extraClass) {
-    var name = esc(it.author) + (it.author_ar ? ' \u00b7 <bdi lang="ar">' + esc(it.author_ar) + "</bdi>" : "");
+    /* one name, in the language of the page. The Arabic name is the author's own; the Latin one is
+       kept only for items that have no Arabic name at all. */
+    var arUI = isArabic();
+    var name = (arUI && it.author_ar)
+      ? '<bdi lang="ar" dir="rtl">' + esc(isoLatin(it.author_ar)) + "</bdi>"
+      : esc(it.author);
+    /* some sources carry the author's name inside them ("YouTube — <name>"); the name is already in
+       the byline, so it is dropped from the source rather than said twice */
+    var srcText = String(it.source || "").split(/\s*[\u2013\u2014]\s*/).filter(function (part) {
+      var p = part.trim();
+      if (!p) return false;
+      if (it.author_ar && p === it.author_ar.trim()) return false;
+      if (it.author && p.toLowerCase() === String(it.author).toLowerCase()) return false;
+      return true;
+    }).join(" — ");
     var label = isHttps(it.url)
-      ? '<a href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">' + esc(it.source) + "</a>"
-      : esc(it.source);
+      ? '<a href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">' + esc(srcText) + "</a>"
+      : esc(srcText);
     /* the site's own articles name RadiEye as both author and source; say it once */
-    if (it.source === it.author) return '<p class="art-credit' + (extraClass || "") + '">' + esc(L.creditBy) + " " + name + "</p>";
+    if (it.source === it.author || !srcText) return '<p class="art-credit' + (extraClass || "") + '">' + esc(L.creditBy) + " " + name + "</p>";
     return '<p class="art-credit' + (extraClass || "") + '">' + esc(L.creditBy) + " " + name + " \u00b7 " + label + "</p>";
   }
 
@@ -441,9 +467,9 @@
     return '<article class="art-card rise' + (matchesFilter(it) ? "" : " art-off") + '" data-art-topic="' + esc(it.topic) + '" style="--i:' + Math.min(idx + 1, 10) + '">' +
       '<div class="art-top"><span class="art-journal">' + (meta.length ? meta.join(" · ") : esc(it.source)) + "</span>" +
       '<time class="art-date" datetime="' + esc(it.date) + '">' + esc(it.date || L.noDate) + "</time></div>" +
-      '<h3 class="art-title"' + (arUI && it.title_ar ? ' dir="rtl" lang="ar"' : "") + ">" + esc(arUI && it.title_ar ? it.title_ar : it.title) + "</h3>" +
+      '<h3 class="art-title"' + (arUI && it.title_ar ? ' dir="rtl" lang="ar"' : "") + ">" + esc(arUI ? isoLatin(it.title_ar || it.title) : it.title) + "</h3>" +
       '<p class="art-pending-badge">' + esc(L.pending) + "</p>" +
-      '<p class="art-sum"' + (arUI ? ' dir="rtl"' : '') + ">" + esc(sum) + "</p>" + note + external + credit + link +
+      '<p class="art-sum"' + (arUI ? ' dir="rtl"' : '') + ">" + esc(arUI ? isoLatin(sum) : sum) + "</p>" + note + external + credit + link +
       "</article>";
   }
 
@@ -486,7 +512,7 @@
     return '<button class="chip art-back" type="button" data-art-back>← ' + esc(L.back) + "</button>" +
       '<article class="art-article">' +
         '<p class="art-journal art-kicker">' + meta.join(" · ") + "</p>" +
-        '<h3 class="art-title art-title-lg"' + (isArabic() && it.title_ar ? ' dir="rtl" lang="ar"' : "") + ">" + esc(isArabic() && it.title_ar ? it.title_ar : it.title) + "</h3>" +
+        '<h3 class="art-title art-title-lg"' + (isArabic() && it.title_ar ? ' dir="rtl" lang="ar"' : "") + ">" + esc(isArabic() ? isoLatin(it.title_ar || it.title) : it.title) + "</h3>" +
         (it.author ? creditHtml(it, L, " art-credit-lg") : "") +
         '<p class="art-pending-box">' + esc(L.pendingLong) + "</p>" +
         '<div class="art-body">' + bodyHtml(it.body, L) + "</div>" +
