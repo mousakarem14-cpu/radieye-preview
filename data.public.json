@@ -6079,7 +6079,15 @@
    "clinical_review": {
     "date": null,
     "reviewers": []
-   }
+   },
+   "src": "assets/cases/case-32.webp",
+   "caption": "Sagittal MRI of the knee in a complete anterior cruciate ligament tear, T1 on the left and PD-weighted on the right. The normal taut ACL band is absent: the fibres are discontinuous and wavy in the intercondylar notch, with fluid signal around the retracted stump.",
+   "source": "Hellerhoff · Wikimedia Commons · CC BY-SA 3.0",
+   "attribution": "Hellerhoff · Wikimedia Commons",
+   "page": "https://commons.wikimedia.org/wiki/File:VKB-Riss_MRT_T1_PDW_sag.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "license_status": "verified_on_file_page"
   }
  ],
  "IMAGES": [
