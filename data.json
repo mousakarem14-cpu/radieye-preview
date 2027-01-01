@@ -6283,6 +6283,240 @@
       "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "attribution": "Lukelahood, via Wikimedia Commons, CC BY-SA 4.0.",
       "license_status": "verified_in_source_text"
+    },
+    {
+      "title": "Hepatic steatosis on chemical shift MRI",
+      "modality": "Axial T1 in-phase and out-of-phase MRI, liver",
+      "finding": "Two rows of three images. In the top row, a liver with no fat: it keeps the same signal on the in-phase and the out-of-phase echo. In the bottom row, a liver with severe steatosis: it is bright on the in-phase images and markedly darker on the out-of-phase one, while the spleen and the muscle beside it keep their signal. The drop is the fat. When water and fat protons are out of phase their signals cancel, so a voxel holding both gets darker, and the liver is the organ that shows it.",
+      "normalCompare": "A liver with no intracellular fat loses no signal between the in-phase and out-of-phase echoes, so the two images look the same. The spleen and the paraspinal muscles act as the internal control: they do not drop, which is how you know the darkening is in the liver and not a difference in the scan.",
+      "pearl": "Fat in hepatocytes is the commonest incidental finding on abdominal imaging, and chemical shift MRI shows it without contrast or radiation. The trap is the opposite case: focal areas of sparing inside a fatty liver can look like a mass, and focal fat can sit where a metastasis would. Both are diagnosed by their signal behaviour and their shape, not by biopsy first.",
+      "q": {
+        "text": "The liver is bright in phase and dark out of phase. What does that tell you, and what is the pitfall to avoid?",
+        "opts": [
+          "Intracellular fat; focal fat or focal sparing can mimic a tumour, so read the signal behaviour before calling it one",
+          "Iron overload; the liver darkens because of stored iron",
+          "A contrast bolus timing error; repeat the scan in a different phase"
+        ],
+        "ans": 0,
+        "exp": "Water and fat protons precess at slightly different rates, so on the out-of-phase echo their signals cancel and any voxel containing both loses signal. That is intracellular fat. Iron does the opposite kind of thing: it shortens T2 and darkens the liver on every sequence, not only out of phase. The pitfall is the focal case, where an area of sparing in a fatty liver or a patch of focal fat looks like a lesion; the shape, the margins and the signal on the other sequences settle it, and knowing this avoids an unnecessary biopsy."
+      },
+      "src": "./img/organs/75_MRI_Liversteatosis.webp",
+      "page": "https://commons.wikimedia.org/wiki/File:MRI_Liversteatosis.jpg",
+      "source": "SpinDfazor - Wikimedia Commons (CC BY-SA 3.0) - clinical claims: focal fat and focal fatty sparing can mimic hepatic neoplasms and are separated by imaging behaviour rather than invasive procedures (J Med Case Rep 2026, doi:10.1186/s13256-026-06159-9)",
+      "caption": "Axial T1 MRI of the liver: in-phase, out-of-phase and in-phase again, in a liver with no steatosis (top row) and in severe steatosis (bottom row), where the out-of-phase image goes dark.",
+      "organ": "liver",
+      "difficulty": "intermediate",
+      "editorial_check": {
+        "date": null,
+        "scope": [
+          "links",
+          "licences",
+          "images"
+        ]
+      },
+      "clinical_review": {
+        "date": null,
+        "reviewers": []
+      },
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "SpinDfazor, via Wikimedia Commons, CC BY-SA 3.0.",
+      "license_status": "verified_in_source_text"
+    },
+    {
+      "title": "Dilated cardiomyopathy beside a normal heart on cardiac MRI",
+      "modality": "Cardiac MRI, four-chamber view",
+      "finding": "Two four-chamber views side by side, taken at the same point in the cardiac cycle. On the left the left ventricle is large and rounded, its wall thin, and the cavity takes up most of the space it sits in. On the right the cavity is smaller and the wall thicker. The difference is not the picture: it is the muscle. A ventricle that has dilated and thinned cannot generate the same pressure, and the atrium behind it enlarges.",
+      "normalCompare": "A normal left ventricle on a four-chamber view has a cavity smaller than the dilated one and a wall of even thickness, with the mitral valve plane sitting normally. In dilated cardiomyopathy the cavity is bigger, the wall is thinner, and the shape becomes more spherical than conical.",
+      "pearl": "Cardiac MRI is the reference for volumes and ejection fraction because it does not assume a geometry the way echocardiography does, and it adds tissue characterisation: late gadolinium enhancement shows whether the dysfunction comes with scar, and where the scar sits points at the cause. That distinction decides whether the patient needs a coronary assessment or a diagnosis of a primary cardiomyopathy.",
+      "q": {
+        "text": "A patient has breathlessness and a large, thin-walled left ventricle. What does cardiac MRI add beyond the ejection fraction?",
+        "opts": [
+          "Tissue characterisation: late gadolinium enhancement shows scar and its pattern, which points at the cause",
+          "Nothing; the ejection fraction is the whole diagnosis",
+          "It measures the valve areas, which echo cannot do"
+        ],
+        "ans": 0,
+        "exp": "Volumes and ejection fraction from MRI are reproducible and geometry-independent, which is why it is used when the decision depends on the number. But the addition that changes management is tissue characterisation: subendocardial or transmural enhancement in a coronary territory means ischaemic disease, mid-wall enhancement in the septum suggests a non-ischaemic dilated cardiomyopathy, and patchy or epicardial patterns raise others. The pattern, not just the presence of scar, is what the report should describe."
+      },
+      "src": "./img/organs/72_Cardiomr_dcm.webp",
+      "page": "https://commons.wikimedia.org/wiki/File:Cardiomr_dcm.jpg",
+      "source": "MBq - Wikimedia Commons (CC0) - clinical claims: cardiac MRI is central to the evaluation of cardiomyopathies and gives characteristic signatures across the phenotypes (Cardiovasc Diagn Ther 2026, doi:10.21037/cdt-2026-0374)",
+      "caption": "Cardiac MRI, four-chamber view: a dilated, thin-walled left ventricle on the left beside a normal heart on the right.",
+      "organ": "heart",
+      "difficulty": "intermediate",
+      "editorial_check": {
+        "date": null,
+        "scope": [
+          "links",
+          "licences",
+          "images"
+        ]
+      },
+      "clinical_review": {
+        "date": null,
+        "reviewers": []
+      },
+      "licence": "CC0",
+      "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "attribution": "MBq, via Wikimedia Commons, CC0.",
+      "license_status": "verified_in_source_text"
+    },
+    {
+      "title": "Enlarged thyroid with a mass on CT",
+      "modality": "Axial contrast-enhanced CT, neck",
+      "finding": "Two axial slices at the same level. In (a) the thyroid is enlarged and its normal uniform tissue is gone, replaced by a bulky mass with arrows marking its margins, and the air column of the trachea beside it is narrowed and pushed. In (b) a normal thyroid for comparison: two small lobes of even density either side of a round, open trachea. The difference in the airway is the part that decides how urgent this is.",
+      "normalCompare": "A normal thyroid on CT is small, uniform and barely brighter than muscle, with the trachea a round air-filled column between the lobes. An enlarged, heterogeneous gland that displaces or narrows the trachea is abnormal, and narrowing is the finding to report.",
+      "pearl": "A thyroid mass that grows quickly and gives dyspnoea, dysphonia or dysphagia is an airway problem before it is an endocrine one. Primary thyroid lymphoma is rare and does exactly this, and its respiratory symptoms are easily attributed to the heart or the lungs, which is how the diagnosis gets delayed until the airway is at risk.",
+      "q": {
+        "text": "An elderly patient with a rapidly enlarging thyroid has worsening breathlessness. Which finding on this CT decides the next step?",
+        "opts": [
+          "Narrowing of the trachea by the mass, which makes the airway the priority",
+          "The density of the mass, which tells you it is a lymphoma",
+          "The size of the gland alone, which decides the need for surgery"
+        ],
+        "ans": 0,
+        "exp": "Density on CT does not make the diagnosis: lymphoma, anaplastic carcinoma and a multinodular goitre can all look bulky and heterogeneous. What changes the immediate plan is the airway, so describe the tracheal calibre and any deviation, and involve the team that can secure it. Thyroid lymphoma is rare, presents with compressive symptoms that overlap cardiac and respiratory disease, and rapid enlargement can require tracheostomy for airway protection while the diagnosis is made."
+      },
+      "src": "./img/organs/59_Thyroid_CT_with_non-Hodgkin_s_large_B-cell_lymphoma.webp",
+      "page": "https://commons.wikimedia.org/wiki/File:Thyroid_CT_with_non-Hodgkin’s_large_B-cell_lymphoma.jpg",
+      "source": "Mnahi Bin Saeedan et al. - Wikimedia Commons (CC BY 4.0) - clinical claims: primary thyroid lymphoma is rare, presents with respiratory symptoms that overlap cardiopulmonary disease, and rapid enlargement can require tracheostomy for airway protection (JCEM Case Rep 2026, doi:10.1210/jcemcr/luag339)",
+      "caption": "Axial contrast CT of the neck: (a) an enlarged thyroid replaced by a bulky mass, arrowed, with the trachea narrowed beside it, and (b) a normal thyroid either side of an open trachea.",
+      "organ": "thyroid",
+      "difficulty": "intermediate",
+      "editorial_check": {
+        "date": null,
+        "scope": [
+          "links",
+          "licences",
+          "images"
+        ]
+      },
+      "clinical_review": {
+        "date": null,
+        "reviewers": []
+      },
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0",
+      "attribution": "Mnahi Bin Saeedan et al., via Wikimedia Commons, CC BY 4.0.",
+      "license_status": "verified_in_source_text"
+    },
+    {
+      "title": "Lipid-rich adrenal adenoma losing signal out of phase",
+      "modality": "Axial T1 in-phase and out-of-phase MRI, upper abdomen",
+      "finding": "The same slice twice: in phase on top, out of phase below. In the right adrenal gland, above the right kidney and behind the inferior vena cava, there is a rounded nodule that is bright on the in-phase image and loses signal on the out-of-phase one. The liver and the muscle around it do not lose the same amount. That difference is the point: the nodule contains microscopic fat, and the organs beside it do not.",
+      "normalCompare": "A normal adrenal gland is a thin inverted V or Y, and on chemical shift imaging it does not change signal between the two echoes. A lipid-rich adenoma drops in signal out of phase, and the drop is measured against the spleen or the muscle as the reference.",
+      "pearl": "Most adrenal nodules are found by accident, and the first question is whether the patient is hormonally well. The second is whether the nodule contains fat, because a lipid-rich adenoma is benign and needs no further imaging. Chemical shift MRI answers the second question without contrast or radiation, and a nodule that does not lose signal is the one that goes on to more tests.",
+      "q": {
+        "text": "An adrenal nodule is found on a scan done for something else. What does the signal drop out of phase tell you?",
+        "opts": [
+          "It contains microscopic fat, which makes a lipid-rich adenoma likely and needs no further imaging",
+          "It is malignant, because cancers lose signal out of phase",
+          "It is a phaeochromocytoma, which is why the signal changed"
+        ],
+        "ans": 0,
+        "exp": "Chemical shift imaging detects intracellular lipid, and an adenoma with enough of it loses signal on the out-of-phase echo; the drop is usually read as a ratio against a reference organ such as the spleen or the muscle. That makes the nodule benign on imaging grounds. It does not answer the hormonal question, which is a separate set of tests, and a nodule that does not drop, or one that is large or growing, needs further assessment rather than reassurance."
+      },
+      "src": "./img/organs/77_Adenom_der_rechten_Nebenniere_-_in_phase_out_of_phase_55W_-_MR_T1_ip_op_axial_-_001.webp",
+      "page": "https://commons.wikimedia.org/wiki/File:Adenom_der_rechten_Nebenniere_-_in_phase_out_of_phase_55W_-_MR_T1_ip_op_axial_-_001.jpg",
+      "source": "Hellerhoff - Wikimedia Commons (CC BY-SA 4.0) - clinical claims: chemical shift MRI detects intracellular lipid in adrenal adenomas and separates them from non-adenomatous lesions (BMC Med Imaging 2026, doi:10.1186/s12880-026-02479-w)",
+      "caption": "Axial T1 MRI of the upper abdomen in phase (top) and out of phase (bottom): a nodule in the right adrenal gland that loses signal out of phase.",
+      "organ": "adrenal",
+      "difficulty": "intermediate",
+      "editorial_check": {
+        "date": null,
+        "scope": [
+          "links",
+          "licences",
+          "images"
+        ]
+      },
+      "clinical_review": {
+        "date": null,
+        "reviewers": []
+      },
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Hellerhoff, via Wikimedia Commons, CC BY-SA 4.0.",
+      "license_status": "verified_in_source_text"
+    },
+    {
+      "title": "Tracheal diverticulum on axial CT",
+      "modality": "Axial CT, upper chest",
+      "finding": "The trachea is the round air column in the middle. Beside its posterolateral wall there is a second, smaller air-filled pocket with a thin wall, and it lies against the oesophagus. It is air, not soft tissue and not a vessel, and it does not enhance. That is a diverticulum of the trachea, an outpouching of its wall, and most of them are found by accident.",
+      "normalCompare": "A normal trachea on an axial slice is a single round air column with a thin, smooth wall and nothing air-filled beside it at this level. A second air pocket in the paratracheal tissue is either a diverticulum, a paratracheal air cyst, or air that has escaped from somewhere it should not have.",
+      "pearl": "A paratracheal air cyst is usually incidental and harmless, but it is not always silent: it can hold secretions, become infected, and produce pain or difficulty swallowing. It is also a mimic, and it has been mistaken for an oesophageal diverticulum until a contrast swallow showed the impression was from outside the oesophagus. Say what it is and where it comes from before calling it an oesophageal lesion.",
+      "q": {
+        "text": "An air-filled pocket sits beside the trachea. How do you decide what it is?",
+        "opts": [
+          "Follow its wall and its neck to see whether it arises from the trachea, and check it against the oesophagus before calling it an oesophageal diverticulum",
+          "Assume it is pneumomediastinum and look for a leak",
+          "Measure its density; air in a diverticulum is denser than air in the mediastinum"
+        ],
+        "ans": 0,
+        "exp": "Air is air, so density does not separate these. What separates them is the neck of the pocket and its relation to the two tubes: a tracheal diverticulum has a wall continuous with the trachea and usually arises posterolaterally on the right, while an oesophageal diverticulum arises from the oesophagus and fills on a contrast swallow. A paratracheal air cyst can become symptomatic when it retains secretions or becomes inflamed, and it has been misread as an oesophageal diverticulum, so the anatomy is the answer rather than the density."
+      },
+      "src": "./img/organs/104_Tracheal_diverticulum.webp",
+      "page": "https://commons.wikimedia.org/wiki/File%3ATracheal_diverticulum.png",
+      "source": "Ptrump16 - Wikimedia Commons (CC BY-SA 4.0) - clinical claims: a paratracheal air cyst can be symptomatic and can mimic an oesophageal diverticulum (Cureus 2025, doi:10.7759/cureus.96278)",
+      "caption": "Axial CT at the level of the upper chest: a small air-filled diverticulum arising from the posterolateral wall of the trachea, beside the oesophagus.",
+      "organ": "trachea",
+      "difficulty": "intermediate",
+      "editorial_check": {
+        "date": null,
+        "scope": [
+          "links",
+          "licences",
+          "images"
+        ]
+      },
+      "clinical_review": {
+        "date": null,
+        "reviewers": []
+      },
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Ptrump16, via Wikimedia Commons, CC BY-SA 4.0.",
+      "license_status": "verified_in_source_text"
+    },
+    {
+      "title": "Bladder sliding into the inguinal canal",
+      "modality": "CT of the pelvis, axial and sagittal",
+      "finding": "Three axial slices down the pelvis on the left and two sagittal slices on the right. The bladder is filled with fluid, and it is not all inside the pelvis: part of it follows the inguinal canal on the right and sits in the groin, continuous with the part inside. The fluid density is the same in both places, and there is no fat between them, so this is one structure passing through, not a separate cyst.",
+      "normalCompare": "A normal bladder sits behind the pubic symphysis and below the peritoneum, with its wall inside the pelvis and nothing of it in the inguinal canal. A loop of bowel in a hernia can be reduced; a bladder that has slid into the canal is part of the hernia wall and cannot.",
+      "pearl": "A bladder in an inguinal hernia changes the operation. It is a sliding hernia, so the bladder forms part of the sac wall rather than lying inside it, and taking the sac as if it were ordinary peritoneum can open the bladder. It also changes the preparation: an empty bladder and a catheter make the anatomy safer, and the finding belongs in the operation note before the incision rather than after.",
+      "q": {
+        "text": "A CT for a groin lump shows part of the bladder in the inguinal canal. Why does that matter to the surgeon?",
+        "opts": [
+          "It is a sliding hernia, so the bladder is part of the sac wall and can be opened if the sac is handled as usual",
+          "It means the hernia is strangulated and needs emergency surgery tonight",
+          "It means the bladder must be removed"
+        ],
+        "ans": 0,
+        "exp": "When the bladder slides into the canal it is not simply inside the sac: it forms part of the wall, and the plane between bladder and peritoneum is lost. Dissecting the sac the usual way can enter the bladder, which is why the finding is reported, the bladder is emptied, and the repair is planned around it. It says nothing by itself about strangulation, and nothing about removing the bladder."
+      },
+      "src": "./img/organs/103_Anteile_der_Harnblase_in_Leistenhernie_rechts_CT.webp",
+      "page": "https://commons.wikimedia.org/wiki/File%3AAnteile_der_Harnblase_in_Leistenhernie_rechts_67M_-_CT_-_001.jpg",
+      "source": "Hellerhoff - Wikimedia Commons (CC BY-SA 4.0) - clinical claims: unusual contents of a groin hernia change the clinical picture and the surgical approach (Cureus 2026, doi:10.7759/cureus.116135)",
+      "caption": "CT of the pelvis, three axial slices and two sagittal: part of the fluid-filled bladder passes through the right inguinal canal as a sliding hernia.",
+      "organ": "bladder",
+      "difficulty": "intermediate",
+      "editorial_check": {
+        "date": null,
+        "scope": [
+          "links",
+          "licences",
+          "images"
+        ]
+      },
+      "clinical_review": {
+        "date": null,
+        "reviewers": []
+      },
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Hellerhoff, via Wikimedia Commons, CC BY-SA 4.0.",
+      "license_status": "verified_in_source_text"
     }
   ],
   "IMAGES": [
