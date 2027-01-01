@@ -5391,7 +5391,7 @@
     {
       "title": "Acute Ischemic Stroke",
       "organ": "brain",
-      "modality": "Non-contrast Head CT & Diffusion MRI",
+      "modality": "Non-contrast Head CT",
       "finding": "Diffusion-weighted MRI demonstrates hyperintense signal in the left MCA cortical/subcortical territory with corresponding low ADC values, indicating cytotoxic edema.",
       "normalCompare": "Normal brain shows symmetric gray-white matter differentiation, patent cisterns, and no diffusion restriction.",
       "pearl": "Non-contrast CT is always first-line to rule out hemorrhage rapidly before reperfusion therapy.",
@@ -6053,7 +6053,7 @@
     },
     {
       "title": "Complete ACL Tear",
-      "modality": "Knee MRI (Sagittal T2/PD FS)",
+      "modality": "Knee MRI (Sagittal T1/PD)",
       "finding": "Sagittal proton-density fat-saturated knee MRI demonstrates complete disruption of the ACL fibers with abnormal horizontal lie, plus classic kissing bone contusions in the lateral femoral condyle and posterolateral tibial plateau.",
       "pearl": "Check the posterior horn of the lateral and medial menisci — meniscal tears frequently accompany acute ACL injury.",
       "q": {
