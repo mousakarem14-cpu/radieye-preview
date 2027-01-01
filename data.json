@@ -4406,7 +4406,7 @@
       "correlation": "The published findings do not fit L4 cleanly: the imaging and the absent patellar reflexes point to L4, but the authors recorded bilateral L5 weakness. Keep the mismatch visible as a teaching point about clinico-radiological correlation; do not edit the case to make it tidy.",
       "teaching": null,
       "imageShows": "Two sagittal T2-weighted MRI panels side by side. Panel A labels the L3 and L4 vertebral bodies and puts a red arrow on a dark extruded mass behind the L3-L4 disc space, indenting the ventral thecal sac and narrowing the canal. Panel B, the nine-month follow-up, shows the same level with the extrusion resolved and the canal open.",
-      "licence": "License: https://creativecommons.org/licenses/by/3.0/",
+      "licence": "CC BY 3.0",
       "attribution": "Chu EC-P, Sabourdy E. Non-surgical Restoration of L3/L4 Disc Herniation. Cureus. 2023;15(6):e40941. doi:10.7759/cureus.40941. Licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Image reproduced unmodified.",
       "disc": true,
       "img": "assets/cases/case-2.jpg",
@@ -4463,7 +4463,7 @@
       "correlation": null,
       "teaching": "Large image, small exam: a 16 mm extrusion with a 12 mm canal and normal reflexes and power. Set against the L4-L5 case, it shows that imaging severity and neurological deficit do not track each other.",
       "imageShows": "Four MRI panels. A: sagittal T2 with a yellow measurement line at L5-S1 reading 16.10 mm across a large dark extruded mass behind the disc. B: axial T2 at the same level showing a large right-sided disc herniation filling the right half of the canal and compressing the sac and root, with the canal measured at 12.16 mm. C and D: the same views after treatment, measuring 9.60 mm and 14.56 mm, with the fragment visibly smaller and the canal wider.",
-      "licence": "License: https://creativecommons.org/licenses/by/4.0/",
+      "licence": "CC BY 4.0",
       "attribution": "Liang H, Huang J. Case report: Spontaneous regression of extruded lumbar disc herniation with acupuncture therapy. Front Neurol. 2024;15:1381292. doi:10.3389/fneur.2024.1381292. Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Image reproduced unmodified.",
       "disc": true,
       "img": "assets/cases/case-3.jpg",
@@ -4520,7 +4520,7 @@
       "correlation": null,
       "teaching": "Use for the intradural pitfall and the sagittal hawk beak sign, not as a typical L4-L5 case.",
       "imageShows": "Three MRI panels. A: sagittal T2 with a white arrow pointing to a dark mass behind the L4-L5 disc that projects down behind the L5 body with a beak shape, indenting the sac. B: sagittal T1 at the same level, arrow on the same mass, which is dark against the brighter epidural fat. C: axial T2 with two arrows on a focal paracentral disc protrusion narrowing the canal.",
-      "licence": "License: https://creativecommons.org/licenses/by/3.0/",
+      "licence": "CC BY 3.0",
       "attribution": "Javeed F, Khan J, Rehman L. Herniating Intradural Disc at Lumbar L4-L5 Level: A Case Report. Cureus. 2023;15(2):e35067. doi:10.7759/cureus.35067. Licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Image reproduced unmodified.",
       "disc": true,
       "img": "assets/cases/case-4.jpg",
@@ -4577,7 +4577,7 @@
       "correlation": null,
       "teaching": "This is a cord case, not a radiculopathy case. What changes when a cervical disc hits the cord instead of the root: the deficit is below the level and crossed, not dermatomal.",
       "imageShows": "Four MRI panels. Top left: sagittal T2 of the cervical spine with a red circle at C5-C6 around a dark extruded fragment behind the disc that indents the cord. Top right: axial T2 at that level showing the dark fragment in the canal with the cord flattened and displaced. Bottom left and right: a second sagittal and axial pair at the same level, again with the fragment and cord compression marked.",
-      "licence": "License: https://creativecommons.org/licenses/by/4.0/",
+      "licence": "CC BY 4.0",
       "attribution": "Jamaleddine Y, Ali M, Dib E-Y, Assi C, Moucharafieh R, Badra M. Acute Brown-Sequard syndrome from an intradural C5-C6 disc herniation: Case report and literature review. Int J Surg Case Rep. 2025;135:111905. doi:10.1016/j.ijscr.2025.111905. Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Image reproduced unmodified.",
       "disc": true,
       "img": "assets/cases/case-5.jpg",
@@ -6306,7 +6306,7 @@
       "yMax": 160,
       "src": "./img/organs/23_Ct-angiography.webp",
       "caption": "Contrast-enhanced dual-source CT coronary angiography (CTA).",
-      "source": "Scheffel H et al. · Wikimedia Commons (CC BY 2.5)",
+      "source": "Scheffel H, Alkadhi H, Plass A, et al. · Wikimedia Commons (CC BY 2.5)",
       "page": "https://commons.wikimedia.org/wiki/File:Ct-angiography.png",
       "license_status": "verified_in_source_text",
       "licence": "CC BY 2.5",
@@ -6323,7 +6323,7 @@
         "date": null,
         "reviewers": []
       },
-      "attribution": "Scheffel H et al."
+      "attribution": "Scheffel H, Alkadhi H, Plass A, Vachenauer R, Desbiolles L, Gaemperli O, Schepis T, Frauenfelder T, Schertler T, Husmann L, Grunenfelder J, Genoni M, Kaufmann PA, Marincek B, Leschka S. Accuracy of dual-source CT coronary angiography: first experience in a high pre-test probability population without heart rate control. Eur Radiol. 2006;16(12):2739-2747. Uploaded to Wikimedia Commons under CC BY 2.5; the file page names this article as the source and states no separate photographer."
     },
     {
       "organ": "spinal_cord",
