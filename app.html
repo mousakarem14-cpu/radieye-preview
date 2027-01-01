@@ -551,6 +551,9 @@ document.addEventListener("DOMContentLoaded", function () {
   const NERVES_NOTE = "Cranial nerves come from the same scan as the body. The spinal cord is a separate anatomical model from NIH 3D (Human Reference Atlas, Visible Human, CC BY 4.0), fitted to this body.";
   const NERVES_NOTE_AR = "";
   const SYS_AR = { all: "All", Nervous: "Nervous", Endocrine: "Endocrine", Respiratory: "Respiratory", Cardiovascular: "Cardiovascular", Digestive: "Digestive", Lymphatic: "Lymphatic", Urinary: "Urinary" };
+  /* the same system names in Arabic, for display only when the app is in Arabic mode */
+  const SYS_AR_NAMES = { all: "الكل", Nervous: "العصبي", Endocrine: "الصمّاوي", Respiratory: "التنفسي", Cardiovascular: "القلب والأوعية", Digestive: "الهضمي", Lymphatic: "اللمفاوي", Urinary: "البولي", Musculoskeletal: "العضلي الهيكلي", Skin: "الجلد", Other: "أخرى" };
+  function sysLabel(k) { return (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI && SYS_AR_NAMES[k]) ? SYS_AR_NAMES[k] : (SYS_AR[k] || k); }
   const REG_AR = { Head: "Head", Neck: "Neck", Thorax: "Thorax", Abdomen: "Abdomen", Pelvis: "Pelvis" };
   const MOD_AR = { xr: "X-ray", ct: "CT", mr: "MRI", us: "Ultrasound" };
   const SCAN_AR = { sys: "Colour by system", xr: "Grayscale X-ray", ct: "CT slice", mr: "MRI soft tissue", us: "Ultrasound echo" };
@@ -8065,10 +8068,10 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
   buildChips($("f-mod"), [["sys", "Colour by system"], ...MODS.map(([k, l]) => [k, MOD_AR[k] || l])], "sys", (v) => { setMod(v); });
-  $("sys-legend").innerHTML = Object.keys(SYS_COLOR).map((k) => `<span><i style="background:${SYS_COLOR[k]}"></i>${esc(SYS_AR[k] || k)}</span>`).join("");
+  $("sys-legend").innerHTML = Object.keys(SYS_COLOR).map((k) => `<span><i style="background:${SYS_COLOR[k]}"></i>${esc(sysLabel(k))}</span>`).join("");
   // rebuild system chips with "All"
   (function () {
-    const sysItems = [["all", "All"], ...Object.keys(DATA.SYS_LABELS).filter((k) => k !== "all").map((k) => [k, SYS_AR[k] || k])];
+    const sysItems = [["all", "All"], ...Object.keys(DATA.SYS_LABELS).filter((k) => k !== "all").map((k) => [k, sysLabel(k)])];
     buildChips($("f-sys"), sysItems, "all", (v) => { activeSys = v; syncChips(); refreshMap(); });
     const regs = [...new Set(Object.values(DATA.REG))];
     buildChips($("f-reg"), [["all", "All"], ...regs.map((r) => [r, REG_AR[r] || r])], "all", (v) => { activeReg = v; syncChips(); refreshMap(); });
@@ -8218,7 +8221,15 @@ document.addEventListener("DOMContentLoaded", function () {
       navBox.classList.add("hide");
       navBox.innerHTML = "";
     }
-    $("o-sys").textContent = [SYS_AR[oSysName] || oSysName, oRegName].filter(Boolean).join(" · ");
+    /* the taxonomy line is anatomy, so it takes فصحي: النظام ثم المنطقة */
+    var REG_AR = { "Head": "الرأس", "Neck": "الرقبة", "Thorax": "الصدر", "Abdomen": "البطن", "Pelvis": "الحوض", "Upper limb": "الطرف العلوي", "Lower limb": "الطرف السفلي" };
+    var arUI = !!(window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI);
+    var stepsEl = $("o-steps");
+    if (stepsEl) {
+      var stepWords = arUI ? ["اقرأ", "قارن", "أجب"] : ["Read", "Compare", "Answer"];
+      [].forEach.call(stepsEl.children, function (li, i) { if (stepWords[i]) li.textContent = stepWords[i]; });
+    }
+    $("o-sys").textContent = [arUI ? sysLabel(oSysName) : (SYS_AR[oSysName] || oSysName), (arUI ? (REG_AR[oRegName] || oRegName) : oRegName)].filter(Boolean).join(" · ");
     let relBox = $("o-related");
     if (!relBox) {
       relBox = document.createElement("div");
@@ -8315,7 +8326,9 @@ document.addEventListener("DOMContentLoaded", function () {
       });
       tabs.appendChild(b);
     });
-    $("o-out").textContent = "Choose an imaging modality to see how the organ looks in it.";
+    $("o-out").textContent = (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI)
+      ? "اختر وسيلة تصوير لترى شكل العضو فيها."
+      : "Choose an imaging modality to see how the organ looks in it.";
     $("o-quiz").classList.add("hide");
     $("o-check").classList.toggle("hide", !o.q);
     let q2Box = $("o-quiz2");
@@ -12087,7 +12100,9 @@ window.showRadiEyeToast = function(msg) {
       var steps = doc.createElement("div");
       steps.className = "sh-steps";
       steps.style.margin = "8px 2px 2px";
-      steps.innerHTML = "<b>Read</b><i>→</i><b>Compare</b><i>→</i><b>Answer</b>";
+      steps.innerHTML = (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI)
+        ? "<b>اقرأ</b><i>←</i><b>قارن</b><i>←</i><b>أجب</b>"
+        : "<b>Read</b><i>→</i><b>Compare</b><i>→</i><b>Answer</b>";
       b1.appendChild(steps);
 
       var ob = doc.createElement("button");
@@ -12206,14 +12221,14 @@ window.showRadiEyeToast = function(msg) {
      A screen that needs its own tools keeps them inside the screen, not in the bar. */
   function dockModel() {
     return [
-      { key: "explore", icon: "cube", en: "Explore",  run: function () { go("viewer"); } },
-      { key: "study", icon: "article", en: "Study",  run: function () {
+      { key: "explore", icon: "cube", en: "Explore", ar: "استكشف", run: function () { go("viewer"); } },
+      { key: "study", icon: "article", en: "Study", ar: "تعلّم", run: function () {
           var o = organById(window.RADIEYE_CUR_ORGAN);
           if (o) openOrgan(o.id); else openSection("topics");
         } },
-      { key: "lab", icon: "cube", en: "Lab",  run: function () { labOpen(window.RADIEYE_CUR_ORGAN); } },
-      { key: "compare", icon: "ladder", en: "Compare",  run: function () { openSection("ladders"); } },
-      { key: "quiz", icon: "topic", en: "Quiz",  run: function () { quickQuiz(); } }
+      { key: "lab", icon: "cube", en: "Lab", ar: "مختبر", run: function () { labOpen(window.RADIEYE_CUR_ORGAN); } },
+      { key: "compare", icon: "ladder", en: "Compare", ar: "مقارنة", run: function () { openSection("ladders"); } },
+      { key: "quiz", icon: "topic", en: "Quiz", ar: "اختبار", run: function () { quickQuiz(); } }
     ];
   }
   function renderDock() {
@@ -12230,7 +12245,8 @@ window.showRadiEyeToast = function(msg) {
       b.className = "sh-dock-btn";
       b.dataset.dock = it.key;
       b.setAttribute("aria-pressed", "false");
-      b.innerHTML = ico(it.icon, 19) + "<span>" + esc(it.en) + "</span>";
+      var arDock = !!(window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI);
+      b.innerHTML = ico(it.icon, 19) + "<span>" + esc(arDock && it.ar ? it.ar : it.en) + "</span>";
       b.addEventListener("click", function () {
         it.run();
         syncDock();
@@ -12282,7 +12298,8 @@ window.showRadiEyeToast = function(msg) {
         setTimeout(renderPearls, 600);
       }
       head = "Organ detail";
-      tail = screen.en;
+      var curOrgan = organById(window.RADIEYE_CUR_ORGAN);
+      tail = (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI && curOrgan && curOrgan.ar) ? curOrgan.ar : screen.en;
     } else if (screen.key === "section") {
       head = "Learn";
       tail = screen.en;
