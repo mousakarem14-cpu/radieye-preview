@@ -408,7 +408,15 @@
       document.documentElement.setAttribute("lang", lang);
     }
 
-    $("lang-btn").onclick = () => { lang = lang === "en" ? "ar" : "en"; renderAll(); chromeApply(); };
+    /* the choice is the site's own preference, not this page's: it is read at load and written on
+       every toggle, so switching here holds on the DICOM viewer and the landing too */
+    try { if (localStorage.getItem("radieye_lang") === "ar") lang = "ar"; } catch (e) {}
+    if (lang === "ar") { try { renderAll(); chromeApply(); } catch (e) {} }
+    $("lang-btn").onclick = () => {
+      lang = lang === "en" ? "ar" : "en";
+      try { localStorage.setItem("radieye_lang", lang); } catch (e) {}
+      renderAll(); chromeApply();
+    };
 
     Promise.all([
       fetch("./content/physics-bank.json").then(r => r.json()),
