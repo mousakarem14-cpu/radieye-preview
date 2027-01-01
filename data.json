@@ -6088,6 +6088,123 @@
       "licence": "CC BY-SA 3.0",
       "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
       "license_status": "verified_on_file_page"
+    },
+    {
+      "title": "Temporal bone fracture after head injury",
+      "modality": "Axial non-contrast CT, skull base, bone window",
+      "finding": "A lucent fracture line crosses the temporal bone on this axial slice. The mastoid air cells and the external auditory canal are on the same image, and the air cells are still aerated. The slice does not show whether the line reaches the otic capsule or the facial nerve canal - that needs the fine slices through the petrous bone, not this one.",
+      "normalCompare": "An intact temporal bone has a continuous cortical outline around the mastoid and the external auditory canal, with no step and no lucency crossing the cortex, and uniformly aerated air cells.",
+      "pearl": "The bone is the easy part. The question the film has to answer is what the line crosses: the ossicles, the otic capsule, or the facial nerve canal. Facial nerve palsy complicates about 6-7% of temporal bone fractures, and whether it is immediate or delayed changes the urgency.",
+      "q": {
+        "text": "Which finding on the CT changes what you do next in a temporal bone fracture?",
+        "opts": [
+          "A fracture line that crosses the facial nerve canal or the otic capsule",
+          "Aerated mastoid air cells on the same side",
+          "A fracture confined to the squamous part of the temporal bone"
+        ],
+        "ans": 0,
+        "exp": "The facial nerve and the otic capsule are what make a temporal bone fracture more than a skull fracture. Facial nerve palsy follows about 6-7% of them, and it can be immediate or delayed, so examine and record facial function (House-Brackmann) and hearing on the injured side, and look for CSF rhinorrhoea or otorrhoea. Fractures are described as longitudinal or transverse by their orientation to the petrous bone; the transverse ones cross the otic capsule and threaten sensorineural hearing loss as well as the nerve."
+      },
+      "src": "assets/cases/case-33.webp",
+      "page": "https://commons.wikimedia.org/wiki/File%3ATemporal_Bone_Skull_Fracture.jpg",
+      "source": "James Heilman MD - Wikimedia Commons (CC BY-SA 4.0) - clinical claims: facial nerve palsy in about 6-7% of temporal bone fractures (Clin Case Rep 2025, doi:10.1002/ccr3.71251); longitudinal/transverse classification (J Neurosurg Case Lessons 2023, doi:10.3171/CASE23404)",
+      "caption": "Axial CT of the skull base: a fracture line through the temporal bone, with the mastoid air cells and the external auditory canal on the same slice.",
+      "organ": "skull",
+      "difficulty": "intermediate",
+      "editorial_check": {
+        "date": null,
+        "scope": [
+          "links",
+          "licences",
+          "images"
+        ]
+      },
+      "clinical_review": {
+        "date": null,
+        "reviewers": []
+      },
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "James Heilman, MD, via Wikimedia Commons, CC BY-SA 4.0. The file page states it is an edited version of the source image, shared under the same Share Alike terms.",
+      "license_status": "verified_in_source_text"
+    },
+    {
+      "title": "Mandibular body fracture with displacement",
+      "modality": "3D volume-rendered CT of the mandible, frontal view",
+      "finding": "The reconstruction shows a fracture through the body of the mandible with a step at the lower border and separation of the fragments. The white arrow marks the fracture line and the red arrow the displacement; the teeth either side of the fracture no longer meet in their normal occlusion.",
+      "normalCompare": "An intact mandible has a continuous lower border and a smooth occlusal line, with the upper and lower teeth meeting in the same relationship on both sides.",
+      "pearl": "A mandible fracture is an occlusion problem as much as a bone problem: the teeth tell you whether the fragments have moved, and the inferior alveolar nerve tells you whether the canal has been crossed.",
+      "q": {
+        "text": "A patient has a fracture of the mandibular body with numbness of the lower lip on that side. Which structure has been injured?",
+        "opts": [
+          "The inferior alveolar nerve in its canal",
+          "The buccal branch of the facial nerve",
+          "The hypoglossal nerve"
+        ],
+        "ans": 0,
+        "exp": "The inferior alveolar nerve runs inside the mandible and supplies the lower teeth and the skin of the lower lip and chin, so a fracture that crosses the canal produces numbness in that territory. Test sensation and record it before treatment. The mandible is the most common site of maxillofacial fracture, and displacement plus a change in occlusion is what decides between closed and open management."
+      },
+      "src": "assets/cases/case-34.webp",
+      "page": "https://commons.wikimedia.org/wiki/File%3A3D_CT_mandible_fracture.jpg",
+      "source": "Coronation Dental Specialty Group - Wikimedia Commons (CC BY 3.0) - clinical claims: mandible is the most common maxillofacial fracture site, about 42% (Clin Exp Dent Res 2026, doi:10.1002/cre2.70532); inferior alveolar nerve deficit in mandibular fracture (J Korean Assoc Oral Maxillofac Surg 2016, doi:10.5125/jkaoms.2016.42.5.259)",
+      "caption": "3D CT reconstruction of the mandible seen from the front: a fracture through the mandibular body marked with a white arrow, and the displaced fragment with an open bite marked with a red arrow.",
+      "organ": "mandible",
+      "difficulty": "intermediate",
+      "editorial_check": {
+        "date": null,
+        "scope": [
+          "links",
+          "licences",
+          "images"
+        ]
+      },
+      "clinical_review": {
+        "date": null,
+        "reviewers": []
+      },
+      "licence": "CC BY 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by/3.0",
+      "attribution": "Coronation Dental Specialty Group, via Wikimedia Commons, CC BY 3.0.",
+      "license_status": "verified_in_source_text"
+    },
+    {
+      "title": "Healing midshaft humeral fracture with bridging callus",
+      "modality": "Lateral radiograph of the humerus",
+      "finding": "A comminuted fracture through the midshaft of the humerus, with new bone bridging the fragments. The fracture line is still visible through the callus, so the fracture is uniting but not yet united. Alignment is acceptable in this projection.",
+      "normalCompare": "An intact humeral shaft has a continuous cortex on both sides and an uninterrupted medullary canal, with no step at any level.",
+      "pearl": "Check the radial nerve before and after you handle the arm. It spirals round the back of the midshaft, which is exactly where this fracture is, and it is the nerve this fracture most often takes.",
+      "q": {
+        "text": "Which nerve is most commonly injured with a midshaft humeral fracture, and what would you find on examination?",
+        "opts": [
+          "Radial nerve - weakness of wrist and finger extension, numbness in the first dorsal web space",
+          "Median nerve - wasting of the thenar eminence and loss of thumb abduction",
+          "Ulnar nerve - clawing of the ring and little fingers"
+        ],
+        "ans": 0,
+        "exp": "Radial nerve palsy is the most commonly reported neurological complication of a humeral shaft fracture, with an incidence generally quoted between 8% and 16% and systematic reviews around 10-12%; transverse, spiral, middle-third and distal fractures carry the highest risk. Most are neuropraxic and recover, but the examination has to be done and written down before any reduction, because a deficit that appears afterwards is a different problem."
+      },
+      "src": "./img/organs/101_Communitive_midshaft_humeral_fracture_callus.webp",
+      "page": "https://commons.wikimedia.org/wiki/File%3ACommunitive_midshaft_humeral_fracture_callus.jpg",
+      "source": "Bill Rhodes - Wikimedia Commons (CC BY 2.0) - clinical claims: radial nerve palsy incidence 8-16%, systematic reviews about 10-12% (Cureus 2026, doi:10.7759/cureus.118241)",
+      "caption": "Lateral radiograph of the humerus: a comminuted midshaft fracture with bridging callus, the fracture line still visible through the new bone.",
+      "organ": "humerus",
+      "difficulty": "intermediate",
+      "editorial_check": {
+        "date": null,
+        "scope": [
+          "links",
+          "licences",
+          "images"
+        ]
+      },
+      "clinical_review": {
+        "date": null,
+        "reviewers": []
+      },
+      "licence": "CC BY 2.0",
+      "licence_url": "https://creativecommons.org/licenses/by/2.0",
+      "attribution": "Bill Rhodes, via Wikimedia Commons, CC BY 2.0.",
+      "license_status": "verified_in_source_text"
     }
   ],
   "IMAGES": [
