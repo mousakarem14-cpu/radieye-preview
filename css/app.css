@@ -3374,3 +3374,21 @@ html[data-poses="1"] #sh-sec-model .dx-entry{order:3}
 /* the image card is a surface too: its inline var(--glass) is translucent, so the sheet watermark read
    through its padding. An opaque surface, not a window, for the same reason as the box above. */
 #organ #o-images figure { background: var(--bg2) !important; }
+
+/* Arabic does not take the Latin label treatment: the tracking splits the joins between letters
+   and the uppercase transform does nothing useful. Under the Arabic marker class both are off and
+   the Arabic face replaces the mono label face. */
+html.ar-ui :is(.eyebrow, .art-journal, .art-pending-badge, .art-rel-label, .cred-h, .cred-status,
+  .art-postlink-k, .chip, .scan-tag, .stat-row, .sh-kv, .sh-card > .sh-card-head h3) {
+  letter-spacing: 0 !important; text-transform: none !important;
+}
+html.ar-ui :is(.sh-card > .sh-card-head h3, .eyebrow) {
+  font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+}
+/* the label faces are Latin (a mono and Inter); Arabic set in them falls back to a system Arabic
+   face that spaces the joins apart. Under the Arabic marker the Arabic face covers the whole page. */
+html.ar-ui body,
+html.ar-ui :is(.eyebrow, .art-journal, .art-pending-badge, .art-rel-label, .cred-h, .cred-status,
+  .art-postlink-k, .scan-tag, .chip, .btn, .stat-row, .sh-kv, .sh-card > .sh-card-head h3) {
+  font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+}

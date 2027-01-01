@@ -81,7 +81,36 @@
       filterLabel: "Filter articles by topic",
       notFound: "That article is no longer in the approved list."
     },
-    
+    /* the article list is English content, but every label around it is the site's own chrome:
+       in the Arabic interface the chrome reads Arabic and the titles and bodies stay as written */
+    ar: {
+      eyebrow: "المقالات",
+      one: "مقالة واحدة",
+      many: "{n} مقالة",
+      updated: "آخر تحديث {date}",
+      intro: "مقالات تعليمية كُتبت لـ RadiEye من مصادر مفتوحة، ولكل مقال قائمة مراجعه وحقوق صوره. وكل مقال مُعلَّم بانتظار المراجعة السريرية حتى يعتمده طبيب.",
+      toggleLabel: "بدّل عناوين القسم إلى الإنجليزية",
+      read: "اقرأ المقال",
+      back: "كل المقالات",
+      source: "المصدر",
+      authors: "المؤلفون",
+      licence: "الترخيص",
+      retrieved: "تاريخ الاسترجاع",
+      translation: "الملخص العربي ترجمة لملخص الورقة.",
+      noDate: "التاريخ غير مسجّل",
+      pending: "بانتظار المراجعة السريرية",
+      pendingLong: "كُتب هذا المقال لـ RadiEye ولم يراجعه طبيب بعد. وهو مادة تعليمية لا بروتوكول، ولا يجوز استخدامه في رعاية المرضى.",
+      minutes: "دقائق قراءة",
+      related: "داخل RadiEye",
+      organs: "الأعضاء",
+      cases: "الحالات",
+      refs: "المراجع",
+      refsNote: "الحقائق موثّقة من المصادر أدناه، ولا يُعاد نشر أي نص أو شكل منها. والصور موثّقة تحت كل شكل مع ترخيصها.",
+      written: "كُتب لـ RadiEye",
+      all: "الكل",
+      filterLabel: "تصفية المقالات حسب الموضوع",
+      notFound: "هذا المقال لم يبقَ في القائمة المعتمدة."
+    }
   };
 
   var items = [];
@@ -257,7 +286,7 @@
   }
   var EXTRA_LABELS = {
     en: { creditBy: "By", watch: "Watch the lecture", telegramPost: "The original post on Telegram", openOnTelegram: "Open on Telegram" },
-    
+    ar: { creditBy: "بقلم", watch: "شاهد المحاضرة", telegramPost: "المنشور الأصلي على تيليجرام", openOnTelegram: "افتح في تيليجرام" }
   };
   var LABELS_MERGED = false;
   function mergeLabels() {
@@ -267,7 +296,15 @@
       Object.keys(EXTRA_LABELS[k]).forEach(function (x) { if (!LABELS[k][x]) LABELS[k][x] = EXTRA_LABELS[k][x]; });
     });
   }
-  function labels(l) { mergeLabels(); return LABELS["en"]; }
+  function isArabic() { return !!(window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI); }
+  function labels(l) { mergeLabels(); return (isArabic() && LABELS.ar) ? LABELS.ar : LABELS["en"]; }
+  /* taxonomy in the article list: the topic names are the site's own labels, so they come from the
+     same map the rest of the app uses */
+  function tax(t) { return window.RADIEYE_TAX ? window.RADIEYE_TAX(t) : t; }
+  function readTime(n) {
+    if (!isArabic()) return n + " " + LABELS.en.minutes;
+    return n === 1 ? "قراءة دقيقة واحدة" : n === 2 ? "قراءة دقيقتين" : "قراءة " + n + " دقائق";
+  }
   function open(id) { view = { mode: "article", id: id }; }
   function close() { view = { mode: "list", id: "" }; }
   function currentView() { return view; }
@@ -353,13 +390,7 @@
     return topicFilter === "All" || it.topic === topicFilter;
   }
 
-  function topicLabel(t, l) {
-    return t;
-    for (var i = 0; i < items.length; i++) {
-      if (items[i].topic === t && items[i].topic_ar) return items[i].topic_ar;
-    }
-    return t;
-  }
+  function topicLabel(t, l) { return tax(t); }
 
   function filterHtml(L, l) {
     var ts = topicList();
@@ -387,17 +418,14 @@
   }
 
   function listCard(it, idx, L) {
+    var arUI = isArabic();
     var meta = [];
-    if (it.topic) meta.push(esc(it.topic));
-    if (it.reading_minutes) meta.push(it.reading_minutes + " " + esc(L.minutes));
-    var sum = it.summary_en || it.summary_ar;
-    /* v105: the Arabic line is shown only when the Arabic is the author's own words - her
-       Telegram lessons and quoted posts, which carry licence "author permission". Arabic written
-       for the site is kept in the data but is not rendered until it has been reviewed. */
-    var hersAr = it.licence === "owner's own work" || ORIGINAL.test(it.licence) || EXTERNAL.test(it.licence);
-    var note = hersAr && it.summary_ar
-      ? '<p class="art-sum-ar" dir="rtl" lang="ar">' + esc(it.summary_ar) + "</p>"
-      : "";
+    if (it.topic) meta.push(esc(tax(it.topic)));
+    if (it.reading_minutes) meta.push(esc(readTime(it.reading_minutes)));
+    /* one language per card: the reader gets the summary in the language the page is in, never both
+       stacked. v105's separate Arabic line is gone with it. */
+    var sum = arUI ? (it.summary_ar || it.summary_en) : (it.summary_en || it.summary_ar);
+    var note = "";
     var openable = it.is_original || (it.body && it.body.length);
     var link = openable
       ? '<button class="art-open" type="button" data-art-open="' + esc(it.id) + '">' + esc(L.read) + " →</button>"
@@ -411,7 +439,7 @@
       '<time class="art-date" datetime="' + esc(it.date) + '">' + esc(it.date || L.noDate) + "</time></div>" +
       '<h3 class="art-title">' + esc(it.title) + "</h3>" +
       '<p class="art-pending-badge">' + esc(L.pending) + "</p>" +
-      '<p class="art-sum">' + esc(sum) + "</p>" + note + external + credit + link +
+      '<p class="art-sum"' + (arUI ? ' dir="rtl"' : '') + ">" + esc(sum) + "</p>" + note + external + credit + link +
       "</article>";
   }
 
@@ -419,7 +447,7 @@
     /* v105: the Arabic label switch is removed. With the site's own Arabic no longer rendered, it
        would have led to a page of Arabic labels over English content, which is worse than not
        offering it. The Arabic layer is a separate open item. */
-    var out = ['<div class="art-head"><p class="art-intro">' + esc(L.intro) + "</p></div>"];
+    var out = ['<div class="art-head"><p class="art-intro"' + (isArabic() ? ' dir="rtl"' : "") + ">" + esc(L.intro) + "</p></div>"];
     out.push(filterHtml(L, l));
     list.forEach(function (it, idx) { out.push(listCard(it, idx, L)); });
     return out.join("");
@@ -428,8 +456,8 @@
   function renderArticle(it, L) {
     if (!it) return '<p class="art-p">' + esc(L.notFound) + "</p>";
     var meta = [];
-    if (it.topic) meta.push(esc(it.topic));
-    if (it.reading_minutes) meta.push(it.reading_minutes + " " + esc(L.minutes));
+    if (it.topic) meta.push(esc(tax(it.topic)));
+    if (it.reading_minutes) meta.push(esc(readTime(it.reading_minutes)));
     if (it.date) meta.push('<bdi dir="ltr">' + esc(it.date) + "</bdi>");
     var rel = "";
     if (it.organs.length || it.cases.length) {

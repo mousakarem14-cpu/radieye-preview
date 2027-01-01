@@ -496,6 +496,14 @@ document.addEventListener("DOMContentLoaded", function () {
     firebase: null
     // firebase: { apiKey: "...", authDomain: "radieye-anatomy.firebaseapp.com", projectId: "radieye-anatomy", storageBucket: "...", messagingSenderId: "...", appId: "..." }
   };
+  /* The Latin label style tracks its letters out and uppercases them. On Arabic that spacing pulls
+     the joins apart - "الإتقان" reads as "الإ تقان" - so the page carries a marker class and the
+     stylesheet drops the tracking and the uppercase under it. */
+  if (window.RADIEYE_CONFIG.arabicUI) {
+    var __markArabicUI = function () { document.documentElement.classList.add("ar-ui"); };
+    if (document.documentElement) __markArabicUI();
+    document.addEventListener("DOMContentLoaded", __markArabicUI);
+  }
   const ORGAN_YT = { brain: "https://youtu.be/OxT-ZD0RhnI" };
   /* v399: a lesson link is not a video. Some organ lessons point at a page that covers a part of the
      organ, or a sibling structure, so the note beside the chip says which. */
@@ -552,8 +560,20 @@ document.addEventListener("DOMContentLoaded", function () {
   const NERVES_NOTE_AR = "";
   const SYS_AR = { all: "All", Nervous: "Nervous", Endocrine: "Endocrine", Respiratory: "Respiratory", Cardiovascular: "Cardiovascular", Digestive: "Digestive", Lymphatic: "Lymphatic", Urinary: "Urinary" };
   /* the same system names in Arabic, for display only when the app is in Arabic mode */
-  const SYS_AR_NAMES = { all: "الكل", Nervous: "العصبي", Endocrine: "الصمّاوي", Respiratory: "التنفسي", Cardiovascular: "القلب والأوعية", Digestive: "الهضمي", Lymphatic: "اللمفاوي", Urinary: "البولي", Musculoskeletal: "العضلي الهيكلي", Skin: "الجلد", Other: "أخرى" };
+  const SYS_AR_NAMES = { all: "الكل", Nervous: "العصبي", Endocrine: "الصمّاوي", Respiratory: "التنفسي", Cardiovascular: "القلب والأوعية", Digestive: "الهضمي", Lymphatic: "اللمفاوي", Urinary: "البولي", Musculoskeletal: "العضلي الهيكلي", Muscular: "العضلي", Skeletal: "الهيكلي", Skin: "الجلد", Other: "أخرى" };
   function sysLabel(k) { return (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI && SYS_AR_NAMES[k]) ? SYS_AR_NAMES[k] : (SYS_AR[k] || k); }
+  /* taxonomy: system names, article topics, filter chips. These are the site's own labels, so they
+     are chrome and they read Arabic in the Arabic interface; the same map serves the article list,
+     which lives in its own script and asks for it through window.RADIEYE_TAX. */
+  const TAX_AR = Object.assign({}, SYS_AR_NAMES, {
+    All: "الكل", Physics: "الفيزياء", Lectures: "المحاضرات", Equipment: "الأجهزة",
+    Chest: "الصدر", Neuro: "العصبي", Abdomen: "البطن", Musculoskeletal: "العضلي الهيكلي",
+    "From the channel": "من القناة", Bone: "العظام", Foot: "القدم", Spine: "العمود الفقري",
+    Knee: "الركبة", "Lower limb": "الطرف السفلي", General: "عام"
+  });
+  window.RADIEYE_TAX = function (k) {
+    return (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI && TAX_AR[k]) ? TAX_AR[k] : k;
+  };
   const REG_AR = { Head: "Head", Neck: "Neck", Thorax: "Thorax", Abdomen: "Abdomen", Pelvis: "Pelvis" };
   const MOD_AR = { xr: "X-ray", ct: "CT", mr: "MRI", us: "Ultrasound" };
   const SCAN_AR = { sys: "Colour by system", xr: "Grayscale X-ray", ct: "CT slice", mr: "MRI soft tissue", us: "Ultrasound echo" };
@@ -8582,7 +8602,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const box = $("lib-tabs"); box.innerHTML = "";
     LIB.forEach(([k, l]) => { if (window.RadiEyeTracks && !window.RadiEyeTracks.allows(k === "viewer" ? "layers" : k)) return;
       const b = document.createElement("button");
-      b.className = "chip"; b.type = "button"; b.textContent = l;
+      b.className = "chip"; b.type = "button"; b.textContent = arSection(l);
       b.setAttribute("aria-pressed", String(k === active));
       b.addEventListener("click", () => openSection(k));
       box.appendChild(b);
@@ -8746,7 +8766,12 @@ document.addEventListener("DOMContentLoaded", function () {
     "Imaging positions": "وضعيات التصوير",
     "Physiology": "الفسيولوجيا",
     "Topics": "الموضوعات",
-    "Cases": "الحالات"
+    "Cases": "الحالات",
+    "Articles": "المقالات",
+    "My progress": "تقدّمي",
+    "Modality ladders": "سلالم الوسائل",
+    "Movement & positions": "الحركة والوضعيات",
+    "3D anatomy": "التشريح ثلاثي الأبعاد"
   };
   function arSection(txt) { return (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI && AR_SECTION[txt]) ? AR_SECTION[txt] : txt; }
   function renderSection(name) {
@@ -8924,7 +8949,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const caseSys = (c) => (c.organ && DATA.SYS[c.organ]) ? DATA.SYS[c.organ] : "General";
       const sysSet = ["All", ...new Set(DATA.CASES.map(caseSys))];
       eyebrow.textContent = arSection("Cases"); title.textContent = (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI) ? `قراءة الصورة · تمت مراجعة ${casesDone.size} من ${DATA.CASES.length}` : `Reading the image · ${casesDone.size}/${DATA.CASES.length} reviewed`;
-      html += `<div class="chips cases-filter-row" style="margin:0 0 8px"><button class="chip" type="button" onclick="window.refreshRadiEyeFeed && window.refreshRadiEyeFeed()">Refresh live feed</button>${sysSet.map((s) => `<button class="chip${s === "All" ? " on" : ""}" type="button" data-case-filter="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
+      html += `<div class="chips cases-filter-row" style="margin:0 0 8px"><button class="chip" type="button" onclick="window.refreshRadiEyeFeed && window.refreshRadiEyeFeed()">${(window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI) ? "تحديث التغذية الحيّة" : "Refresh live feed"}</button>${sysSet.map((s) => `<button class="chip${s === "All" ? " on" : ""}" type="button" data-case-filter="${esc(s)}">${esc(window.RADIEYE_TAX(s))}</button>`).join("")}</div>`;
       DATA.CASES.forEach((c, idx) => {
         const sysName = caseSys(c);
         if (c.disc) {
@@ -9075,13 +9100,16 @@ document.addEventListener("DOMContentLoaded", function () {
       };
     } else if (name === "progress") {
       const AR_PROG = !!(window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI);
+      /* a Latin run (a number, a percentage) inside an Arabic sentence gets its own isolate, or the
+         bidi pass moves it and two numbers in a row read as one */
+      const isoNum = (x) => "\u2066" + x + "\u2069";
       eyebrow.textContent = AR_PROG ? "تقدّمي" : "My progress";
       eyebrow.dir = AR_PROG ? "rtl" : "ltr";
       title.dir = AR_PROG ? "rtl" : "ltr";
       title.textContent = AR_PROG ? `${seen.size} من ${ORGANS.length} عضوًا مستكشَفًا` : `${seen.size} of ${ORGANS.length} explored`;
       { const dn = document.getElementById("prog-explored-def"); if (dn) dn.remove();
         const dp = document.createElement("p"); dp.id = "prog-explored-def"; dp.className = "small";
-        dp.style.margin = "2px 0 10px"; dp.textContent = "An organ counts as explored once you have opened its page. Answering a question about it does not count yet.";
+        dp.style.margin = "2px 0 10px"; dp.dir = AR_PROG ? "rtl" : "ltr"; dp.textContent = AR_PROG ? "يُحتسب العضو مستكشَفًا بعد فتح صفحته. والإجابة عن سؤال عنه لا تُحتسب بعد." : "An organ counts as explored once you have opened its page. Answering a question about it does not count yet.";
         if (title.parentNode) title.parentNode.insertBefore(dp, title.nextSibling); }
       const bySys = {};
       ORGANS.forEach((o) => { const s = DATA.SYS[o.id]; (bySys[s] ||= { n: 0, seen: 0 }); bySys[s].n++; if (seen.has(o.id)) bySys[s].seen++; });
@@ -9089,35 +9117,35 @@ document.addEventListener("DOMContentLoaded", function () {
       try { casesDoneP = new Set(JSON.parse(localStorage.getItem("radieye_cases_done") || "[]")); } catch (_) {}
       const totalCasesP = (DATA.CASES || []).length;
       html += `<div class="progress rise" style="--i:0"><i style="width:${(seen.size / ORGANS.length) * 100}%"></i></div>`;
-      html += `<div class="stat-row rise" style="--i:0"><span>Clinical cases reviewed</span><span>${casesDoneP.size} / ${totalCasesP}</span></div>`;
+      html += `<div class="stat-row rise" style="--i:0"><span>${AR_PROG ? "الحالات السريرية المراجَعة" : "Clinical cases reviewed"}</span><span>${casesDoneP.size} / ${totalCasesP}</span></div>`;
       html += `<div class="progress rise" style="--i:0"><i style="width:${totalCasesP ? (casesDoneP.size / totalCasesP) * 100 : 0}%"></i></div>`;
       Object.entries(bySys).forEach(([s, v], k) => {
         const pct = v.n ? Math.round((v.seen / v.n) * 100) : 0;
-        html += `<div class="stat-row rise" style="--i:${k + 1}"><span>${esc(s)}</span><span>${v.seen} / ${v.n} (${pct}%)</span></div>`;
+        html += `<div class="stat-row rise" style="--i:${k + 1}"><span>${esc(AR_PROG ? sysLabel(s) : s)}</span><span>${v.seen} / ${v.n} (${pct}%)</span></div>`;
         html += `<div class="progress rise" style="--i:${k + 1};margin:-2px 0 8px;height:5px"><i style="width:${pct}%"></i></div>`;
       });
       {
         const sk = window.RadiEyeStreak ? window.RadiEyeStreak.get() : null;
         const doneSys = Object.entries(bySys).filter(([, v]) => v.n && v.seen >= v.n).map(([s]) => s);
         const nextSys = Object.entries(bySys).filter(([, v]) => v.n && v.seen < v.n).sort((a, b) => (a[1].n - a[1].seen) - (b[1].n - b[1].seen))[0];
-        html += `<div style="margin-top:16px"><p class="eyebrow" style="margin:0 0 6px">Streak and badges</p>`;
-        html += `<div class="stat-row"><span>Study streak</span><span>${sk ? sk.n : 0} day${sk && sk.n === 1 ? "" : "s"} · best ${sk ? sk.best || 0 : 0}</span></div>`;
-        html += doneSys.length ? `<div class="chips" style="margin:8px 0 0">${doneSys.map((s) => `<span class="chip-s jx-badge">\u2713 ${esc(s)} complete</span>`).join("")}</div>` : `<p class="small" style="margin:6px 0 0;opacity:.8">No system finished yet.</p>`;
-        if (nextSys) html += `<p class="small" style="margin:8px 0 0;opacity:.85">Next badge: ${esc(nextSys[0])}, ${nextSys[1].n - nextSys[1].seen} left.</p>`;
+        html += `<div style="margin-top:16px"><p class="eyebrow" style="margin:0 0 6px">${AR_PROG ? "الاستمرارية والشارات" : "Streak and badges"}</p>`;
+        html += `<div class="stat-row"><span>${AR_PROG ? "أيام الدراسة المتتالية" : "Study streak"}</span><span>${AR_PROG ? `${isoNum(sk ? sk.n : 0)} يوم · الأفضل ${isoNum(sk ? sk.best || 0 : 0)}` : `${sk ? sk.n : 0} day${sk && sk.n === 1 ? "" : "s"} · best ${sk ? sk.best || 0 : 0}`}</span></div>`;
+        html += doneSys.length ? `<div class="chips" style="margin:8px 0 0">${doneSys.map((s) => `<span class="chip-s jx-badge">\u2713 ${esc(AR_PROG ? sysLabel(s) : s)} ${AR_PROG ? "مكتمل" : "complete"}</span>`).join("")}</div>` : `<p class="small" style="margin:6px 0 0;opacity:.8">${AR_PROG ? "لم يُكمل أي جهاز بعد." : "No system finished yet."}</p>`;
+        if (nextSys) html += `<p class="small" style="margin:8px 0 0;opacity:.85">${AR_PROG ? `الشارة التالية: ${esc(sysLabel(nextSys[0]))}، بقي ${nextSys[1].n - nextSys[1].seen}.` : `Next badge: ${esc(nextSys[0])}, ${nextSys[1].n - nextSys[1].seen} left.`}</p>`;
         html += `</div>`;
       }
       const unseen = ORGANS.filter((o) => !seen.has(o.id)).slice(0, 12);
       if (unseen.length) {
-        html += `<div style="margin-top:16px"><p class="eyebrow" style="margin:0 0 6px">Needs review (unexplored)</p><div class="chips" style="margin:0">${unseen.map((o) => `<button class="chip" type="button" data-prog-open="${esc(o.id)}">${esc(o.en)}</button>`).join("")}</div></div>`;
+        html += `<div style="margin-top:16px"><p class="eyebrow" style="margin:0 0 6px">${AR_PROG ? "بحاجة إلى مراجعة (غير مستكشَفة)" : "Needs review (unexplored)"}</p><div class="chips" style="margin:0">${unseen.map((o) => `<button class="chip" type="button" data-prog-open="${esc(o.id)}">${esc(AR_PROG && o.ar ? o.ar : o.en)}</button>`).join("")}</div></div>`;
       }
       {
         const qs = loadQuizStats();
-        const weakRows = ORGANS.map((o) => { const s = qs[o.id]; if (!s) return null; const t = (s.right || 0) + (s.wrong || 0); if (!t) return null; return { name: o.en, acc: Math.round(100 * (s.right || 0) / t), t }; })
+        const weakRows = ORGANS.map((o) => { const s = qs[o.id]; if (!s) return null; const t = (s.right || 0) + (s.wrong || 0); if (!t) return null; return { name: o.en, ar: o.ar, acc: Math.round(100 * (s.right || 0) / t), t }; })
           .filter((r) => r && r.acc < 70).sort((a, b) => a.acc - b.acc).slice(0, 6);
-        html += `<div style="margin-top:16px"><p class="eyebrow" style="margin:0 0 6px">Needs focus (quiz under 70%)</p>` +
-          (weakRows.length ? weakRows.map((r) => `<div class="stat-row"><span>${esc(r.name)}</span><span>${r.acc}% · ${r.t} answers</span></div>`).join("") : `<p class="small" style="margin:0;opacity:.8">Nothing below 70% yet.</p>`) + `</div>`;
+        html += `<div style="margin-top:16px"><p class="eyebrow" style="margin:0 0 6px">${AR_PROG ? `بحاجة إلى تركيز (الاختبار أقل من ${isoNum("70%")})` : "Needs focus (quiz under 70%)"}</p>` +
+          (weakRows.length ? weakRows.map((r) => `<div class="stat-row"><span>${esc(AR_PROG && r.ar ? r.ar : r.name)}</span><span>${r.acc}% · ${r.t} ${AR_PROG ? "إجابة" : "answers"}</span></div>`).join("") : `<p class="small" style="margin:0;opacity:.8">${AR_PROG ? `لا شيء تحت ${isoNum("70%")} بعد.` : "Nothing below 70% yet."}</p>`) + `</div>`;
       }
-      html += `<div class="chips" style="margin-top:18px"><button class="btn" id="start-quick-quiz" type="button">Start 10-question review</button><button class="btn ghost" id="reset-progress" type="button">Reset progress</button></div>`;
+      html += `<div class="chips" style="margin-top:18px"><button class="btn" id="start-quick-quiz" type="button">${AR_PROG ? "ابدأ مراجعة من 10 أسئلة" : "Start 10-question review"}</button><button class="btn ghost" id="reset-progress" type="button">${AR_PROG ? "تصفير التقدّم" : "Reset progress"}</button></div>`;
       after = () => {
         list.querySelectorAll("[data-prog-open]").forEach((b) => b.addEventListener("click", () => openOrgan(b.dataset.progOpen)));
         const qqBtn = $("start-quick-quiz");
@@ -12923,10 +12951,11 @@ window.showRadiEyeToast = function(msg) {
   }
 
   /* ---------- progress: the mastery ring, from the stored sets only -------------------- */
+  function AR_MC(en, ar) { return (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI) ? ar : en; }
   function progressRing() {
     var list = doc.getElementById("s-list");
     var title = (doc.getElementById("s-title") || {}).textContent || "";
-    if (!list || !/(progress|explored)/i.test(title)) return;
+    if (!list || !/(progress|explored|مستكشَف|تقدّمي)/i.test(title)) return;
     if (doc.getElementById("sh-mastery")) return;
     var seen = seenSet().size, total = organs().length;
     var pct = total ? Math.round((seen / total) * 100) : 0;
@@ -12938,7 +12967,7 @@ window.showRadiEyeToast = function(msg) {
     var dash = total ? (C * seen / total) : 0;
     var honest = seen === 0;
     card.innerHTML =
-      '<div class="sh-card-head"><h3>' + esc("Mastery") + "</h3>" + "</div>" +
+      '<div class="sh-card-head"><h3>' + esc(AR_MC("Mastery", "الإتقان")) + "</h3>" + "</div>" +
       '<div class="sh-mastery">' +
         '<svg viewBox="0 0 84 84" width="84" height="84" aria-hidden="true">' +
           '<circle cx="42" cy="42" r="' + R + '" fill="none" stroke="rgba(148,163,184,.18)" stroke-width="7"/>' +
@@ -12948,10 +12977,10 @@ window.showRadiEyeToast = function(msg) {
             (honest ? "—" : pct + "%") + "</text>" +
         "</svg>" +
         '<div class="sh-mastery-rows">' +
-          '<div class="sh-kv"><span>' + esc("Organs explored") + "</span><b>" + seen + " / " + total + "</b></div>" +
-          '<div class="sh-kv"><span>' + esc("Cases reviewed") + "</span><b>" + casesDoneSet().size + " / " + cases().length + "</b></div>" +
+          '<div class="sh-kv"><span>' + esc(AR_MC("Organs explored", "الأعضاء المستكشَفة")) + "</span><b>" + seen + " / " + total + "</b></div>" +
+          '<div class="sh-kv"><span>' + esc(AR_MC("Cases reviewed", "الحالات المراجَعة")) + "</span><b>" + casesDoneSet().size + " / " + cases().length + "</b></div>" +
           (honest
-            ? '<p class="sh-note" style="margin:6px 0 0">' + esc("Nothing counted yet. Open any organ from the body map to start.") + "</p>"
+            ? '<p class="sh-note" style="margin:6px 0 0">' + esc(AR_MC("Nothing counted yet. Open any organ from the body map to start.", "لم يُحتسب شيء بعد. افتح أي عضو من خريطة الجسم للبدء.")) + "</p>"
             : "") +
         "</div>" +
       "</div>";
