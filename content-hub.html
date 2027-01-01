@@ -58,12 +58,12 @@
     </div>
   </header>
   <main>
-    <div class="note" id="disclaimer">Educational draft for clinical review — not for patient diagnosis. Formulas follow standard radiology physics textbooks.</div>
+    <div class="note" id="disclaimer" data-ar="مسودة تعليمية للمراجعة الطبية، وليست للتشخيص السريري. القوانين مأخوذة من مراجع معتمدة في فيزياء الأشعة.">Educational draft for clinical review — not for patient diagnosis. Formulas follow standard radiology physics textbooks.</div>
     <div class="tabs">
       <button type="button" class="active" data-tab="physics">Physics Lab (33)</button>
       <button type="button" data-tab="quiz">Physics Quiz (25)</button>
       <button type="button" data-tab="cases">Expanded Cases (20)</button>
-      <button type="button" data-tab="artifacts">Artifacts Bank (16)</button>
+      <button type="button" data-tab="artifacts" data-ar="بنك الآثار التصويرية (16)">Artifacts Bank (16)</button>
     </div>
 
     <section id="pane-physics">
@@ -244,10 +244,29 @@
     $("q-reset").onclick = () => { stopExam(); qAnswered = {}; qRight = 0; renderQuiz(); };
     $("print-btn").onclick = () => window.print();
 
+    /* the specialty values are the content's own English fields; the label shown is mapped here, and
+       anything without a mapping shows its English rather than a guess. Modality abbreviations
+       (XRAY, CT, MRI, US, RP, NM) stay English because they are the modality names. */
+    const SPEC_AR = {
+      "all": "الكل",
+      "Abdomen / GI": "البطن والجهاز الهضمي",
+      "Cardiovascular": "القلب والأوعية",
+      "Chest": "الصدر",
+      "Neuro": "الأعصاب",
+      "OB/GYN": "النساء والتوليد",
+      "Ortho / Trauma": "العظام والرضح",
+      "Pediatric / Chest": "الأطفال: الصدر",
+      "Pediatric / GI": "الأطفال: الجهاز الهضمي",
+      "Pediatric / Ortho": "الأطفال: العظام",
+      "Trauma / Pelvic": "الرضح: الحوض",
+      "Trauma / Spine": "الرضح: العمود الفقري",
+      "Urology": "المسالك البولية"
+    };
+    const specLabel = (v) => (lang === "ar" && SPEC_AR[v]) ? SPEC_AR[v] : v;
     function renderCases(){
       if (!casesData) return;
       const specs = ["all", ...new Set(casesData.cases.map(c => c.specialty))];
-      $("case-filters").innerHTML = specs.map(s => `<button type="button" class="${caseFilter===s?'active':''}" data-sf="${esc(s)}">${esc(s)}</button>`).join("");
+      $("case-filters").innerHTML = specs.map(s => `<button type="button" class="${caseFilter===s?'active':''}" data-sf="${esc(s)}">${esc(specLabel(s))}</button>`).join("");
       $("case-filters").querySelectorAll("button").forEach(b => b.onclick = () => { caseFilter = b.dataset.sf; renderCases(); });
       const items = caseFilter==="all" ? casesData.cases : casesData.cases.filter(c => c.specialty===caseFilter);
       $("cases-list").innerHTML = items.map(c => {
@@ -355,6 +374,11 @@
       chromeOrig.forEach((orig, node) => {
         const t = orig.trim();
         node.nodeValue = lang === "ar" ? orig.replace(t, CHROME_AR[t]) : orig;
+      });
+      /* strings that live in the markup itself, where a text-node swap would be fragile */
+      document.querySelectorAll("[data-ar]").forEach((el) => {
+        if (!el.dataset.en) el.dataset.en = el.textContent;
+        el.textContent = lang === "ar" ? el.dataset.ar : el.dataset.en;
       });
       document.documentElement.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
       document.documentElement.setAttribute("lang", lang);
