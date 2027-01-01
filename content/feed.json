@@ -2033,8 +2033,8 @@
      "url": "https://www.ncbi.nlm.nih.gov/books/NBK539847/"
     },
     {
-     "label": "Peptic Ulcer Perforated. StatPearls, NCBI Bookshelf NBK538326 (CC BY-NC-ND 4.0, cited for facts).",
-     "url": "https://www.ncbi.nlm.nih.gov/books/NBK538326/"
+     "label": "Duodenal Perforation. StatPearls, NCBI Bookshelf NBK553084 (CC BY-NC-ND 4.0, cited for facts).",
+     "url": "https://www.ncbi.nlm.nih.gov/books/NBK553084/"
     },
     {
      "label": "Chilaiditi Syndrome. StatPearls, NCBI Bookshelf NBK554565 (CC BY-NC-ND 4.0, cited for facts).",
@@ -7834,7 +7834,7 @@
      "p": "That single number is more informative than kVp alone. Two machines can both be set to 80 kVp and produce beams of different quality if their filtration differs or their generators behave differently, and the half-value layer is what exposes the difference. This is why acceptance testing measures it and why a falling half-value layer is one of the signs that a tube is ageing."
     },
     {
-     "p": "For orientation rather than for memorising: a diagnostic beam in the region of 70 to 90 kVp has a half-value layer of roughly 2.5 to 3.5 mm of aluminium, and it rises with added filtration and with kVp."
+     "p": "For orientation rather than for memorising: a general radiography tube running above 70 kVp must deliver a total filtration equivalent to at least 2.5 mm of aluminium, and the half-value layer it produces rises with added filtration and with kVp."
     },
     {
      "h": "Why this matters at the console"
@@ -7848,8 +7848,8 @@
    ],
    "refs": [
     {
-     "label": "Attenuation. Radiopaedia.org. Cited for facts.",
-     "url": "https://radiopaedia.org/articles/attenuation"
+     "label": "Attenuation coefficient. Radiopaedia.org (rID-9035). Cited for facts.",
+     "url": "https://radiopaedia.org/articles/attenuation-coefficient"
     },
     {
      "label": "Half value layer. Radiopaedia.org. Cited for facts.",
@@ -7858,6 +7858,10 @@
     {
      "label": "OpenStax College Physics 2e (CC BY 4.0). Cited for the exponential attenuation law and the mass attenuation coefficient.",
      "url": "https://openstax.org/books/college-physics-2e/pages/31-2-radiation-detection-and-detectors"
+    },
+    {
+     "label": "Filters. Radiopaedia.org (rID-29737). Cited for the 2.5 mm minimum total filtration above 70 kVp.",
+     "url": "https://radiopaedia.org/articles/filters"
     }
    ],
    "clinical_review": {
@@ -7924,8 +7928,8 @@
    ],
    "refs": [
     {
-     "label": "Filtration. Radiopaedia.org. Cited for facts.",
-     "url": "https://radiopaedia.org/articles/filtration"
+     "label": "Filters. Radiopaedia.org (rID-29737). Cited for facts.",
+     "url": "https://radiopaedia.org/articles/filters"
     },
     {
      "label": "Beam hardening. Radiopaedia.org. Cited for the removal of low-energy photons and its effect on the beam.",
@@ -7997,8 +8001,8 @@
    ],
    "refs": [
     {
-     "label": "Exposure index. Radiopaedia.org. Cited for facts.",
-     "url": "https://radiopaedia.org/articles/exposure-index"
+     "label": "Optimal exposure in digital radiography. Radiopaedia.org. Cited for the exposure index and target EI.",
+     "url": "https://radiopaedia.org/articles/optimal-exposure-in-digital-radiography"
     },
     {
      "label": "Kilovoltage peak. Radiopaedia.org. Cited for the effect of kVp on the spectrum.",
@@ -8072,8 +8076,8 @@
    ],
    "refs": [
     {
-     "label": "Anti-scatter grid. Radiopaedia.org. Cited for facts.",
-     "url": "https://radiopaedia.org/articles/anti-scatter-grid"
+     "label": "Grids. Radiopaedia.org. Cited for facts.",
+     "url": "https://radiopaedia.org/articles/grids"
     },
     {
      "label": "Compton effect. Radiopaedia.org. Cited for the scattering interaction.",
@@ -8155,8 +8159,8 @@
      "url": "https://radiopaedia.org/articles/automatic-exposure-control"
     },
     {
-     "label": "Ionization chamber. Radiopaedia.org. Cited for the chamber principle.",
-     "url": "https://radiopaedia.org/articles/ionization-chamber"
+     "label": "Ionisation chamber. Radiopaedia.org. Cited for the chamber principle.",
+     "url": "https://radiopaedia.org/articles/ionisation-chamber"
     }
    ],
    "clinical_review": {
@@ -8237,8 +8241,8 @@
      "url": "https://radiopaedia.org/articles/digital-radiography"
     },
     {
-     "label": "Photostimulable phosphor plate. Radiopaedia.org. Cited for the plate mechanism.",
-     "url": "https://radiopaedia.org/articles/photostimulable-phosphor-plate"
+     "label": "Photostimulable phosphors. Radiopaedia.org. Cited for the plate mechanism.",
+     "url": "https://radiopaedia.org/articles/photostimulable-phosphors"
     }
    ],
    "clinical_review": {
@@ -8404,7 +8408,7 @@
    "refs": [
     {
      "label": "T1-weighted image. Radiopaedia.org. Cited for the sequence parameters and tissue appearance.",
-     "url": "https://radiopaedia.org/articles/t1-weighted-image"
+     "url": "https://radiopaedia.org/articles/t1-weighted-image-2"
     },
     {
      "label": "T2-weighted image. Radiopaedia.org. Cited for the sequence parameters and tissue appearance.",
@@ -8512,7 +8516,7 @@
    "refs": [
     {
      "label": "T1-weighted image. Radiopaedia.org. Cited for facts.",
-     "url": "https://radiopaedia.org/articles/t1-weighted-image"
+     "url": "https://radiopaedia.org/articles/t1-weighted-image-2"
     },
     {
      "label": "T2-weighted image. Radiopaedia.org. Cited for facts.",
