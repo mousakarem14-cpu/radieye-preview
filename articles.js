@@ -310,12 +310,33 @@
   /* An Arabic sentence that quotes a Latin title, a name or a unit tears apart on screen: the Latin
      run is reordered against the Arabic around it. Rendering wraps each Latin run in its own LTR
      isolate (U+2066 ... U+2069). The wording stays the author's; only its layout is ours. */
-  var AR_CHARS = /[\u0600-\u06FF]/;
+  var AR_CHARS = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
+  var AR_RUN = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+/g;
+  function wrapLatinChunk(chunk) {
+    if (!/[A-Za-z]/.test(chunk)) return chunk;
+    var lead = chunk.match(/^\s*/)[0], trail = chunk.match(/\s*$/)[0];
+    var core = chunk.slice(lead.length, chunk.length - trail.length);
+    return lead + "\u2066" + core + "\u2069" + trail;
+  }
+  /* A Latin run that is wider than the line cannot stay inside an Arabic sentence: the isolate
+     holds it together, but the line break lands inside it and the tail comes out after the Arabic.
+     When a summary opens with a long Latin run, that run gets its own LTR line above the Arabic. */
+  function splitLeadLatin(str) {
+    var m = String(str || "").match(/^([A-Za-z][^\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]{19,}?)\s+([\u0600-\u06FF][\s\S]*)$/);
+    if (!m) return null;
+    return { latin: m[1].trim(), rest: m[2].trim() };
+  }
   function isoLatin(str) {
     if (!str || !AR_CHARS.test(str)) return str;
-    return str.replace(/[A-Za-z][A-Za-z0-9 .\/&+_'()\u2013\u2014:-]*[A-Za-z0-9]|[A-Za-z]/g, function (m) {
-      return "\u2066" + m + "\u2069";
-    });
+    /* a Latin run is the whole span from its first Latin letter to its last, punctuation and
+       ellipses included: splitting at "..." left "The end" loose on the far side of the Arabic */
+    var out = "", i = 0, m;
+    AR_RUN.lastIndex = 0;
+    while ((m = AR_RUN.exec(str))) {
+      out += wrapLatinChunk(str.slice(i, m.index)) + m[0];
+      i = m.index + m[0].length;
+    }
+    return out + wrapLatinChunk(str.slice(i));
   }
   function readTime(n) {
     if (!isArabic()) return n + " " + LABELS.en.minutes;
@@ -469,7 +490,12 @@
       '<time class="art-date" datetime="' + esc(it.date) + '">' + esc(it.date || L.noDate) + "</time></div>" +
       '<h3 class="art-title"' + (arUI && it.title_ar ? ' dir="rtl" lang="ar"' : "") + ">" + esc(arUI ? isoLatin(it.title_ar || it.title) : it.title) + "</h3>" +
       '<p class="art-pending-badge">' + esc(L.pending) + "</p>" +
-      '<p class="art-sum"' + (arUI ? ' dir="rtl"' : '') + ">" + esc(arUI ? isoLatin(sum) : sum) + "</p>" + note + external + credit + link +
+      (function () {
+        var lead = arUI ? splitLeadLatin(sum) : null;
+        if (lead) return '<p class="art-sum art-sum-latin" dir="ltr" lang="en">' + esc(lead.latin) + "</p>" +
+          '<p class="art-sum" dir="rtl">' + esc(isoLatin(lead.rest)) + "</p>" + note;
+        return '<p class="art-sum"' + (arUI ? ' dir="rtl"' : '') + ">" + esc(arUI ? isoLatin(sum) : sum) + "</p>" + note;
+      })() + external + credit + link +
       "</article>";
   }
 
