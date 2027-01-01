@@ -6507,6 +6507,7 @@ document.addEventListener("DOMContentLoaded", function () {
     "Loading the sourced limits…": "جارٍ تحميل الحدود الموثّقة…",
     "This joint has no control in this build.": "هذا المفصل بلا تحكم في هذا البناء.",
     "no movement": "لا حركة", "change joint": "تغيير المفصل",
+    "breaks": "ينفصل", "warns only": "ينبّه فقط",
     "male": "ذكر", "female": "أنثى", "all adults": "كل البالغين", "age band": "الفئة العمرية",
     "Horizontal abduction": "الإبعاد الأفقي", "Horizontal adduction": "التقريب الأفقي",
     "total arc, not a one-way limit": "قوس كامل، وليس حدًّا في اتجاه واحد",
@@ -6922,11 +6923,11 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!rows.length) return "";
       var open = jOpenGroup === g[0];
       var head = '<button type="button" class="jgrp" data-g="' + g[0] + '" aria-expanded="' + open + '">' +
-        esc(g[1]) + '<i>' + esc(g[2]) + '</i><em data-total="' + rows.length + '">' + rows.length + (open ? " ▾" : " ▸") + "</em></button>";
+        esc((window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI) ? g[2] : g[1]) + '<i>' + esc((window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI) ? '' : g[2]) + '</i><em data-total="' + rows.length + '">' + rows.length + (open ? " ▾" : " ▸") + "</em></button>";
       var body = rows.map(function (id) {
         var j = byId[id], can = jCanBreak(id);
         return '<button type="button" class="jrow" role="option" data-j="' + id + '" aria-selected="' + (id === jJoint) + '"' + (open ? "" : " hidden") + ">" +
-          esc(j.name) + '<span>' + esc(j.ar || "") + '</span><i class="jbadge' + (can ? " can" : "") + '">' + esc(jt(can ? "breaks" : "warns only")) + "</i></button>";
+          esc((window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI && j.ar) ? j.ar : j.name) + '<span>' + esc((window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI) ? "" : (j.ar || "")) + '</span><i class="jbadge' + (can ? " can" : "") + '">' + esc(jt(can ? "breaks" : "warns only")) + "</i></button>";
       }).join("");
       return head + body;
     }).join("");
@@ -8219,7 +8220,9 @@ document.addEventListener("DOMContentLoaded", function () {
        is dropped, so the map reads as a map instead of a wall of text. */
     requestAnimationFrame(layoutMapLabels);
     mapStage.classList.toggle("labels", !!query || activeSys !== "all" || activeReg !== "all");
-    $("f-count").textContent = `Showing ${n} of ${ORGANS.length} · ${seen.size} explored`;
+    $("f-count").textContent = (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI)
+      ? `أعرض \u2066${n}\u2069 من \u2066${ORGANS.length}\u2069 · استُكشف \u2066${seen.size}\u2069`
+      : `Showing ${n} of ${ORGANS.length} · ${seen.size} explored`;
     const pct = (seen.size / ORGANS.length) * 100;
     $("progress-bar").style.width = pct + "%";
     $("path-bar").style.width = pct + "%";
@@ -12575,7 +12578,7 @@ window.showRadiEyeToast = function(msg) {
     if (screen.key === "viewer") {
       var cur = organById(window.RADIEYE_CUR_ORGAN);
       head = "Interactive 3D";
-      tail = cur ? (cur.en) : ("Whole body");
+      tail = cur ? ((window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI) ? (cur.ar || (window.RADIEYE_AR_LABEL ? window.RADIEYE_AR_LABEL(cur.en) : cur.en)) : cur.en) : ((window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI) ? "الجسم كاملًا" : "Whole body");
     } else if (screen.key === "map") {
       head = "Organ map";
       tail = organs().length + " " + ("organs");
@@ -12590,7 +12593,7 @@ window.showRadiEyeToast = function(msg) {
       tail = (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI && curOrgan && curOrgan.ar) ? curOrgan.ar : screen.en;
     } else if (screen.key === "section") {
       head = "Learn";
-      tail = screen.en;
+      tail = (window.RADIEYE_AR_LABEL ? window.RADIEYE_AR_LABEL(screen.en) : screen.en);
     } else {
       head = "RadiEye";
       tail = "Start from the body map";
@@ -13630,7 +13633,7 @@ window.showRadiEyeToast = function(msg) {
     var acts = doc.getElementById("sh-canvas-actions");
     if (acts && !doc.getElementById("sh-sec-model") && acts.parentNode !== heroEl) heroEl.appendChild(acts);
     var pillSub = doc.getElementById("sh-pill-sub");
-    if (pillSub) pillSub.textContent = " · " + heroShowName(heroKey.split("|")[0]);
+    if (pillSub) { var hn = heroShowName(heroKey.split("|")[0]); pillSub.textContent = " · " + ((window.RADIEYE_AR_LABEL ? window.RADIEYE_AR_LABEL(hn) : hn)); }
     /* frame the model into the card's 3D window: the organ must be visible in the top half */
     /* frame the camera on the organ itself: its own centre, its own size */
     var fitKey = heroKey + "@" + Math.round(window.innerHeight);
