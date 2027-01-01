@@ -18,6 +18,8 @@ const CORE = [
   "./css/app.css", "./perf.js",
   "./js/bar.js",
   "./js/card.js",
+  "./js/backend-config.js",
+  "./js/backend.js",
   "./js/find.js",
   "./js/store.js",
   "./js/modes.js",
@@ -100,10 +102,33 @@ const CORE = [
   "./models/v86/female-skin-plain.glb",
   "./models/v86/weights-v172-male.json.gz",
   "./models/v86/weights-v172-female.json.gz",
+  "./content-hub.html",
+  "./pro-lab.html",
+  "./rights.html",
+  "./css/00-tokens.css",
+  "./js/find.js",
+  "./js/card.js",
+  "./js/bar.js",
+  "./js/dissect.js",
+  "./js/ladders.js",
+  "./js/pose-panel.js",
+  "./js/rig.js",
+  "./js/share-state.js",
+  "./js/mobile-tools.js",
+  "./js/modules/anatomy-layers-dissection.js",
+  "./js/modules/imaging-3d.js",
+  "./js/modules/imaging-lab.js",
+  "./js/modules/learning-quiz.js",
+  "./js/modules/modality-ladders.js",
+  "./js/modules/review-scheduler.js",
+  "./js/modules/spotter.js",
+  "./js/modules/topics-articles.js",
 ];
 
 const MODELS = CORE.filter((u) => u.indexOf("./models/") === 0);
 const SHELL = CORE.filter((u) => u.indexOf("./models/") !== 0);
+
+let _installOk = false;
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
@@ -111,7 +136,7 @@ self.addEventListener("install", (e) => {
       .then((c) => Promise.allSettled(SHELL.map((u) => c.add(u))))
       .then(() => caches.open(MODEL_CACHE))
       .then((c) => Promise.allSettled(MODELS.map((u) => c.add(u))))
-      .then(() => self.skipWaiting())
+      .then(() => { if (_installOk) return self.skipWaiting(); })
   );
 });
 
@@ -121,9 +146,14 @@ self.addEventListener("message", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== IMG_CACHE && k !== MODEL_CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+    caches.open(CACHE)
+      .then((c) => c.keys())
+      .then((entries) => {
+        if (entries.length < Math.max(1, SHELL.length - 5)) return; // keep the old cache if precaching did not finish
+        return caches.keys()
+          .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== IMG_CACHE && k !== MODEL_CACHE).map((k) => caches.delete(k))))
+          .then(() => self.clients.claim());
+      })
   );
 });
 

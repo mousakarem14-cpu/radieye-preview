@@ -491,9 +491,13 @@ document.addEventListener("DOMContentLoaded", function () {
   //           English - cases, ladders, article chrome - sit outside the swept containers by design.
   // firebase: paste the firebaseConfig object from Firebase console > Project settings > Your apps.
   //           Leave it null to keep progress on this device only.
+  // supabase: the account and progress backend. Paste the project URL and its publishable
+  //           key (docs/backend.md). Leave it null to keep progress on this device only.
   window.RADIEYE_CONFIG = {
     arabicUI: (function () { try { return localStorage.getItem("radieye_lang") === "ar"; } catch (e) { return false; } })(),
+    supabase: null,
     firebase: null
+    // supabase: { url: "https://<project-ref>.supabase.co", key: "<publishable key>" }
     // firebase: { apiKey: "...", authDomain: "radieye-anatomy.firebaseapp.com", projectId: "radieye-anatomy", storageBucket: "...", messagingSenderId: "...", appId: "..." }
   };
   /* The Latin label style tracks its letters out and uppercases them. On Arabic that spacing pulls
@@ -9447,7 +9451,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   const FB_VERSION = "10.12.2";
   const FB_BASE = "https://www.gstatic.com/firebasejs/" + FB_VERSION + "/";
-  const cloud = { A: null, F: null, auth: null, db: null, user: null, timer: null, state: "off", message: "" };
+  const cloud = { provider: null, sb: null, A: null, F: null, auth: null, db: null, user: null, timer: null, state: "off", message: "" };
   const draft = { email: "" };
   let accountBox = null;
   const AUTH_MESSAGES = {
@@ -9461,7 +9465,16 @@ document.addEventListener("DOMContentLoaded", function () {
     "auth/too-many-requests": "Too many attempts. Wait a few minutes and try again.",
     "auth/network-request-failed": "No connection.",
     "auth/operation-not-allowed": "Email sign-in is not enabled in the Firebase console.",
-    "auth/unauthorized-domain": "This site is not in the Firebase authorized domains list (see README)."
+    "auth/unauthorized-domain": "This site is not in the Firebase authorized domains list (see README).",
+    "invalid_credentials": "Email or password is wrong.",
+    "user_already_exists": "An account with this email already exists. Sign in instead.",
+    "email_exists": "An account with this email already exists. Sign in instead.",
+    "weak_password": "Use a password of at least 6 characters.",
+    "email_address_invalid": "That email address is not valid.",
+    "email_not_confirmed": "Confirm your email from the message we sent, then sign in.",
+    "over_email_send_rate_limit": "Too many emails just now. Wait a few minutes and try again.",
+    "over_request_rate_limit": "Too many attempts. Wait a few minutes and try again.",
+    "signup_disabled": "New accounts are closed on this site right now."
   };
   function friendlyError(err) {
     const code = (err && err.code) || "";
@@ -9514,15 +9527,85 @@ document.addEventListener("DOMContentLoaded", function () {
     renderSaved();
   }
   // Always pull and merge before pushing, so another device's newer data is never overwritten.
+  /* ---------- the sync backend: Supabase (default), Firebase (kept as an option) ----------
+     The progress model above does not care where the copy lives: pull the remote one,
+     merge it, push the result. Only this block knows the service. Configure one in
+     RADIEYE_CONFIG; with neither set, progress stays on the device exactly as before. */
+  const SB_ESM = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+  const backends = {
+    firebase: {
+      async start(cfg) {
+        const [app, auth, fs] = await Promise.all([
+          import(FB_BASE + "firebase-app.js"),
+          import(FB_BASE + "firebase-auth.js"),
+          import(FB_BASE + "firebase-firestore.js")
+        ]);
+        const firebaseApp = app.initializeApp(cfg);
+        cloud.A = auth; cloud.F = fs;
+        cloud.auth = auth.getAuth(firebaseApp);
+        cloud.db = fs.getFirestore(firebaseApp);
+        auth.onAuthStateChanged(cloud.auth, (u) => onAuthChanged(u ? { uid: u.uid, email: u.email } : null));
+      },
+      async pull() {
+        const ref = cloud.F.doc(cloud.db, "users", cloud.user.uid);
+        const snap = await cloud.F.getDoc(ref);
+        return snap.exists() ? (snap.data().progress || {}) : {};
+      },
+      async push(data) {
+        const ref = cloud.F.doc(cloud.db, "users", cloud.user.uid);
+        await cloud.F.setDoc(ref, { progress: { ...data, updatedAt: Date.now() } }, { merge: true });
+      },
+      async signIn(email, password) { await cloud.A.signInWithEmailAndPassword(cloud.auth, email, password); },
+      async create(email, password) { await cloud.A.createUserWithEmailAndPassword(cloud.auth, email, password); },
+      async signOut() { if (cloud.A) await cloud.A.signOut(cloud.auth); }
+    },
+
+    supabase: {
+      async start(cfg) {
+        const mod = await import(SB_ESM);
+        cloud.sb = mod.createClient(cfg.url, cfg.key, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+        });
+        cloud.sb.auth.onAuthStateChange((_event, session) => {
+          const u = session && session.user;
+          onAuthChanged(u ? { uid: u.id, email: u.email } : null);
+        });
+        const { data } = await cloud.sb.auth.getSession();
+        const u = data && data.session && data.session.user;
+        if (u) onAuthChanged({ uid: u.id, email: u.email });
+      },
+      async pull() {
+        const { data, error } = await cloud.sb.from("progress").select("data").eq("user_id", cloud.user.uid).maybeSingle();
+        if (error) throw error;
+        return (data && data.data) || {};
+      },
+      async push(data) {
+        const { error } = await cloud.sb.from("progress").upsert({ user_id: cloud.user.uid, data }, { onConflict: "user_id" });
+        if (error) throw error;
+      },
+      async signIn(email, password) {
+        const { error } = await cloud.sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+      },
+      async create(email, password) {
+        const { data, error } = await cloud.sb.auth.signUp({ email, password });
+        if (error) throw error;
+        /* With email confirmation on there is an account but no session yet. */
+        if (!data || !data.session) setCloud("info", "Account created. Confirm it from the email we sent, then sign in.");
+      },
+      async signOut() { if (cloud.sb) await cloud.sb.auth.signOut(); }
+    }
+  };
+
   async function syncNow() {
-    if (!cloud.user || !cloud.db) return;
+    if (!cloud.user || !cloud.provider) return;
     setCloud("syncing", "Syncing…");
     try {
-      const ref = cloud.F.doc(cloud.db, "users", cloud.user.uid);
-      const snap = await cloud.F.getDoc(ref);
-      const remote = snap.exists() ? (snap.data().progress || {}) : {};
-      applyProgress(mergeProgress(localProgress(), remote));
-      await cloud.F.setDoc(ref, { progress: { ...mergeProgress(localProgress(), remote), updatedAt: Date.now() } }, { merge: true });
+      const remote = await cloud.provider.pull();
+      const merged = mergeProgress(localProgress(), remote);
+      applyProgress(merged);
+      await cloud.provider.push(merged);
       setCloud("synced", "Synced at " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ".");
     } catch (err) {
       setCloud("error", friendlyError(err) + " Your changes stay on this device and sync next time.");
@@ -9539,21 +9622,20 @@ document.addEventListener("DOMContentLoaded", function () {
     await syncNow();
   }
   async function initCloud() {
-    const cfg = window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.firebase;
-    if (!cfg) { setCloud("off", "Progress is saved on this device. Cloud sync is not set up yet (see README)."); return; }
+    const sb = (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.supabase) || null;
+    const fb = (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.firebase) || null;
+    const pick = sb && sb.url && sb.key ? "supabase" : fb ? "firebase" : null;
+    if (!pick) { setCloud("off", "Progress is saved on this device. Cloud sync is not set up yet (see README)."); return; }
     setCloud("loading", "Connecting to cloud sync…");
+    cloud.provider = backends[pick];
     try {
-      const [app, auth, fs] = await Promise.all([import(FB_BASE + "firebase-app.js"), import(FB_BASE + "firebase-auth.js"), import(FB_BASE + "firebase-firestore.js")]);
-      const firebaseApp = app.initializeApp(cfg);
-      cloud.A = auth; cloud.F = fs;
-      cloud.auth = auth.getAuth(firebaseApp);
-      cloud.db = fs.getFirestore(firebaseApp);
-      auth.onAuthStateChanged(cloud.auth, onAuthChanged);
+      await cloud.provider.start(pick === "supabase" ? sb : fb);
     } catch (err) {
+      cloud.provider = null;
       setCloud("error", "Cloud sync could not start" + (navigator.onLine ? "" : " because you are offline") + ". Progress stays on this device.");
     }
   }
-  function signOutNow() { if (cloud.A) cloud.A.signOut(cloud.auth); }
+  function signOutNow() { if (cloud.provider) cloud.provider.signOut(); }
   function renderAccount(box) {
     accountBox = box;
     box.textContent = "";
@@ -9587,7 +9669,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!e || !p) { setCloud("error", "Enter your email and password."); return; }
         setCloud("loading", create ? "Creating your account…" : "Signing in…");
         try {
-          await (create ? cloud.A.createUserWithEmailAndPassword : cloud.A.signInWithEmailAndPassword)(cloud.auth, e, p);
+          await (create ? cloud.provider.create(e, p) : cloud.provider.signIn(e, p));
         } catch (err) {
           setCloud("error", friendlyError(err));
         }

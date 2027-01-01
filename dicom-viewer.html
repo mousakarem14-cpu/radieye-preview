@@ -536,6 +536,7 @@
       }
 
       function renderMeta(s) {
+        const HIDDEN = document.documentElement.lang === "ar" ? "مخفي" : "Hidden";
         const rows = [
           ["Modality", s.meta.modality],
           ["Transfer Syntax", s.meta.ts],
@@ -543,11 +544,11 @@
           ["Size", `${s.cols} × ${s.rows}`],
           ["Slice thickness", s.meta.thickness === "—" ? "—" : `${s.meta.thickness} mm`],
           ["Pixel spacing", s.spacingX ? `${s.spacingX.toFixed(2)} × ${(s.spacingY || s.spacingX).toFixed(2)} mm` : "—"],
-          ["Study", s.meta.study],
-          ["Series", s.meta.series],
-          ["Date", s.meta.date],
-          ["Patient", anon ? "Anonymized" : s.meta.patientName],
-          ["Patient ID", anon ? "Hidden" : s.meta.patientId]
+          ["Study", anon ? HIDDEN : (s.meta.study || "—")],
+          ["Series", anon ? HIDDEN : (s.meta.series || "—")],
+          ["Date", anon ? HIDDEN : (s.meta.date || "—")],
+          ["Patient", anon ? (document.documentElement.lang === "ar" ? "مجهول الهوية" : "Anonymized") : s.meta.patientName],
+          ["Patient ID", anon ? (document.documentElement.lang === "ar" ? "مخفي" : "Hidden") : s.meta.patientId]
         ];
         $("meta-kv").innerHTML = rows.map(([k, v]) => `<span>${escHtml(k)}</span><span>${escHtml(v)}</span>`).join("");
       }

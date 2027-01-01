@@ -202,6 +202,17 @@
       }).join("");
     }
 
+    /* one order per question, fixed for the session: the letter a visitor sees is not the stored
+       index, so the answer cannot be memorised by its position, and re-rendering does not reshuffle */
+    const _optOrder = {};
+    function getShuffledOrder(key, len) {
+      if (!_optOrder[key]) {
+        const idxs = Array.from({ length: len }, (_, i) => i);
+        for (let i = idxs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idxs[i], idxs[j]] = [idxs[j], idxs[i]]; }
+        _optOrder[key] = idxs;
+      }
+      return _optOrder[key];
+    }
     function renderQuiz(){
       if (!physicsData) return;
       const mods = ["all","xray","ct","mri","us","rp","nm"];
@@ -212,10 +223,11 @@
       $("quiz-list").innerHTML = qs.map(q => {
         const opts = lang==="ar" ? q.opts_ar : q.opts_en;
         const picked = qAnswered[q.id];
-        const btns = opts.map((o, i) => {
+        const order = getShuffledOrder(q.id, opts.length);
+        const btns = order.map((orig, pos) => {
           let cls = "";
-          if (picked !== undefined) { if (i === q.ans) cls = "ok"; else if (i === picked) cls = "bad"; }
-          return `<button type="button" class="${cls}" data-qid="${q.id}" data-idx="${i}">${String.fromCharCode(65+i)}. ${esc(o)}</button>`;
+          if (picked !== undefined) { if (orig === q.ans) cls = "ok"; else if (orig === picked) cls = "bad"; }
+          return `<button type="button" class="${cls}" data-qid="${q.id}" data-idx="${orig}">${String.fromCharCode(65+pos)}. ${esc(opts[orig])}</button>`;
         }).join("");
         const exp = picked !== undefined ? `<p style="color:#a7f3d0">${esc(lang==="ar"?q.exp_ar:q.exp_en)}</p>` : "";
         return `<div class="card"><span class="tag">${esc(q.mod.toUpperCase())}</span><h3>${esc(lang==="ar"?q.q_ar:q.q_en)}</h3><div class="opts">${btns}</div>${exp}</div>`;
