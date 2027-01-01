@@ -263,6 +263,30 @@
       "Urology": "المسالك البولية"
     };
     const specLabel = (v) => (lang === "ar" && SPEC_AR[v]) ? SPEC_AR[v] : v;
+    /* the same field is drawn in two places - the filter chips and the card's own tag - so both go
+       through one mapping. The modality values are the case's own English field; the abbreviations
+       (CTA, CT, US) stay, the words around them do not. */
+    const MOD_AR = {
+      "AP Pelvis & Hip X-ray": "أشعة الحوض والورك (AP)",
+      "AP Pelvis X-ray / CT": "أشعة الحوض (AP) / مقطعي",
+      "Abdominal Ultrasound": "موجات فوق صوتية للبطن",
+      "Abdominal/Pelvic CT": "مقطعي للبطن والحوض",
+      "CT Angiography (CTA)": "تصوير الأوعية المقطعي (CTA)",
+      "Cervical Spine CT": "مقطعي للفقرات العنقية",
+      "Chest X-ray / Echocardiography": "أشعة الصدر / تصوير القلب بالصدى",
+      "Contrast-Enhanced Abdominal CT": "مقطعي للبطن بالصبغة",
+      "Elbow X-ray (AP & Lateral)": "أشعة الكوع (AP وجانبي)",
+      "Erect PA Chest X-ray": "أشعة الصدر في وضع الوقوف (PA)",
+      "Forearm & Wrist X-ray": "أشعة الساعد والرسغ",
+      "Forearm X-ray (AP & Lateral)": "أشعة الساعد (AP وجانبي)",
+      "Lower-Extremity Venous Compression US": "ضغط أوردة الطرف السفلي بالموجات فوق الصوتية",
+      "Non-Contrast Head CT": "مقطعي للرأس بدون صبغة",
+      "Portable AP Chest X-ray": "أشعة صدر محمولة (AP)",
+      "Scrotal Color Doppler US": "دوبلر ملون للصفن",
+      "Supine Abdominal X-ray / CT": "أشعة بطن مستلقٍ / مقطعي",
+      "Transvaginal Ultrasound": "موجات فوق صوتية عبر المهبل"
+    };
+    const modLabel = (v) => (lang === "ar" && MOD_AR[v]) ? MOD_AR[v] : v;
     function renderCases(){
       if (!casesData) return;
       const specs = ["all", ...new Set(casesData.cases.map(c => c.specialty))];
@@ -282,7 +306,7 @@
               return `<button type="button" class="${cls}" data-cid="${c.id}" data-cidx="${i}">${String.fromCharCode(65+i)}. ${esc(o)}</button>`;
             }).join("") + `</div></div>`;
         }
-        return `<div class="card"><span class="tag">${esc(c.specialty)} · ${esc(c.modality)}</span>` +
+        return `<div class="card"><span class="tag">${esc(specLabel(c.specialty))} · ${esc(modLabel(c.modality))}</span>` +
           `<h3>${esc(lang==="ar"?c.title_ar:c.title_en)}</h3>` +
           `<div class="formula">${esc(lang==="ar"?c.sign_ar:c.sign_en)}</div>` +
           `<p>${esc(lang==="ar"?c.finding_ar:c.finding_en)}</p>` +
