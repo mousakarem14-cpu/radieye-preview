@@ -313,7 +313,7 @@ function switchBody(to, returnToLab){
 try{window.RADIEYE_SWITCH_SEX=switchBody}catch(e){}
 const T={en:{skin:"Skin",muscles:"Muscles",skeleton:"Bones",organs:"Organs",vessels:"Vessels",more:"Tools",cases:"Cases",learn:"Learning",img:"Imaging",anat:"Anatomy",home:"Home",day:"Day",night:"Night",reset:"Reset view",front:"Front",side:"Side",back_v:"Back",angle:"Angle",lite:"Lite",xray:"X-ray",iso:"Isolate",search:"Search",ph:"Search a part…",close:"Close",backmodel:"← Back to model",loading:"Loading the body…",fail:"The 3D body could not load on this device.",tap:"Tap 3 points: end, corner, end",approx:"° (approximate, on the model)",nox:"X-ray view needs a newer graphics chip.",
  layers:"3D layers",poses:"Poses and movement",imaging:"3D imaging",dicom:"DICOM viewer",ladders:"Modality ladders",positioning:"Imaging positions",lab:"Imaging lab",teeth:"Teeth",quiz:"Quiz",spotter:"Spotter",topics:"Topics",articles:"Articles",physio:"Movement",progress:"Progress",female:"Female model",male:"Male model",cta:"Tap the figure to enter",cr_t:"Credits and licences",cr_b:"3D model: BodyParts3D (DBCLS), CC BY 4.0, adapted with MakeHuman (CC0) and Open Anatomy 3D. Images and cases keep their own licences.",cr_l:"Full attribution list",positions:"Imaging positions",scrollmore:"Scroll for more",enter:"Enter the body",wline:"A 3D body and its imaging, for students of anatomy and radiology.",fmodel:"Female model",mmodel:"Male model",underfinger:"Under your finger",nearest:"nearest"}};
-let cine=false,setSplit=()=>{},lang=(store.get("radieye_lang")==="ar"?"ar":"en"),pick=null,pickSet=new Set(),goal=null,iso=null,measuring=false,screen="welcome",G={},bandFocus=null,frameD=0;const selSubs=[],laySubs=[];
+let cine=false,setSplit=()=>{},lang=(store.get("radieye_lang")==="ar"?"ar":"en"),pick=null,pickSet=new Set(),goal=null,iso=null,measuring=false,screen="welcome",G={},bandFocus=null,frameD=0,baseT=null;const selSubs=[],laySubs=[];
 T.ar=Object.assign(T.ar||{},AR_UI||{});T.ar.scrollmore=T.ar.scrollmore||"مرّر للمزيد";T.ar.underfinger=T.ar.underfinger||"تحت إصبعك";T.ar.nearest=T.ar.nearest||"الأقرب";T.ar.enter=T.ar.enter||"ادخل إلى الجسم";T.ar.wline=T.ar.wline||"جسم ثلاثي الأبعاد وتصويره الطبي لطلبة التشريح والأشعة.";T.ar.fmodel=T.ar.fmodel||"النموذج الأنثوي";T.ar.mmodel=T.ar.mmodel||"النموذج الذكوري";
 /* v366: the fallback note, in both languages. It is on screen for a stranger who followed a shared
    link, so an English-only line on an Arabic screen would be the same half-done thing again. */
@@ -378,7 +378,9 @@ function screenIn(s){
  const el=document.querySelector(SCREEN_SEL[s]||"#home");if(!el)return;
  el.classList.remove("scr-in");void el.offsetWidth;el.classList.add("scr-in");
  el.addEventListener("animationend",function(){el.classList.remove("scr-in")},{once:true})}
-function go(s){screen=s;if(s=="home"||s=="welcome"){try{clearPageHash()}catch(e){}}if(s=="anat"){need3D();resetLayers()}const v={welcome:"w",home:"h",anat:""}[s];document.body.className=v===undefined?"x"+(s=="search"?" find":" list"):v;
+function go(s){const prev=screen;screen=s;if(s=="home"||s=="welcome"){try{clearPageHash()}catch(e){}}/* the layer set belongs to the student, not to the tool: opening a tool on the body keeps whatever
+   layers are on, and only the step from another screen into the body resets them to the default. */
+ if(s=="anat"){need3D();if(prev!="anat")resetLayers()}const v={welcome:"w",home:"h",anat:""}[s];document.body.className=v===undefined?"x"+(s=="search"?" find":" list"):v;
  if(ctlRef){ctlRef.autoRotate=s=="welcome"&&!matchMedia("(prefers-reduced-motion: reduce)").matches;ctlRef.autoRotateSpeed=1.2}
  if(s!="anat"){measuring=false;$("angle").setAttribute("aria-pressed",false);stopSweep(true)}
  if(v===undefined){title();if(GROUPS[s]){$("list").replaceChildren(...GROUPS[s].map(k=>btn(k,()=>open_(k))),...(s=="tools"?[btn(SEX=="male"?"female":"male",()=>switchBody(SEX=="male"?"female":"male",false))]:[]));$("list").scrollTop=0;requestAnimationFrame(listCue)}}
@@ -801,7 +803,10 @@ const box=new THREE.Box3().setFromObject(body),size=box.getSize(new THREE.Vector
    trunk: every later tap then lands on whichever mesh fills the screen. A pick keeps enough
    distance to hold the part in its surroundings. */
  const dir=front?new THREE.Vector3(0,0,1):cam.position.clone().sub(ctl.target).normalize(),d=pickDist(r);
-  const aim=m.clone();const fo=frameOffset(d);aim.x-=fo.x;aim.y-=fo.y; /* keeps the part in the strip an open panel leaves free */
+  /* the un-offset centre is the state; the offset is applied on top of it, never to a target that
+     already carries one, or every later frame walks the body off the screen by one more offset */
+  baseT=m.clone();
+  const aim=baseT.clone();const fo=frameOffset(d);aim.x-=fo.x;aim.y-=fo.y; /* keeps the part in the strip an open panel leaves free */
   frameD=d;
   goal={t:aim,p:aim.clone().add(dir.multiplyScalar(d))};
   bandFocus=null;selSubs.forEach(f=>{try{f(pick)}catch(e){}});pubScene()}
@@ -1126,7 +1131,7 @@ window.RadiEye3D={
    clear();pick=list[0];pickSet=new Set(list);paintCard();$("card").classList.add("on");
    const box=new THREE.Box3();list.forEach(o=>box.expandByObject(o));
    const c=box.getCenter(new THREE.Vector3()),r=box.getSize(new THREE.Vector3()).length();
-   const d=pickDist(r),fo=frameOffset(d),aim=c.clone();aim.x-=fo.x;aim.y-=fo.y;
+   const d=pickDist(r),fo=frameOffset(d);baseT=c.clone();const aim=baseT.clone();aim.x-=fo.x;aim.y-=fo.y;
    frameD=d;goal={t:aim,p:aim.clone().add(new THREE.Vector3(0,0,1).multiplyScalar(d))};
    bandFocus=null;selSubs.forEach(f=>{try{f(pick)}catch(e){}});pubScene();return true},
   selectedNames:()=>[...pickSet].map(o=>o.userData.name),
@@ -1145,7 +1150,10 @@ project:(az,el,name,key,pad)=>{
    if(focus){box=new THREE.Box3();
     if(Array.isArray(focus)){focus.forEach(o=>box.expandByObject(o));if(box.isEmpty())box=null}
     else box.setFromObject(focus)}
-   const target=box?box.getCenter(new THREE.Vector3()):ctl.target.clone();
+   /* no focus means nothing to frame: framing the current target would subtract the offset from a
+      target that already has it and walk the body up the screen a little on every call */
+   if(!box&&!(iso||pick)){return false}
+   const target=box?box.getCenter(new THREE.Vector3()):(baseT?baseT.clone():ctl.target.clone());
    const r=box?Math.max(.1,box.getSize(new THREE.Vector3()).length()):1;
    /* framed so the part reads with its surroundings, and on a phone it sits above the drawer */
    /* a named region is fitted on its longest side, not on the box diagonal: the diagonal is about
@@ -1153,7 +1161,7 @@ project:(az,el,name,key,pad)=>{
    const sz=box?box.getSize(new THREE.Vector3()):null;
    const rn=sz?Math.max(sz.x,sz.y,sz.z):r;
    const d=(name?Math.max(.5,Math.min(6,fitDistance(rn)*1.15)):Math.max(2.6,Math.min(9,Math.max(r*4.2,fitDistance(r)))))*(pad>0?pad:1),A=az*PI/180,E=(el||0)*PI/180;
-   const aim=target.clone();const fo=frameOffset(d);aim.x-=fo.x;aim.y-=fo.y;frameD=d;
+   baseT=target.clone();const aim=baseT.clone();const fo=frameOffset(d);aim.x-=fo.x;aim.y-=fo.y;frameD=d;
    goal={t:aim,p:aim.clone().add(new THREE.Vector3(Math.sin(A)*Math.cos(E),Math.sin(E),Math.cos(A)*Math.cos(E)).multiplyScalar(d))};
    bandFocus=focus||null;if(!(sv>0))setSweep(1,true);if(key)SCENE.set({projection:key},"model");return true},
   collimate:()=>bandFocus?bandOf(bandFocus):null,
@@ -1171,7 +1179,7 @@ project:(az,el,name,key,pad)=>{
    const box=new THREE.Box3().setFromObject(focus),t=box.getCenter(new THREE.Vector3());
    const r=box.getSize(new THREE.Vector3()).length();
    const d=Math.max(frameD||cam.position.distanceTo(ctl.target),fitDistance(r)),dir=cam.position.clone().sub(ctl.target).normalize();
-   const fo=frameOffset(d),aim=t.clone();aim.x-=fo.x;aim.y-=fo.y;
+   baseT=t.clone();const fo=frameOffset(d),aim=baseT.clone();aim.x-=fo.x;aim.y-=fo.y;
    goal={t:aim,p:aim.clone().add(dir.multiplyScalar(d))};return true},
   onSelect:f=>{selSubs.push(f);return selSubs.length},
   onLayers:f=>{laySubs.push(f);return laySubs.length},

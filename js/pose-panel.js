@@ -151,9 +151,14 @@ const CSS = `
 #pose-stick #psky{top:8px;bottom:8px;left:50%;width:1px}
 #pose-stick #psknob{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;
  background:#7fc9dc;box-shadow:0 0 0 4px rgba(127,201,220,.18)}
-#pose-stick #pslist{position:fixed;left:0;right:0;bottom:118px;z-index:61;max-height:56vh;overflow:auto;display:grid;
- grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px;padding:12px;background:rgba(9,16,22,.985);
- border-top:1px solid rgba(127,201,220,.28);box-shadow:0 -14px 34px rgba(0,0,0,.5)}
+/* the joint picker is a sheet, not a wall: capped so the model stays on screen above it while a
+   joint is chosen, and it scrolls inside that cap. Measured on a 390x844 phone the old 56vh list
+   opened 415px tall and left the body hidden behind it. */
+#pose-stick #pslist{position:fixed;left:0;right:0;bottom:118px;z-index:61;max-height:34dvh;overflow:auto;
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px;padding:10px 12px;
+ background:rgba(9,16,22,.93);backdrop-filter:blur(6px);
+ border-top:1px solid rgba(127,201,220,.28);box-shadow:0 -14px 34px rgba(0,0,0,.45);
+ overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #pose-stick #pslist[hidden]{display:none}
 #pose-stick #pslist button{text-align:start;background:none;border:0;color:#cfe3ea;font:inherit;font-size:11.5px;padding:6px;border-radius:8px;cursor:pointer}
 #pose-stick #pslist button[aria-selected="true"]{background:rgba(127,201,220,.16);color:#fff}
