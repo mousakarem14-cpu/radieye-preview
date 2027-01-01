@@ -20,6 +20,8 @@ Open Anatomy 3D, adapted from BodyParts3D (DBCLS), Human Reference Atlas (HuBMAP
 
 **Still unconfirmed:** which of the two 4.0 archives (`isa_BP3D_4.0_obj_99.zip` or `partof_BP3D_4.0_obj_99.zip`, both listed on the DBCLS download page) and which OBJ files the skin, muscle, organ, vessel and nerve meshes were merged from. The repository carries a single squashed commit, so the build cannot be traced from git, and the GLB files record no source of their own. What would settle it: the build folder or script that produced `models/v86/*.glb`, or a rebuild from a named archive with triangle counts recorded the way `spine_manifest.json` records them for the discs.
 
+**Why two DBCLS pages disagree, and which one governs:** the archive site is the live distribution point. Its licence page (updated 2025-02-27) states CC BY 4.0, and its notice of 2026-11-26 says the download data have been updated to CC BY 4.0 while some OBJ files still carry stale CC BY-SA 2.1 Japan headers. The older BodyParts3D user guide at lifesciencedbc.jp/bp3d/info_en/index.html still says users may copy, modify and disseminate the data "under the license CC-BY SA 2.1JP", and links to the same archive licence page for the current terms; that page has not been updated, and it is where the stale OBJ headers come from. The archive licence page governs, because it is the page that licenses the current download.
+
 **Residual licence note:** the 2026-11-26 notice says some OBJ files still carry header comments stating CC BY-SA 2.1 Japan, and that the effective licence is CC BY 4.0. If a file used in the build still carries that header, its terms could be argued for that file; the notice says the current licence governs.
 
 ## Images
