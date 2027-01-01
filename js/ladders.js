@@ -35,7 +35,7 @@
       ${img}
       <p class="small" style="margin:8px 0 0;line-height:1.5"><b>${T("Shows:", "ما تُظهره:")}</b> ${esc(s.shows)}</p>
       <p class="small" style="margin:4px 0 0;line-height:1.5"><b>${T("Cannot show:", "ما لا تُظهره:")}</b> ${esc(s.cannot_show)}</p>
-      ${s.wrongly_expected ? `<p class="small" style="margin:4px 0 0;line-height:1.5"><b>${T("Commonly expected wrongly:", "يُتوقّع منها خطأً:")}</b> ${esc(s.wrongly_expected)}</p>` : ""}
+      ${s.wrongly_expected ? `<p class="small" style="margin:4px 0 0;line-height:1.5"><b>${T("Commonly expected wrongly:", "أخطاء شائعة:")}</b> ${esc(s.wrongly_expected)}</p>` : ""}
       ${s.note ? `<p class="small" style="margin:4px 0 0;line-height:1.5">${esc(s.note)}</p>` : ""}
       ${s.caveat ? `<p class="small" style="margin:4px 0 0;line-height:1.5">${esc(s.caveat)}</p>` : ""}
       <p class="small" style="margin:6px 0 0;color:#8ea6b2;font-size:11.5px">${esc(s.author || "")}${s.author ? " · " : ""}${lic}${s.source_url ? ` · <a href="${esc(s.source_url)}" target="_blank" rel="noopener">${T("source", "المصدر")}</a>` : ""}</p>

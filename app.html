@@ -8570,11 +8570,11 @@ document.addEventListener("DOMContentLoaded", function () {
       const S = Math.min(180, Math.max(b + 40, 60));
       const lo = (a / S) * 100, w = ((b - a) / S) * 100;
       return `<div class="sim-row" style="margin:14px 0">
-        <div class="sim-read"><span>${esc(label)}</span><span>Normal ${a}–${b}°</span></div>
+        <div class="sim-read"><span>${esc(label)}</span><span>${arUI("Normal", "الطبيعي")} \u2066${a}–${b}°\u2069</span></div>
         <div class="sim-track"><div class="sim-normal" style="left:${lo}%;width:${Math.max(w, 1)}%"></div>
           <div class="sim-needle" id="${id}-n" style="left:0%"></div></div>
-        <input type="range" min="0" max="${S}" value="0" id="${id}" aria-label="${esc(label)} angle">
-        <div class="sim-read"><span id="${id}-v">0°</span><span id="${id}-s" class="muted">Start</span></div>
+        <input type="range" min="0" max="${S}" value="0" id="${id}" aria-label="${arUI("Angle", "زاوية")} ${esc(label)}">
+        <div class="sim-read"><span id="${id}-v">0°</span><span id="${id}-s" class="muted">${arUI("Start", "البداية")}</span></div>
       </div>`;
     }).join("");
   }
@@ -8593,7 +8593,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const inside = v >= a && v <= b;
         needle.classList.toggle("out", !inside);
         val.textContent = v + "°";
-        st.textContent = inside ? "Within normal range" : "Outside normal range";
+        st.textContent = inside ? arUI("Within normal range", "داخل المدى الطبيعي") : arUI("Outside normal range", "خارج المدى الطبيعي");
         st.style.color = inside ? "var(--ok)" : "var(--warn)";
       });
     }));
@@ -8775,6 +8775,7 @@ document.addEventListener("DOMContentLoaded", function () {
     "3D anatomy": "التشريح ثلاثي الأبعاد"
   };
   function arSection(txt) { return (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI && AR_SECTION[txt]) ? AR_SECTION[txt] : txt; }
+  function arUI(en, ar) { return (window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI) ? ar : en; }
   function renderSection(name) {
     window.RADIEYE_SECTION = name;
     lastSection = SECTION_LABELS[name] || name;
@@ -8797,25 +8798,28 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     if (name === "positioning") {
       eyebrow.textContent = arSection("Imaging positions"); title.textContent = arSection("Projections and error cases");
+      /* the projection title, its summary, its criteria, the scenario and the why are the site's
+         authored teaching text and stay as written; the labels and controls around them are chrome */
+      const PT = arUI;
       Object.entries(DATA.EX).forEach(([k, p]) => {
         const specs = (p.specs || []).map(([a, b]) => `<span>${esc(a)}</span><span>${esc(b)}</span>`).join("");
-        html += item(i++, p.title, p.summary_en, `<div class="kv">${specs}</div><p><b>Criteria:</b> ${esc(p.criteria_en)}</p>${EX_POSE[k] ? `<p class="chips" style="margin-top:8px"><button class="chip" type="button" data-pose="${k}">Show pose in 3D</button><button class="chip" type="button" data-lab="${k}">See X-ray</button></p>` : ""}`);
+        html += item(i++, p.title, p.summary_en, `<div class="kv">${specs}</div><p><b>${PT("Criteria:", "المعايير:")}</b> ${esc(p.criteria_en)}</p>${EX_POSE[k] ? `<p class="chips" style="margin-top:8px"><button class="chip" type="button" data-pose="${k}">${PT("Show pose in 3D", "اعرض الوضعية ثلاثية الأبعاد")}</button><button class="chip" type="button" data-lab="${k}">${PT("See X-ray", "شاهد الأشعة السينية")}</button></p>` : ""}`);
       });
-      html += `<p class="eyebrow eyebrow-row rise" style="--i:${i}">Positioning quiz bank (15 projections)</p>`;
-      html += item(i++, "Practice all 15 projection questions", "Test collimation, CR angle, rotation, and criteria",
+      html += `<p class="eyebrow eyebrow-row rise" style="--i:${i}">${PT("Positioning quiz bank (15 projections)", "\u2067بنك أسئلة الوضعيات (15 مسقطًا)\u2069")}</p>`;
+      html += item(i++, PT("Practice all 15 projection questions", "\u2067تدرّب على 15 سؤال مسقط\u2069"), PT("Test collimation, CR angle, rotation, and criteria", "اختبر تحديد الحزمة وزاوية CR والدوران والمعايير"),
         `<div id="pos-quiz-bank"></div>`);
-      html += `<p class="eyebrow eyebrow-row rise" style="--i:${i}">Error cases</p>`;
+      html += `<p class="eyebrow eyebrow-row rise" style="--i:${i}">${PT("Error cases", "حالات الخطأ")}</p>`;
       DATA.ERR_CASES.forEach((c, idx) => {
         const sh = shuffleOpts(c.opts, c.ans);
         const opts = sh.opts.map((o, j) => `<button class="opt" type="button" data-j="${j}" data-idx="${idx}" data-ans="${sh.ans}">${esc(o)}</button>`).join("");
-        html += item(i++, c.proj, "Spot the error", `<div class="scenario">${esc(c.scenario)}</div><div class="opts">${opts}</div><p class="feedback small" data-fb></p>`);
+        html += item(i++, c.proj, PT("Spot the error", "اكتشف الخطأ"), `<div class="scenario">${esc(c.scenario)}</div><div class="opts">${opts}</div><p class="feedback small" data-fb></p>`);
       });
       after = () => list.querySelectorAll("button.opt").forEach((b) => b.addEventListener("click", () => {
         const idx = +b.dataset.idx, j = +b.dataset.j, ans = +b.dataset.ans, c = DATA.ERR_CASES[idx];
         const wrap = b.parentElement, fb = wrap.parentElement.querySelector("[data-fb]");
         wrap.querySelectorAll("button.opt").forEach((x) => (x.disabled = true));
-        if (j === ans) { b.classList.add("good"); fb.textContent = "Correct answer. " + c.why; fb.style.color = "var(--ok)"; }
-        else { b.classList.add("bad"); wrap.children[ans].classList.add("good"); fb.textContent = "Not correct. " + c.why; fb.style.color = "var(--warn)"; }
+        if (j === ans) { b.classList.add("good"); fb.textContent = PT("Correct answer. ", "إجابة صحيحة. ") + c.why; fb.style.color = "var(--ok)"; }
+        else { b.classList.add("bad"); wrap.children[ans].classList.add("good"); fb.textContent = PT("Not correct. ", "إجابة غير صحيحة. ") + c.why; fb.style.color = "var(--warn)"; }
       }));
       const prevPosAfter = after;
       after = () => {
@@ -8827,21 +8831,21 @@ document.addEventListener("DOMContentLoaded", function () {
         scoreEl.className = "small";
         scoreEl.style.cssText = "margin:0 0 8px;color:var(--acc,#7fc9dc)";
         const entries = Object.entries(DATA.EX).filter(([, p]) => p.q);
-        scoreEl.textContent = `Score: 0 / ${entries.length}`;
+        scoreEl.textContent = window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI ? `\u2067النتيجة: 0 / ${entries.length}\u2069` : `Score: 0 / ${entries.length}`;
         bank.appendChild(scoreEl);
         entries.forEach(([k, p]) => {
           const sh = shuffleOpts(p.q.opts, p.q.ans);
           const card = document.createElement("div");
           card.style.cssText = "margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03)";
           card.innerHTML = `<div class="small"><b>${esc(p.title)}:</b> ${esc(p.q.text)}</div>` +
-            sh.opts.map((opt, idx) => `<button type="button" class="chip" data-pqi="${idx}" style="display:block;width:100%;text-align:left;margin-top:5px;padding:6px 10px;height:auto;font-size:12px">${esc(opt)}</button>`).join("") +
+            sh.opts.map((opt, idx) => `<button type="button" class="chip" data-pqi="${idx}" style="display:block;width:100%;text-align:${window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI ? "right" : "left"};margin-top:5px;padding:6px 10px;height:auto;font-size:12px">${esc(opt)}</button>`).join("") +
             `<p class="small hide" data-pqexp style="margin:6px 0 0;color:var(--mut)"></p>`;
           card.querySelectorAll("[data-pqi]").forEach((btn) => {
             btn.addEventListener("click", () => {
               const pick = +btn.dataset.pqi;
               answered++;
               if (pick === sh.ans) correct++;
-              scoreEl.textContent = `Score: ${correct} / ${answered} (out of ${entries.length})`;
+              scoreEl.textContent = window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI ? `\u2067النتيجة: ${correct} / ${answered} (من ${entries.length})\u2069` : `Score: ${correct} / ${answered} (out of ${entries.length})`;
               card.querySelectorAll("[data-pqi]").forEach((b) => {
                 const bi = +b.dataset.pqi;
                 b.disabled = true;
@@ -8858,29 +8862,32 @@ document.addEventListener("DOMContentLoaded", function () {
       };
     } else if (name === "physio") {
       eyebrow.textContent = arSection("Physiology"); title.textContent = arSection("Joint ranges and body regions");
+      /* the joint and region names come from the data with no Arabic field, and the explanatory
+         paragraphs are authored teaching text; the card labels, readout names and slider hint are chrome */
+      const PH = arUI;
       const joints = Object.entries(DATA.PHYS_JOINTS).map(([key, j]) => ({ key, ...j }));
-      html += item(i++, "Goniometry basics", "How to measure a joint angle", "<p>A goniometer has a centre (fulcrum), a fixed arm and a moving arm. Place the fulcrum over the joint's axis of motion, align the fixed arm with the bone that stays still and the moving arm with the bone that moves.</p><p>Measure at the start position, usually 0&deg; for a neutral joint, and again at the end of the range. Record the angle in degrees, keep the same position each time, and compare both sides when possible.</p>");
+      html += item(i++, PH("Goniometry basics", "أساسيات قياس مدى المفصل"), PH("How to measure a joint angle", "كيف تقيس زاوية المفصل"), "<p>A goniometer has a centre (fulcrum), a fixed arm and a moving arm. Place the fulcrum over the joint's axis of motion, align the fixed arm with the bone that stays still and the moving arm with the bone that moves.</p><p>Measure at the start position, usually 0&deg; for a neutral joint, and again at the end of the range. Record the angle in degrees, keep the same position each time, and compare both sides when possible.</p>");
       joints.forEach((j) => {
-        html += item(i++, j.name, j.info, `<p class="small">Move the slider to compare the angle with the normal range.</p>${simHtml(j)}`);
+        html += item(i++, j.name, j.info, `<p class="small">${PH("Move the slider to compare the angle with the normal range.", "حرّك المؤشّر لمقارنة الزاوية بالمدى الطبيعي.")}</p>${simHtml(j)}`);
       });
-      html += `<p class="eyebrow eyebrow-row rise" style="--i:${i}">Body regions</p>`;
+      html += `<p class="eyebrow eyebrow-row rise" style="--i:${i}">${PH("Body regions", "مناطق الجسم")}</p>`;
       Object.entries(DATA.REGIONS).forEach(([k, r]) => {
-        html += item(i++, r.name, "Common conditions, exercises and when to see a doctor",
-          `<p><b>Common conditions:</b> ${esc(r.conditions.join(", "))}</p><p><b>Example exercises (check with a clinician first):</b> ${esc(r.ideas.join(", "))}</p><p class="small"><b>When to see a doctor:</b> ${esc(r.seek)}</p>`);
+        html += item(i++, r.name, PH("Common conditions, exercises and when to see a doctor", "الحالات الشائعة والتمارين ومتى تراجع الطبيب"),
+          `<p><b>${PH("Common conditions:", "الحالات الشائعة:")}</b> ${esc(r.conditions.join(", "))}</p><p><b>${PH("Example exercises (check with a clinician first):", "تمارين مقترحة (راجع طبيبًا أولًا):")}</b> ${esc(r.ideas.join(", "))}</p><p class="small"><b>${PH("When to see a doctor:", "متى تراجع الطبيب:")}</b> ${esc(r.seek)}</p>`);
       });
-      html += item(i++, "Safety and red flags", "When to stop, and when to get urgent care", "<p>Stop an exercise if pain is sharp, gets worse during the movement, or lasts longer than a day afterwards.</p><p><b>Seek urgent care</b> for sudden severe pain, chest pain or breathlessness, new weakness or numbness, loss of bladder or bowel control, a hot swollen joint with fever, or pain after a serious injury.</p><p class=\"small\">This section is educational. It does not replace assessment by a doctor or physiotherapist.</p>");
-      html += `<p class="eyebrow eyebrow-row rise" style="--i:${i}">Interactive physiology labs</p>`;
-      html += item(i++, "Gas exchange & ventilation", "Adjust respiratory rate and inspired oxygen",
-        `<div class="pslide"><div class="sim-read"><span>Respiratory rate</span><span id="sim-rr-v">14 /min</span></div><input type="range" id="sim-rr" min="6" max="32" value="14" aria-label="Respiratory rate"></div>
-         <div class="pslide"><div class="sim-read"><span>Inspired O₂ (FiO₂)</span><span id="sim-fio2-v">21%</span></div><input type="range" id="sim-fio2" min="21" max="60" value="21" aria-label="Inspired oxygen"></div>
+      html += item(i++, PH("Safety and red flags", "السلامة والعلامات التحذيرية"), PH("When to stop, and when to get urgent care", "متى تتوقّف ومتى تطلب رعاية عاجلة"), "<p>Stop an exercise if pain is sharp, gets worse during the movement, or lasts longer than a day afterwards.</p><p><b>Seek urgent care</b> for sudden severe pain, chest pain or breathlessness, new weakness or numbness, loss of bladder or bowel control, a hot swollen joint with fever, or pain after a serious injury.</p><p class=\"small\">This section is educational. It does not replace assessment by a doctor or physiotherapist.</p>");
+      html += `<p class="eyebrow eyebrow-row rise" style="--i:${i}">${PH("Interactive physiology labs", "مختبرات فسيولوجيا تفاعلية")}</p>`;
+      html += item(i++, PH("Gas exchange & ventilation", "تبادل الغازات والتهوية"), PH("Adjust respiratory rate and inspired oxygen", "اضبط معدّل التنفّس والأكسجين المستنشق"),
+        `<div class="pslide"><div class="sim-read"><span>${PH("Respiratory rate", "معدّل التنفّس")}</span><span id="sim-rr-v">14 /min</span></div><input type="range" id="sim-rr" min="6" max="32" value="14" aria-label="${PH("Respiratory rate", "معدّل التنفّس")}"></div>
+         <div class="pslide"><div class="sim-read"><span>${PH("Inspired O₂ (FiO₂)", "الأكسجين المستنشق (FiO₂)")}</span><span id="sim-fio2-v">21%</span></div><input type="range" id="sim-fio2" min="21" max="60" value="21" aria-label="${PH("Inspired oxygen", "الأكسجين المستنشق")}"></div>
          <p class="small" id="sim-gas-out" style="margin-top:8px;color:var(--acc,#7fc9dc)"></p>
          <p class="small" style="color:var(--mut)">Educational model only — normal adult resting rate is ~12–20 breaths/min; room air FiO₂ is 21%.</p>`);
-      html += item(i++, "Renal filtration & clearance", "Explore how rising creatinine reflects lower filtration",
-        `<div class="pslide"><div class="sim-read"><span>Serum creatinine</span><span id="sim-cr-v">0.9 mg/dL</span></div><input type="range" id="sim-cr" min="0.5" max="4.0" step="0.1" value="0.9" aria-label="Serum creatinine"></div>
+      html += item(i++, PH("Renal filtration & clearance", "الترشيح الكلوي"), PH("Explore how rising creatinine reflects lower filtration", "استكشف كيف يعكس ارتفاع الكرياتينين انخفاض الترشيح"),
+        `<div class="pslide"><div class="sim-read"><span>${PH("Serum creatinine", "الكرياتينين في الدم")}</span><span id="sim-cr-v">0.9 mg/dL</span></div><input type="range" id="sim-cr" min="0.5" max="4.0" step="0.1" value="0.9" aria-label="${PH("Serum creatinine", "الكرياتينين في الدم")}"></div>
          <p class="small" id="sim-renal-out" style="margin-top:8px;color:var(--acc,#7fc9dc)"></p>
          <p class="small" style="color:var(--mut)">Simplified educational trend (actual eGFR depends on age, sex, muscle mass, and lab method).</p>`);
-      html += item(i++, "Thermoregulation", "Observe body responses across core temperatures",
-        `<div class="pslide"><div class="sim-read"><span>Core temperature</span><span id="sim-temp-v">37.0 °C</span></div><input type="range" id="sim-temp" min="35.0" max="40.5" step="0.1" value="37.0" aria-label="Core temperature"></div>
+      html += item(i++, PH("Thermoregulation", "تنظيم حرارة الجسم"), PH("Observe body responses across core temperatures", "لاحظ استجابات الجسم عبر درجات الحرارة المركزية"),
+        `<div class="pslide"><div class="sim-read"><span>${PH("Core temperature", "درجة حرارة الجسم المركزية")}</span><span id="sim-temp-v">37.0 °C</span></div><input type="range" id="sim-temp" min="35.0" max="40.5" step="0.1" value="37.0" aria-label="${PH("Core temperature", "درجة حرارة الجسم المركزية")}"></div>
          <p class="small" id="sim-temp-out" style="margin-top:8px;color:var(--acc,#7fc9dc)"></p>
          <p class="small" style="color:var(--mut)">Normal core range is roughly 36.5–37.5 °C.</p>`);
       after = () => {
