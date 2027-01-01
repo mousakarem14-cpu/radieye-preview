@@ -3371,3 +3371,6 @@ html[data-poses="1"] #sh-sec-model .dx-entry{order:3}
 /* the organ sheet's boxes sat on a 72%-opaque glass, so whatever is behind the sheet (the brand
    mark among it) showed through the text. Inside the sheet the box is a surface, not a window. */
 #organ .reveal-box { background: var(--bg2); }
+/* the image card is a surface too: its inline var(--glass) is translucent, so the sheet watermark read
+   through its padding. An opaque surface, not a window, for the same reason as the box above. */
+#organ #o-images figure { background: var(--bg2) !important; }

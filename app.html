@@ -9046,11 +9046,26 @@ document.addEventListener("DOMContentLoaded", function () {
       }
       const lang = A.lang();
       const L = A.labels(lang);
-      eyebrow.textContent = L.eyebrow;
-      eyebrow.dir = "ltr";
-      title.dir = "ltr";
-      const head = arts.length === 1 ? L.one : L.many.replace("{n}", arts.length);
-      title.innerHTML = `${esc(head)} · ${esc(L.updated).replace("{date}", `<bdi dir="ltr">${esc(A.updatedAt())}</bdi>`)}`;
+      /* the article list is English content under English labels; the header line above it is
+         chrome, so in Arabic it says the count and the date in Arabic and the titles below it
+         stay English */
+      const AR_UI = !!(window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI);
+      eyebrow.textContent = AR_UI ? "المقالات" : L.eyebrow;
+      eyebrow.dir = AR_UI ? "rtl" : "ltr";
+      title.dir = AR_UI ? "rtl" : "ltr";
+      let head;
+      if (AR_UI) {
+        const n = arts.length, m = n % 100;
+        head = n === 1 ? "مقالة واحدة" : n === 2 ? "مقالتان" : (m >= 3 && m <= 10) ? n + " مقالات" : n + " مقالة";
+      } else {
+        head = arts.length === 1 ? L.one : L.many.replace("{n}", arts.length);
+      }
+      const updatedLabel = AR_UI ? "آخر تحديث {date}" : L.updated;
+      /* the date is a Latin run inside an Arabic line: it carries its own LTR isolate in the text
+         itself (U+2066 ... U+2069), so the pill above, which copies this line as plain text, keeps
+         the date reading 2026-12-26 instead of reversing its number groups */
+      const dateTxt = "\u2066" + esc(A.updatedAt()) + "\u2069";
+      title.innerHTML = `${esc(head)} · ${esc(updatedLabel).replace("{date}", dateTxt)}`;
       ;
       html = A.render(arts, lang);
       after = () => {
@@ -9059,7 +9074,11 @@ document.addEventListener("DOMContentLoaded", function () {
         if (typeof A.wire === "function") A.wire(list, () => openSection("articles"));
       };
     } else if (name === "progress") {
-      eyebrow.textContent = "My progress"; title.textContent = `${seen.size} of ${ORGANS.length} explored`;
+      const AR_PROG = !!(window.RADIEYE_CONFIG && window.RADIEYE_CONFIG.arabicUI);
+      eyebrow.textContent = AR_PROG ? "تقدّمي" : "My progress";
+      eyebrow.dir = AR_PROG ? "rtl" : "ltr";
+      title.dir = AR_PROG ? "rtl" : "ltr";
+      title.textContent = AR_PROG ? `${seen.size} من ${ORGANS.length} عضوًا مستكشَفًا` : `${seen.size} of ${ORGANS.length} explored`;
       { const dn = document.getElementById("prog-explored-def"); if (dn) dn.remove();
         const dp = document.createElement("p"); dp.id = "prog-explored-def"; dp.className = "small";
         dp.style.margin = "2px 0 10px"; dp.textContent = "An organ counts as explored once you have opened its page. Answering a question about it does not count yet.";
@@ -12322,6 +12341,10 @@ window.showRadiEyeToast = function(msg) {
       head = AR_PILL[head] || head;
       tail = AR_PILL[tail] || tail;
       if (screen.key === "map") tail = organs().length + " عضوًا";
+      /* the pill names where you are in the page's own direction, so an Arabic tail keeps its
+         Arabic word order instead of being laid out as one Latin run */
+      main.dir = "rtl";
+      sub.dir = "rtl";
     }
     main.textContent = head;
     sub.textContent = tail ? " · " + tail : "";
