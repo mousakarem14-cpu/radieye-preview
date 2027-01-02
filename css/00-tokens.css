@@ -43,14 +43,12 @@
     --c-warn: #fbbf24;            /* 8 uses */
     --c-ok: #34d399;              /* 7 uses */
 
-    /* Approved v1 Design System Tokens — Colour: day */
-    --c-day-bg: #f4f6f8;
-    --c-day-surface: #ffffff;
-    --c-day-line: #d6e3e8;
-    --c-day-line-2: #e3e8ed;
-    --c-day-ink: #0b1016;
-    --c-day-ink-2: #5b6b78;
-    --c-day-wash: #eef3f5;
+    /* Day palette: the single source is css/02-theme.css (html[data-theme="light"]).
+       The --c-day-* set that lived here was never read by any rule (0 uses), and its
+       values disagreed with what visitors actually see: bg #f4f6f8 vs the live #f2f6f7,
+       ink #0b1016 vs #10222a, muted #5b6b78 vs #4a636e, and a solid --c-day-line where
+       the live line is rgba(13, 76, 88, .16). Removed rather than corrected in place,
+       because a second copy that no rule reads is how the two drifted apart. */
 
     /* Type scale: approved whole-pixel steps (no half pixels) */
     --fs-2xs: 10px;
