@@ -13,6 +13,7 @@ Guards:
   3. Rejects duplicate SHA-256 hashes between distinct screens in the same viewport.
 """
 import hashlib
+import os
 import io
 import pathlib
 import sys
@@ -52,7 +53,7 @@ def open_home(pg, base):
         const s = document.getElementById('w3d-status');
         return !s || s.classList.contains('hide') || s.classList.contains('err');
     }""", timeout=90000)
-    pg.evaluate("() => { const e = document.getElementById('enter'); if (e) e.click(); }")
+    pg.evaluate("() => { const e = document.getElementById('wenter') || document.getElementById('enter'); if (e) e.click(); }")
     pg.wait_for_timeout(900)
 
 def open_menu(pg):
@@ -69,6 +70,64 @@ def open_tool(pg, key):
     if not ok:
         raise RuntimeError(f"tool route unavailable: {key}")
     pg.wait_for_timeout(1200)
+
+def screen_organ_sheet(pg):
+    pg.goto(BASE + "app.html#tool=sheet", wait_until="load", timeout=90000)
+    pg.wait_for_timeout(2500)
+    pg.evaluate("() => { if (window.RADIEYE_OPEN_ORGAN) window.RADIEYE_OPEN_ORGAN('heart'); }")
+    pg.wait_for_timeout(2500)
+
+def screen_ladders(pg):
+    pg.goto(BASE + "app.html#tool=sheet", wait_until="load", timeout=90000)
+    pg.wait_for_timeout(2500)
+    pg.evaluate("() => { if (window.RADIEYE_OPEN_SECTION) window.RADIEYE_OPEN_SECTION('ladders'); }")
+    pg.wait_for_timeout(2500)
+
+def screen_positioning(pg):
+    pg.goto(BASE + "app.html#tool=sheet", wait_until="load", timeout=90000)
+    pg.wait_for_timeout(2500)
+    pg.evaluate("() => { if (window.RADIEYE_OPEN_SECTION) window.RADIEYE_OPEN_SECTION('positioning'); }")
+    pg.wait_for_timeout(2500)
+
+def screen_case_reveal(pg):
+    pg.goto(BASE + "app.html#tool=sheet", wait_until="load", timeout=90000)
+    pg.wait_for_timeout(2500)
+    pg.evaluate("() => { if (window.RADIEYE_OPEN_SECTION) window.RADIEYE_OPEN_SECTION('cases'); }")
+    pg.wait_for_timeout(2500)
+    pg.evaluate("""() => {
+        const it = document.querySelector('#s-list .item');
+        if (it) { const h = it.querySelector('.head'); if (h) h.click(); }
+    }""")
+    pg.wait_for_timeout(800)
+    pg.evaluate("""() => {
+        const it = document.querySelector('#s-list .item');
+        if (it) { const r = it.querySelector('[data-reveal]'); if (r) r.click(); }
+    }""")
+    pg.wait_for_timeout(1200)
+
+def screen_quiz_answered(pg):
+    pg.goto(BASE + "content-hub.html", wait_until="load", timeout=90000)
+    pg.wait_for_timeout(2500)
+    pg.evaluate("() => { const t = document.querySelector('[data-tab=\"quiz\"]'); if (t) t.click(); }")
+    pg.wait_for_timeout(1200)
+    pg.evaluate("() => { const b = document.querySelector('#quiz-list .card button[data-qid]'); if (b) b.click(); }")
+    pg.wait_for_timeout(900)
+
+def screen_joint_strip(pg):
+    pg.goto(BASE + "app.html#tool=sheet", wait_until="load", timeout=90000)
+    pg.wait_for_timeout(3000)
+    pg.evaluate("() => { const b = document.getElementById('jname'); if (b) b.click(); }")
+    pg.wait_for_timeout(1500)
+
+def screen_day_mode(pg):
+    pg.add_init_script("try{localStorage.setItem('radieye_theme','light')}catch(e){}")
+    open_home(pg, BASE)  # the theme is read from localStorage before paint
+    pg.wait_for_timeout(600)
+
+def screen_arabic(pg):
+    pg.add_init_script("try{localStorage.setItem('radieye_lang','ar')}catch(e){}")
+    open_home(pg, BASE)
+    pg.wait_for_timeout(600)
 
 def screen_welcome(pg):
     pg.goto(BASE + "index.html", wait_until="load", timeout=90000)
@@ -131,6 +190,14 @@ SCREENS = {
     "10-quiz": screen_quiz,
     "11-dicom": screen_dicom,
     "12-pro-lab": screen_pro_lab,
+    "13-organ-sheet": screen_organ_sheet,
+    "14-ladders": screen_ladders,
+    "15-positioning": screen_positioning,
+    "16-case-reveal": screen_case_reveal,
+    "17-quiz-answered": screen_quiz_answered,
+    "18-joint-strip": screen_joint_strip,
+    "19-day-mode": screen_day_mode,
+    "20-arabic": screen_arabic,
 }
 
 BASE = ""
@@ -143,11 +210,16 @@ def main():
     out = DIR if update else DIR / "current"
     failures = []
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True, args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
-        for tag, w, h, dpr in VIEWPORTS:
+        browser = p.chromium.launch(headless=True, executable_path=os.environ.get("RADIEYE_CHROME", "/usr/bin/google-chrome"), args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+        only = os.environ.get("RADIEYE_VIEWPORTS", "").strip()
+        for tag, w, h, dpr in [v for v in VIEWPORTS if not only or v[0] in only.split(",")]:
             seen_hashes = {}
-            for name, run in SCREENS.items():
+            only_s = [x for x in os.environ.get("RADIEYE_SCREENS", "").split(",") if x.strip()]
+            for name, run in [(n, f) for n, f in SCREENS.items() if not only_s or any(n.startswith(x.strip()) for x in only_s)]:
                 ctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=dpr)
+                # the app picks day/night from the clock when no choice is stored, so pin the
+                # theme for every frame or the baselines flip with the time of day
+                ctx.add_init_script("try{localStorage.setItem('radieye_theme','dark')}catch(e){}")
                 ctx.add_init_script("(function(){var s=12345;Math.random=function(){s=(s*1664525+1013904223)%4294967296;return s/4294967296}})();")
                 pg = ctx.new_page()
                 t0 = time.time()
@@ -180,7 +252,8 @@ def main():
         for x in failures:
             print("  ", x)
         return 1
-    print(f"done: {len(SCREENS)*len(VIEWPORTS)} unique frames into {out}")
+    saved = sum(1 for _ in out.glob("*/*.png")) if out.exists() else 0
+    print(f"done: {saved} unique frames in {out}")
     return 0
 
 if __name__ == "__main__":
