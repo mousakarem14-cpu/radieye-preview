@@ -30,7 +30,7 @@
     if (s.cropped) chips.push(`<span class="chip" style="padding:2px 8px;font-size:11px">${T("cropped from a multi-panel source", "مقتطعة من مصدر متعدد اللوحات")}</span>`);
     return `<div style="margin:0 0 16px">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 7px">
-        <b style="font-size:13.5px">${i + 1}. ${esc(s.modality_display || s.modality)}</b>${chips.join("")}
+        <b style="font-size:14px">${i + 1}. ${esc(s.modality_display || s.modality)}</b>${chips.join("")}
       </div>
       ${img}
       <p class="small" style="margin:8px 0 0;line-height:1.5"><b>${T("Shows:", "ما تُظهره:")}</b> ${esc(s.shows)}</p>
@@ -47,7 +47,7 @@
     const links = [L.article ? `<a href="${esc(L.article)}" target="_blank" rel="noopener">${T("Article", "المقال")}</a>` : "", L.doi ? `<a href="${esc(L.doi)}" target="_blank" rel="noopener">DOI</a>` : ""].filter(Boolean).join(" · ");
     return `<div class="rise" style="--i:${i};border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 16px;background:rgba(255,255,255,.02)">
       <p class="eyebrow" style="margin:0 0 4px">${esc(L.licence || "")}</p>
-      <h3 style="margin:0 0 10px;font-size:15.5px;line-height:1.35">${esc(L.pathology)}</h3>
+      <h3 style="margin:0 0 10px;font-size:16px;line-height:1.35">${esc(L.pathology)}</h3>
       ${L.steps.map(stepHtml).join("")}
       ${credit}
       ${links ? `<p class="small" style="margin:6px 0 0">${links}</p>` : ""}
